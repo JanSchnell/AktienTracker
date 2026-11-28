@@ -509,14 +509,14 @@ function fcfRendite(f, cur) {
   return letzte && letzte.fcf != null && f.marktkap && gleich && f.sektor !== "Financial Services" ? letzte.fcf / f.marktkap * 100 : null;
 }
 
-const relText = (r) => (r == null ? "" : r <= 0.8 ? "günstiger als üblich" : r >= 1.25 ? "teurer als üblich" : "im üblichen Rahmen");
+const relText = (r, womit) => (r == null ? "" : r <= 0.8 ? `niedriger als ${womit}` : r >= 1.25 ? `höher als ${womit}` : `ähnlich wie ${womit}`);
 const relCls = (r) => (r == null ? "" : r <= 0.8 ? "pos" : r >= 1.25 ? "neg" : "");
 
 function valuationSection(w, f, cur) {
   const vgl = f.bewertung_vergleich || {};
   const zTage = daysUntil(f.naechste_zahlen);
   const fcfR = fcfRendite(f, cur);
-  const hinweis = (v) => { const u = kgvUrteil(v); return u ? ` <span class="small muted">${u[1]}</span>` : ""; };
+  const hinweis = (v) => { const u = kgvUrteil(v); return u ? ` <span class="small muted">absolut ${u[1]}</span>` : ""; };
   return `
     ${kgvBox(f)}
     <div class="grid kv">
@@ -531,8 +531,8 @@ function valuationSection(w, f, cur) {
       ${kv(term("op_marge", "Operative Marge"), fmtRatio(f.operative_marge, 0), cls(f.operative_marge))}
       ${kv(term("roic", "ROIC (Kapitalrendite)"), fmtRatio(f.roic, 0), cls(f.roic))}
       ${kv(term("ekr", "Eigenkapitalrendite"), fmtRatio(f.eigenkapitalrendite, 0), cls(f.eigenkapitalrendite))}
-      ${kv(term("kgv_vergleich", "KGV ggü. eigener Historie"), vgl.kgv_median_hist ? `${fmt(vgl.kgv_jetzt, 1)} statt ${fmt(vgl.kgv_median_hist, 1)} <span class="small muted">${relText(vgl.verhaeltnis_hist)}, Median ${vgl.hist_von}–${vgl.hist_bis}</span>` : "–", relCls(vgl.verhaeltnis_hist))}
-      ${kv(term("kgv_vergleich", "KGV erw. ggü. Branche"), vgl.branche_median ? `${fmt(vgl.kgv_erwartet, 1)} statt ${fmt(vgl.branche_median, 1)} <span class="small muted">${relText(vgl.verhaeltnis_branche)}, ${vgl.branche_n} Werte ${vgl.branche_ebene === "Branche" ? "der Branche" : "des Sektors"} „${esc(vgl.branche)}“</span>` : "–", relCls(vgl.verhaeltnis_branche))}
+      ${kv(term("kgv_vergleich", "KGV ggü. eigener Historie"), vgl.kgv_median_hist ? `${fmt(vgl.kgv_jetzt, 1)} statt ${fmt(vgl.kgv_median_hist, 1)} <span class="small muted">${relText(vgl.verhaeltnis_hist, "früher")}, Median ${vgl.hist_von}–${vgl.hist_bis}</span>` : "–", relCls(vgl.verhaeltnis_hist))}
+      ${kv(term("kgv_vergleich", "KGV erw. ggü. Branche"), vgl.branche_median ? `${fmt(vgl.kgv_erwartet, 1)} statt ${fmt(vgl.branche_median, 1)} <span class="small muted">${relText(vgl.verhaeltnis_branche, "vergleichbare Firmen")}, ${vgl.branche_n} Werte ${vgl.branche_ebene === "Branche" ? "der Branche" : "des Sektors"} „${esc(vgl.branche)}“</span>` : "–", relCls(vgl.verhaeltnis_branche))}
       ${kv(term("dividende", "Dividendenrendite"), f.dividendenrendite != null ? fmt(f.dividendenrendite, 2) + " %" : "keine")}
       ${kv(`${term("konsens", "Analysten")} <span class="muted">(geringe Aussagekraft)</span>`, `${esc(EMPFEHLUNG[f.analysten_empfehlung] || f.analysten_empfehlung || "–")}${f.kursziel ? ` <span class="small">· ${term("kursziel", "Ziel")} ${fmt(f.kursziel)} <span class="${cls(f.kursziel - w.kurs)}">${fmtPct((f.kursziel / w.kurs - 1) * 100, 0)}</span></span>` : ""} <span class="small muted">${f.analysten_anzahl ? f.analysten_anzahl + " Analysten" : ""}</span>`)}
       ${kv(f.berichtsrhythmus ? "Nächste Zahlen" : "Nächste Quartalszahlen", zTage != null && zTage >= 0 ? (f.naechste_zahlen_geschaetzt ? "ca. " : "") + date(f.naechste_zahlen) + ` <span class="small muted">in ${zTage} T.${f.naechste_zahlen_geschaetzt ? ", geschätzt" : ""}${f.erwartung_eps ? `, erwarteter ${term("eps", "EPS")} ${fmt(f.erwartung_eps)} ${esc(cur)}` : ""}</span>` : "noch offen")}
@@ -561,7 +561,7 @@ function priceSection(w, d) {
       ${kv(term("stufe", "Nächste Stufe bei"), naechste ? `${fmt(kursNaechste)} <span class="small muted">(−${naechste.ab_prozent} %)</span>` : "höchste erreicht")}
       ${kv("52-Wochen-Spanne", `${fmt(w.tief52)} – ${fmt(w.hoch52)}`)}
       ${kv(term("sma200", "Abstand 200-Tage-Linie"), fmtPct(w.abstand_sma200), cls(w.abstand_sma200))}
-      ${kv(term("rsi", "RSI (14 Tage)"), `${fmt(w.rsi, 0)} <span class="small muted">${w.rsi >= 70 ? "überkauft" : w.rsi <= 30 ? "überverkauft" : "neutral"}</span>`)}
+      ${kv(term("rsi", "RSI (14 Tage)"), `${fmt(w.rsi, 0)} <span class="small muted">${w.rsi == null ? "zu wenige Handelstage" : w.rsi >= 70 ? "überkauft" : w.rsi <= 30 ? "überverkauft" : "neutral"}</span>`)}
     </div>`;
 }
 
@@ -650,7 +650,7 @@ function profileSection(p, w) {
       <div class="card"><h3>Warum dieses Unternehmen und nicht einfach ein ETF?</h3>
         <p class="small" style="margin:0">${esc(p.warum_nicht_etf || "–")}</p></div>
     </div>
-    <p class="muted small">Quelle dieser Texte: von Claude zusammengefasst aus Wissen bis etwa Mitte 2026 (Profil-Stand ${esc(p.stand || "–")}), nicht live recherchiert. Marktgrößen und Pläne können sich geändert haben. Qualitative Einschätzung, keine Anlageberatung. Wichtige Punkte bitte im Geschäftsbericht prüfen, Links dazu stehen unter „Quellen & Links“.</p>`;
+    <p class="muted small">Quelle dieser Texte: ${p.quelle ? esc(p.quelle) : `von Claude zusammengefasst aus Wissen bis etwa Mitte 2026 (Profil-Stand ${esc(p.stand || "–")}), nicht live recherchiert.`} Marktgrößen und Pläne können sich geändert haben. Qualitative Einschätzung, keine Anlageberatung. Wichtige Punkte bitte im Geschäftsbericht prüfen, Links dazu stehen unter „Quellen & Links“.</p>`;
 }
 
 function ideeSection(x) {
@@ -669,7 +669,7 @@ function checkSection(f) {
   return `<h3 class="sub-h">${term("check", "Kennzahlen-Check")}</h3>
     <div class="card"><div class="checks">${p.map((x) => `<div class="check"><span class="dot ${x.farbe}"></span>
       <div><div class="q">${esc(x.frage)}</div><div class="small">${esc(x.antwort)}</div></div></div>`).join("")}</div></div>
-    <p class="muted small">Automatisch aus den Jahreszahlen berechnet (Grün = günstig, Gelb = neutral, Rot = genauer hinschauen). Grenzwerte sind Faustregeln, je nach Branche ist anderes normal.</p>`;
+    <p class="muted small">Automatisch aus den Jahreszahlen berechnet (Grün = gut, Gelb = neutral, Rot = genauer hinschauen). Grenzwerte sind Faustregeln, je nach Branche ist anderes normal.</p>`;
 }
 
 const ohneAnrede = (s) => String(s || "").replace(/^(Mr|Mrs|Ms|Dr|Prof)\.\s+/i, "");
@@ -699,7 +699,7 @@ function mgmtSection(f, p, cur) {
     ${m.length ? `<div class="tbl-wrap" style="margin-top:12px"><table class="plain"><thead><tr><th>Name</th><th class="wrap-text">Position</th><th>Alter</th><th>Vergütung/Jahr</th></tr></thead><tbody>
     ${m.map((o) => `<tr><td>${esc(ohneAnrede(o.name))} ${o.ceo ? `<span class="badge watch">CEO</span>` : ""}</td><td class="wrap-text">${esc(o.titel)}</td><td>${o.alter || "–"}</td><td>${o.verguetung ? big(o.verguetung) + " " + esc(bw) : "–"}</td></tr>`).join("")}
     </tbody></table></div>` : ""}
-    <p class="muted small">Personen, Alter und Vergütung live von Yahoo Finance. Texte zum Werdegang von Claude (Stand etwa Mitte 2026). Der Text erscheint nur, wenn der Name zur aktuellen Yahoo-Angabe passt.</p>`;
+    <p class="muted small">Personen, Alter und Vergütung live von Yahoo Finance. Texte zum Werdegang von Claude (Stand ${p && p.quelle ? esc(p.stand) : "etwa Mitte 2026"}). Der Text erscheint nur, wenn der Name zur aktuellen Yahoo-Angabe passt.</p>`;
 }
 
 function yearsSection(f, cur) {

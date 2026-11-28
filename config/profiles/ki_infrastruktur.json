@@ -111,5 +111,30 @@
     "risiken": ["Wenige sehr große Kunden (v. a. Google)", "Niedrigere Margen als Chipdesigner", "Sehr hohe Kursschwankungen"],
     "these_falsch_wenn": "Ein Großkunde wechselt den Lieferanten oder KI-CapEx sinkt.",
     "warum_nicht_etf": "Nicht im S&P 500 (kanadisch, in den USA gelistet) – klar spekulativere Beimischung."
+  },
+  "ANT": {
+    "stand": "2026-11",
+    "quelle": "Von Claude am 28.11.2026 aus Presseberichten über den Börsenprospekt (S-1) zusammengefasst, vor allem CNBC, The AI Insider, Motley Fool und Fortune. Den Prospekt selbst hat Claude nicht gelesen. Interessenkonflikt: Claude ist ein Produkt von Anthropic.",
+    "kurz": "Entwickelt die KI-Modelle Claude und verkauft den Zugang vor allem an Unternehmen und Entwickler.",
+    "was_macht": "Trainiert große Sprachmodelle (Claude Mythos/Fable, Opus, Sonnet, Haiku) und bietet sie über eine Entwicklerplattform und eigene Anwendungen an, u. a. Claude.ai, Claude Code (Programmieren), Claude Cowork, Claude Security und Claude Design. Seit dem 19.11.2026 an der Nasdaq notiert (Ausgabepreis 83 $).",
+    "geld": "In den ersten neun Monaten 2026 rund 33 Mrd. $ Umsatz (Vorjahreszeitraum 2,5 Mrd. $): etwa 79 % verbrauchsabhängig (Bezahlung je verarbeiteter Textmenge), 21 % Abos. 44 % laufen über Cloud-Marktplätze. Operativer Verlust 1,3 Mrd. $. Der Nettoverlust von 104 Mrd. $ stammt überwiegend aus nicht zahlungswirksamen Neubewertungen von Wandelanleihen und ähnlichen Finanzierungen (94 Mrd. $).",
+    "warum_kunden": "Stark beim Programmieren und bei längeren, mehrstufigen Aufgaben. Verfügbar über die eigene Plattform und über Cloud-Marktplätze. Laut Prospekt über 11.900 Kunden mit mehr als 100.000 $ Jahresumsatz. Viele davon haben keine langfristigen Verträge und können jederzeit weniger ausgeben.",
+    "zukunft": "Wenn Unternehmen immer mehr Arbeit an KI-Agenten übergeben, wächst der Verbrauch mit. Das Management erwartet aber selbst, dass sich das Umsatzwachstum verlangsamt.",
+    "unterschied": "Fokus auf Unternehmenskunden und KI-Sicherheit. Konkurrenz: OpenAI, Google sowie frei verfügbare (Open-Weight-)Modelle. Amazon, Google und Microsoft sind zugleich Investoren oder Lieferanten und entwickeln eigene, konkurrierende Modelle.",
+    "markt": "Sehr junger, schnell wachsender Markt mit hartem Preis- und Technikwettbewerb. Preissenkungen und Rabatte haben laut Berichten den Umsatz vom 2. zum 3. Quartal 2026 um rund 600 Mio. $ gedrückt.",
+    "plaene": "Weiter massiv in Rechenleistung investieren. Verträge u. a. mit Broadcom (161 Mrd. $), Google (115 Mrd. $), Amazon (110 Mrd. $), Microsoft (45 Mrd. $) sowie für Nvidia-Chips von SpaceX (121 Mrd. $), teils nicht kündbar. Die Gesamtsumme wird je nach Abgrenzung mit gut 400 bis rund 900 Mrd. $ angegeben.",
+    "ceo": "Dario Amodei (Mitgründer 2021, zuvor bei OpenAI). Präsidentin ist Mitgründerin Daniela Amodei, Finanzchef Krishna Rao.",
+    "management": "Hat den Umsatz von 41 Mio. $ (2023) auf 4,6 Mrd. $ (2025) und 17 Mrd. $ allein im 3. Quartal 2026 gesteigert. Die Gründer halten über eine gemeinsame Gesellschaft 50,1 % der Stimmrechte, ein Treuhandgremium (Long-Term Benefit Trust) wählt einen Teil des Verwaltungsrats. Als „Public Benefit Corporation“ darf das Unternehmen neben dem Gewinn auch gemeinnützige Ziele verfolgen. Aktionäre haben dadurch wenig Einfluss.",
+    "risiken": [
+      "Sehr hohe, langfristige Zahlungsverpflichtungen für Rechenleistung, auch wenn die Nachfrage ausbleibt",
+      "Sperrfristen für Mitarbeiter und frühe Investoren laufen gestaffelt etwa 27, 48, 62 und 76 Tage nach dem Börsengang aus (rund Mitte Dezember bis Anfang Februar): mögliches zusätzliches Angebot an Aktien",
+      "Streit mit der US-Regierung: Das Pentagon stuft Anthropic als Lieferketten-Risiko ein, die Gerichtsverfahren laufen noch",
+      "Staatliche Eingriffe: Im Juni 2026 mussten zwei Modelle wegen einer Exportkontroll-Anordnung rund zwei Wochen abgeschaltet werden. Dazu eine Untersuchung der Wettbewerbsbehörde FTC zur KI-Sicherheit",
+      "Rechtsrisiken, u. a. Urheberrecht (Vergleich über 1,5 Mrd. $ mit Autoren)",
+      "Abhängigkeit von wenigen Cloud- und Chiplieferanten, die teils selbst Konkurrenten sind. Fünf Kunden stehen für rund ein Viertel des Umsatzes",
+      "Extrem hohe Bewertung (rund 1,2 Billionen $) bei kurzer Börsenhistorie"
+    ],
+    "these_falsch_wenn": "das Umsatzwachstum stark nachlässt, die Preise für KI-Nutzung weiter verfallen oder die Rechenzentrums-Verträge nicht mehr aus dem laufenden Geschäft bezahlt werden können.",
+    "warum_nicht_etf": "Als Neuling ist die Aktie in breiten Indizes noch kaum oder gar nicht vertreten. Ein Einzelkauf ist eine konzentrierte Wette auf einen Anbieter in einem Markt, dessen Gewinner noch offen sind."
   }
 }

@@ -306,5 +306,9 @@
   "PG": {
     "name": "Shailesh Jejurikar",
     "bio": "Seit 2026 CEO, zuvor operativer Chef und seit 1989 bei P&G. Muss in einem schwachen Konsumumfeld Kosten senken und Marken stärken."
+  },
+  "ANT": {
+    "name": "Dario Amodei",
+    "bio": "Mitgründer und CEO seit 2021. Zuvor Forschungschef bei OpenAI, promovierter Biophysiker. Prägt die Ausrichtung auf KI-Sicherheit. Der Prospekt nennt auch seinen persönlichen Ruf als Risikofaktor."
   }
 }

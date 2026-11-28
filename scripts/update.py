@@ -78,6 +78,12 @@ def load_profiles():
     return out
 
 
+def komma(text):
+    """Zahlen in fertigen Texten deutsch schreiben (16.1 -> 16,1) und „-0,0“ ohne Vorzeichen."""
+    text = re.sub(r"(?<=\d)\.(?=\d)", ",", text)
+    return re.sub(r"(?<![\d,])[+-](0(?:,0)?)(?![\d,])", r"\1", text)
+
+
 def safe_name(symbol):
     return re.sub(r"[^A-Za-z0-9_-]", "_", symbol)
 
@@ -113,6 +119,9 @@ def cagr(first, last, years):
 
 
 def rsi(close, n=14):
+    # Mit weniger als n Kursänderungen (z. B. kurz nach einem Börsengang) ist der Wert nicht aussagekräftig
+    if close.count() <= n:
+        return None
     d = close.diff()
     up = d.clip(lower=0).ewm(alpha=1 / n, adjust=False).mean()
     down = (-d.clip(upper=0)).ewm(alpha=1 / n, adjust=False).mean()
@@ -428,7 +437,7 @@ def pruefung(jahre, info, sektor):
     out = []
 
     def add(frage, antwort, farbe):
-        out.append({"frage": frage, "antwort": antwort, "farbe": farbe})
+        out.append({"frage": frage, "antwort": komma(antwort), "farbe": farbe})
 
     if len(jahre) >= 2:
         a, b = jahre[0], jahre[-1]
@@ -544,7 +553,7 @@ def fundamentals(t, info, hist=None):
         "dividendenrendite": clean(info.get("dividendYield")),
         "bruttomarge": brutto_marge(clean(info.get("grossMargins")), 1),
         "operative_marge": clean(info.get("operatingMargins")),
-        "nettomarge": clean(info.get("profitMargins")),
+        "nettomarge": clean(info.get("profitMargins")) or None,  # Yahoo meldet 0, wenn die Angabe fehlt
         "umsatzwachstum": clean(info.get("revenueGrowth")),
         "gewinnwachstum": clean(info.get("earningsGrowth")),
         "eigenkapitalrendite": clean(info.get("returnOnEquity")),
@@ -590,7 +599,8 @@ def fundamentals(t, info, hist=None):
                 e["eps_yoy"] = pct(e["eps"], p["eps"]) if (p["eps"] or 0) > 0 else None
         # Wachstum ggü. Vorquartal
         for a, b in zip(quartale, quartale[1:]):
-            b["umsatz_qoq"] = pct(b["umsatz"], a["umsatz"])
+            if abstand_tage(a, b) <= 100:  # sonst fehlen Quartale dazwischen
+                b["umsatz_qoq"] = pct(b["umsatz"], a["umsatz"])
         out["quartale"] = quartale
 
     try:
@@ -678,7 +688,11 @@ def ampel_wertung(uy, ey, d, fcf):
     if fcf is not None and fcf < 0:
         punkte -= 1; gruende.append("negativer Free Cashflow")
     farbe = "gruen" if punkte >= 2 else "rot" if punkte <= -1 else "gelb"
-    return {"farbe": farbe, "punkte": punkte, "gruende": gruende}
+    return {"farbe": farbe, "punkte": punkte, "gruende": [komma(g) for g in gruende]}
+
+
+def abstand_tage(a, b):
+    return (pd.Timestamp(b["periode"]) - pd.Timestamp(a["periode"])).days
 
 
 def margen_diff(a, b):
@@ -694,7 +708,8 @@ def ampel(f):
     if not q:
         return None
     last = q[-1]
-    d = margen_diff(q[-2], last) if len(q) >= 2 else None
+    # Bis 200 Tage Abstand, damit auch Halbjahresberichte zählen; größere Lücken sind kein Vergleich
+    d = margen_diff(q[-2], last) if len(q) >= 2 and abstand_tage(q[-2], last) <= 200 else None
     return ampel_wertung(last.get("umsatz_yoy"), last.get("eps_yoy"), d, last.get("fcf"))
 
 
@@ -896,7 +911,7 @@ def screen(info, p, f=None):
         b["langfrist"] = round(sum({"gruen": 1, "gelb": 0.5}.get(x["farbe"], 0) for x in pr) / len(pr) * 20)
     return {
         "score": round(sum(b.values()) / len(b) * 5) if len(b) >= 3 else None,
-        "bausteine": b, "plus": plus, "minus": minus,
+        "bausteine": b, "plus": [komma(t) for t in plus], "minus": [komma(t) for t in minus],
         "m": {"umsatzwachstum": wachstum, "gewinnwachstum": gewinn, "op_marge": marge, "roe": roe,
               "roic": f.get("roic") * 100 if f.get("roic") is not None else None, "kgv": clean(info.get("trailingPE")), "kgv_erwartet": fpe, "peg": peg,
               "kuv": kuv, "dividende": clean(info.get("dividendYield")), "fcf_rendite": fcf_rendite},
