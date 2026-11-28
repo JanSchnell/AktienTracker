@@ -148,6 +148,7 @@ const state = {
   sort: store.get("sort", { key: "stufe_rueckgang", asc: false }),
   q: "",
   fokus: null,
+  alleSpalten: store.get("alleSpalten", false),
 };
 
 const FOKUS = {
@@ -164,15 +165,29 @@ const COLS = [
   { key: "kurs", label: "Kurs", get: (w) => w.kurs },
   { key: "tag_pct", label: "Heute", get: (w) => w.tag_pct },
   { key: "stufe_rueckgang", label: "Rückgang", get: (w) => w.stufe_rueckgang },
-  { key: "rueckgang_kurz", label: "10 Tage", get: (w) => w.rueckgang_kurz, hide: true },
+  { key: "rueckgang_kurz", label: "10 Tage", get: (w) => w.rueckgang_kurz, hide: true, extra: true },
   { key: "stufe", label: "Stufe", get: (w) => w.stufe },
   { key: "zusatzkauf", label: "Mein Betrag", get: (w) => w.zusatzkauf, hide: true },
-  { key: "abstand_sma200", label: "vs. 200-Tage", get: (w) => w.abstand_sma200, hide: true },
+  { key: "abstand_sma200", label: "vs. 200-Tage", get: (w) => w.abstand_sma200, hide: true, extra: true },
   { key: "perf_1j", label: "1 Jahr", get: (w) => w.perf_1j, hide: true },
-  { key: "kgv_erwartet", label: "KGV erw.", get: (w) => w.kgv_erwartet, hide: true },
+  { key: "kgv_erwartet", label: "KGV erw.", get: (w) => w.kgv_erwartet, hide: true, extra: true },
   { key: "urteil", label: "Urteil", get: (w) => (w.screen ? w.screen.score : null), hide: true },
   { key: "naechste_zahlen", label: "Zahlen am", get: (w) => w.naechste_zahlen || "9999", hide: true },
 ];
+
+// Sortierauswahl fürs Handy, dort gibt es keine Spaltenköpfe zum Antippen
+const SORT_HANDY = [
+  ["stufe_rueckgang", false, "Größter Rückgang"],
+  ["stufe", false, "Höchste Stufe"],
+  ["tag_pct", true, "Heute: größtes Minus"],
+  ["tag_pct", false, "Heute: größtes Plus"],
+  ["urteil", false, "Bestes Urteil"],
+  ["naechste_zahlen", true, "Nächste Quartalszahlen"],
+  ["name", true, "Name A–Z"],
+];
+
+// Hinweise: am Computer offen, auf dem Handy zugeklappt
+const hinweisBox = (titel, text) => `<details class="note small" ${matchMedia("(max-width: 760px)").matches ? "" : "open"}><summary>${titel}</summary><div>${text}</div></details>`;
 
 function statTile(key, label, value, sub) {
   return `<button type="button" class="card stat ${state.fokus === key ? "on" : ""}" data-fokus="${key}"><div class="label">${label}</div><div class="value">${value}</div>
@@ -185,13 +200,13 @@ function budgetHinweis(werte) {
   const summe = signale.reduce((a, w) => a + betragFuer(w), 0);
   if (!signale.length || !summe) return "";
   const cur = OV.regeln.waehrung_grundbetrag || "EUR";
-  if (!b) return `<div class="note small"><strong>Kaufstufen zusammen:</strong> ${signale.length} Werte, ${fmt(summe, 0)} ${cur}. Unter <a href="#/regeln">Regeln</a> kannst du ein Monatsbudget eintragen, dann zeigt das Tool, ob es reicht.</div>`;
-  if (summe <= b) return `<div class="note small"><strong>Budget:</strong> Die ${signale.length} Kaufstufen kosten zusammen ${fmt(summe, 0)} ${cur}, dein Monatsbudget von ${fmt(b, 0)} ${cur} reicht.</div>`;
+  if (!b) return hinweisBox(`Kaufstufen zusammen: ${fmt(summe, 0)} ${cur}`, `${signale.length} Werte. Unter <a href="#/regeln">Regeln</a> kannst du ein Monatsbudget eintragen, dann zeigt das Tool, ob es reicht.`);
+  if (summe <= b) return hinweisBox("Budget reicht", `Die ${signale.length} Kaufstufen kosten zusammen ${fmt(summe, 0)} ${cur}, dein Monatsbudget ist ${fmt(b, 0)} ${cur}.`);
   const beste = [...signale].sort((x, y) => ((y.screen || {}).score ?? -1) - ((x.screen || {}).score ?? -1));
   let rest = b; const passt = [];
   for (const w of beste) { const k = betragFuer(w); if (k <= rest) { passt.push(w.name); rest -= k; } }
-  return `<div class="note small"><strong>Budget überschritten:</strong> Die ${signale.length} Kaufstufen kosten zusammen <strong>${fmt(summe, 0)} ${cur}</strong>, dein Monatsbudget ist ${fmt(b, 0)} ${cur}.
-    Entweder auswählen (nach ${term("score", "Gesamturteil")} würden ${passt.length ? esc(passt.join(", ")) : "keine vollständig"} hineinpassen) oder alle Beträge anteilig auf ${fmt((b / summe) * 100, 0)} % kürzen.</div>`;
+  return hinweisBox("Budget überschritten", `Die ${signale.length} Kaufstufen kosten zusammen <strong>${fmt(summe, 0)} ${cur}</strong>, dein Monatsbudget ist ${fmt(b, 0)} ${cur}.
+    Entweder auswählen (nach ${term("score", "Gesamturteil")} würden ${passt.length ? esc(passt.join(", ")) : "keine vollständig"} hineinpassen) oder alle Beträge anteilig auf ${fmt((b / summe) * 100, 0)} % kürzen.`);
 }
 
 function klumpenHinweis(werte) {
@@ -212,8 +227,8 @@ function klumpenHinweis(werte) {
     if (n / aktien.length >= 0.3) saetze.push(`${Math.round((n / aktien.length) * 100)} % deiner Watchlist-Aktien sind „${esc(k)}“.`);
   }
   if (!saetze.length) return "";
-  return `<div class="note small"><strong>${term("klumpen", "Klumpenrisiko")}:</strong> ${saetze.join(" ")}
-    Solche Werte hängen an denselben Treibern und fallen oft gemeinsam. Wer mehrere davon kauft, setzt stärker auf ein einziges Thema, als es sich anfühlt.</div>`;
+  return hinweisBox(term("klumpen", "Klumpenrisiko"), `${saetze.join(" ")}
+    Solche Werte hängen an denselben Treibern und fallen oft gemeinsam. Wer mehrere davon kauft, setzt stärker auf ein einziges Thema, als es sich anfühlt.`);
 }
 
 function renderOverview() {
@@ -243,6 +258,11 @@ function renderOverview() {
         ${kats.map((k) => `<option value="${esc(k)}" ${k === state.kat ? "selected" : ""}>${k === "Alle" ? "Alle Branchen" : esc(k)} (${k === "Alle" ? werte.length : werte.filter((w) => w.kategorie === k).length})</option>`).join("")}
       </select>
       <input type="search" id="q" placeholder="Suchen: Name, Ticker …" value="${esc(state.q)}">
+      <select id="sortWahl" class="nur-handy" aria-label="Sortieren nach">
+        ${SORT_HANDY.some(([k, a]) => k === state.sort.key && a === state.sort.asc) ? "" : `<option value="" selected>Sortierung …</option>`}
+        ${SORT_HANDY.map(([k, a, label], i) => `<option value="${i}" ${k === state.sort.key && a === state.sort.asc ? "selected" : ""}>${label}</option>`).join("")}
+      </select>
+      <button class="chip nur-desktop ${state.alleSpalten ? "on" : ""}" id="spaltenBtn" aria-pressed="${state.alleSpalten}" title="10 Tage, Abstand zur 200-Tage-Linie und KGV erwartet">Alle Spalten</button>
       <button class="chip add" id="addBtn">＋ Wert hinzufügen</button>
     </div>
     <div class="card" id="addForm" hidden style="margin-bottom:12px">
@@ -275,6 +295,18 @@ function renderOverview() {
   if (aus) aus.addEventListener("click", () => { state.fokus = null; renderOverview(); });
   const alle = document.getElementById("showAll");
   if (alle) alle.addEventListener("click", () => { store.set("versteckt", []); renderOverview(); });
+  document.getElementById("sortWahl").addEventListener("change", (ev) => {
+    if (ev.target.value === "") return;
+    const [key, asc] = SORT_HANDY[ev.target.value];
+    state.sort = { key, asc };
+    store.set("sort", state.sort);
+    renderRows();
+  });
+  document.getElementById("spaltenBtn").addEventListener("click", () => {
+    state.alleSpalten = !state.alleSpalten;
+    store.set("alleSpalten", state.alleSpalten);
+    renderOverview();
+  });
   const q = document.getElementById("q");
   q.addEventListener("input", () => { state.q = q.value; renderRows(); });
   const form = document.getElementById("addForm");
@@ -302,28 +334,31 @@ function renderRows() {
     return (x < y ? -1 : x > y ? 1 : 0) * (state.sort.asc ? 1 : -1);
   });
   const tbl = document.getElementById("tbl");
+  // Zusatzspalten nur auf Wunsch, die gerade sortierte bleibt immer sichtbar
+  tbl.className = COLS.filter((c) => c.extra && !state.alleSpalten && c.key !== col.key).map((c) => "ohne-" + c.key).join(" ");
+  const sortiert = (key) => (col.key === key ? "sortwert" : "");
   tbl.querySelector("thead").innerHTML = "<tr>" + COLS.map((c) =>
-    `<th data-k="${c.key}" class="${c.hide ? "hide-m" : ""} ${c.key === col.key ? "sorted" + (state.sort.asc ? " asc" : "") : ""}">${c.label}</th>`).join("") + `<th class="x-col"></th></tr>`;
+    `<th data-k="${c.key}" class="c-${c.key} ${c.hide ? "hide-m" : ""} ${c.key === col.key ? "sorted" + (state.sort.asc ? " asc" : "") : ""}">${c.label}</th>`).join("") + `<th class="x-col"></th></tr>`;
   const cur = OV.regeln.waehrung_grundbetrag || "EUR";
   tbl.querySelector("tbody").innerHTML = rows.map((w) => {
     const z = daysUntil(w.naechste_zahlen);
     return `<tr data-s="${esc(w.symbol)}">
-      <td><div class="name">${esc(w.name)} ${heatBadge(w)} ${rutschBadge(w)} ${w.insider_kaeufe_90t ? `<span class="badge buy" title="Insider-Käufe in den letzten 90 Tagen">Insider</span>` : ""}
+      <td class="c-name"><div class="name">${esc(w.name)} ${heatBadge(w)} ${rutschBadge(w)} ${w.insider_kaeufe_90t ? `<span class="badge buy" title="Insider-Käufe in den letzten 90 Tagen">Insider</span>` : ""}
           ${w.politiker_90t ? `<span class="badge" title="Politiker-Trades in den letzten 90 Tagen gemeldet">🏛 ${w.politiker_90t}</span>` : ""}
           ${aktiveAlarme(w.symbol).length ? `<span title="Preisalarm aktiv" aria-label="Preisalarm aktiv">🔔</span>` : ""}</div>
           <div class="sym">${esc(w.symbol)} · ${esc(w.kategorie)}</div></td>
-      <td>${fmt(w.kurs)} <span class="sym">${esc(w.waehrung || "")}</span></td>
-      <td class="${cls(w.tag_pct)}">${fmtPct(w.tag_pct, 2)}</td>
-      <td><div class="dd"><span class="${w.stufe_rueckgang > 0.05 ? "neg" : ""}" title="vom ${basisName(w)}">${fmtPct(-w.stufe_rueckgang)} <span class="sym">${basisKurz(w)}</span></span>
+      <td class="c-kurs">${fmt(w.kurs)} <span class="sym">${esc(w.waehrung || "")}</span></td>
+      <td class="c-tag_pct ${cls(w.tag_pct)}">${fmtPct(w.tag_pct, 2)}</td>
+      <td class="c-stufe_rueckgang"><div class="dd"><span class="${w.stufe_rueckgang > 0.05 ? "neg" : ""}" title="vom ${basisName(w)}">${fmtPct(-w.stufe_rueckgang)} <span class="sym">${basisKurz(w)}</span></span>
           <span class="ddbar hide-m"><i style="width:${Math.min(100, w.stufe_rueckgang * 2)}%"></i></span></div></td>
-      <td class="hide-m ${w.rueckgang_kurz > 0.05 ? "neg" : ""}" title="vom höchsten Schlusskurs der letzten ${rutschTage()} Handelstage">${fmtPct(-w.rueckgang_kurz)}</td>
-      <td>${tierBadge(w)}</td>
+      <td class="c-rueckgang_kurz hide-m ${w.rueckgang_kurz > 0.05 ? "neg" : ""}" title="vom höchsten Schlusskurs der letzten ${rutschTage()} Handelstage">${fmtPct(-w.rueckgang_kurz)}</td>
+      <td class="c-stufe">${tierBadge(w)}</td>
       <td class="hide-m">${w.zusatzkauf ? fmt(w.zusatzkauf, 0) + " " + cur : "–"}</td>
-      <td class="hide-m ${cls(w.abstand_sma200)}">${fmtPct(w.abstand_sma200)}</td>
+      <td class="c-abstand_sma200 hide-m ${cls(w.abstand_sma200)}">${fmtPct(w.abstand_sma200)}</td>
       <td class="hide-m ${cls(w.perf_1j)}">${fmtPct(w.perf_1j)}</td>
-      <td class="hide-m">${fmt(w.kgv_erwartet, 1)}</td>
-      <td class="hide-m">${w.screen ? urteilBadge(w.screen.score) : "–"}</td>
-      <td class="hide-m">${z != null && z >= 0 ? (w.naechste_zahlen_geschaetzt ? "ca. " : "") + date(w.naechste_zahlen) + (z <= 14 ? ` <span class="badge watch">${z} T</span>` : "") : w.typ === "etf" ? "–" : "noch offen"}</td>
+      <td class="c-kgv_erwartet hide-m">${fmt(w.kgv_erwartet, 1)}</td>
+      <td class="c-urteil hide-m ${sortiert("urteil")}">${w.screen ? urteilBadge(w.screen.score) : "–"}</td>
+      <td class="c-naechste_zahlen hide-m ${sortiert("naechste_zahlen")}">${z != null && z >= 0 ? (w.naechste_zahlen_geschaetzt ? "ca. " : "") + date(w.naechste_zahlen) + (z <= 14 ? ` <span class="badge watch">${z} T</span>` : "") : w.typ === "etf" ? "–" : "noch offen"}</td>
       <td class="x-col"><button class="x-btn" data-rm="${esc(w.symbol)}" title="${esc(w.name)} entfernen" aria-label="${esc(w.name)} entfernen">✕</button></td>
     </tr>`;
   }).join("") || `<tr><td colspan="${COLS.length + 1}" class="muted">Keine Treffer</td></tr>`;

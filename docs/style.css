@@ -51,7 +51,7 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 .5rem; }
 h1 { font-size: 1.5rem; }
 h2 { font-size: 1.15rem; margin-top: 1.75rem; }
 h3 { font-size: 1rem; }
-.wrap { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+.wrap { max-width: 1200px; margin: 0 auto; padding-inline: 16px; }
 .muted { color: var(--muted); }
 .small { font-size: .85rem; }
 .pos { color: var(--pos); }
@@ -361,3 +361,44 @@ a.x-btn { display: inline-block; text-decoration: none; }
 .urteil.u-rot { background: color-mix(in srgb, var(--red) 15%, transparent); color: var(--neg); }
 .urteil-kopf { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
 .urteil-box h3 { margin: 6px 0 4px; font-size: .95rem; }
+
+/* Übersicht: Zusatzspalten, einklappbare Hinweise */
+#tbl.ohne-rueckgang_kurz .c-rueckgang_kurz, #tbl.ohne-abstand_sma200 .c-abstand_sma200, #tbl.ohne-kgv_erwartet .c-kgv_erwartet { display: none; }
+details.note summary { font-size: inherit; }
+details.note[open] summary { margin-bottom: 4px; }
+.nur-handy, .toolbar.filter select.nur-handy { display: none; }
+
+/* Übersicht auf dem Handy: kompakte Kacheln, je Wert ein zweizeiliger Eintrag ohne seitliches Wischen */
+@media (max-width: 760px) {
+  .nur-desktop { display: none; }
+  .toolbar.filter input[type="search"] { flex-basis: 100%; }
+  .toolbar.filter select.nur-handy { display: block; flex: 1 1 0; }
+
+  .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+  .stats .stat { padding: 7px 9px; justify-content: space-between; }
+  .stats .stat .label { font-size: .7rem; line-height: 1.25; overflow-wrap: anywhere; hyphens: auto; }
+  .stats .stat .value { font-size: 1.1rem; }
+  .stats .stat .sub { display: none; }
+  details.note { margin: 6px 0; padding: 7px 12px; }
+
+  #tbl, #tbl tbody { display: block; }
+  #tbl thead { display: none; }
+  #tbl tr {
+    display: grid; align-items: center; column-gap: 8px; row-gap: 3px; padding: 9px 4px 9px 12px;
+    grid-template-columns: max-content max-content minmax(0, 1fr) auto 28px;
+    grid-template-areas: "name name name dd x" "kurs tag wert stufe x";
+    border-bottom: 1px solid var(--line);
+  }
+  #tbl tr:last-child { border-bottom: 0; }
+  #tbl td { display: block; padding: 0; border: 0; min-width: 0; }
+  #tbl td.hide-m { display: none; }
+  #tbl td.hide-m.sortwert { display: block; grid-area: wert; font-size: .8rem; text-align: left; overflow: hidden; }
+  #tbl td.c-name { grid-area: name; min-width: 0; white-space: normal; }
+  #tbl td.c-name .sym { display: none; }
+  #tbl td.c-kurs { grid-area: kurs; font-size: .85rem; }
+  #tbl td.c-tag_pct { grid-area: tag; font-size: .85rem; text-align: left; }
+  #tbl td.c-stufe_rueckgang { grid-area: dd; font-weight: 600; }
+  #tbl td.c-stufe { grid-area: stufe; }
+  #tbl td.x-col { grid-area: x; width: auto; }
+  #tbl td[colspan] { grid-column: 1 / -1; text-align: left; }
+}
