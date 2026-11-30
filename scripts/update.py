@@ -250,6 +250,11 @@ def price_block(hist, rules):
     fenster = tr.iloc[-int(252 * k.get("jahre", 2)):]
     dd = (1 - fenster / fenster.rolling(n, min_periods=n).max()).dropna() * 100
     typisch = float(dd.quantile(k.get("perzentil", 95) / 100)) if len(dd) >= 120 else None
+    # Überkauft: Abstand zur 200-Tage-Linie im Vergleich zur eigenen Geschichte der letzten Jahre
+    u = rules.get("ueberkauft") or {}
+    hist_u = close.iloc[-(int(252 * u.get("jahre", 4)) + 200):]
+    abst = ((hist_u / hist_u.rolling(200).mean() - 1).dropna() * 100)
+    genug = len(abst) >= 250
     return {
         "rsi": rsi(close),
         "kurs": last,
@@ -262,6 +267,8 @@ def price_block(hist, rules):
         "rueckgang_52w": (1 - tr_last / float(tr_year.max())) * 100,
         "rueckgang_kurz": (1 - tr_last / float(kurz.max())) * 100,
         "rutsch_typisch": typisch,
+        "sma200_p": float(abst.quantile(u.get("perzentil", 90) / 100)) if genug else None,
+        "sma200_p_stark": float(abst.quantile(u.get("perzentil_stark", 98) / 100)) if genug else None,
         "inkl_dividenden": inkl_div,
         "kurz_hoch_datum": kurz.idxmax().strftime("%Y-%m-%d"),
         "tief52": float(year.min()),
@@ -597,6 +604,7 @@ def fundamentals(t, info, hist=None):
                 p = prev[0]
                 e["umsatz_yoy"] = pct(e["umsatz"], p["umsatz"])
                 e["eps_yoy"] = pct(e["eps"], p["eps"]) if (p["eps"] or 0) > 0 else None
+                e["netto_yoy"] = pct(e["nettogewinn"], p["nettogewinn"]) if (p["nettogewinn"] or 0) > 0 else None
         # Wachstum ggü. Vorquartal
         for a, b in zip(quartale, quartale[1:]):
             if abstand_tage(a, b) <= 100:  # sonst fehlen Quartale dazwischen
@@ -614,6 +622,7 @@ def fundamentals(t, info, hist=None):
         pass
 
     out["jahre"] = annual(t)
+    out.update(eigenes_wachstum(out["quartale"], out["jahre"]))
     out["kgv_historie"] = kgv_historie(out["jahre"], hist, info)
     letzte = next((e for e in reversed(out["jahre"]) if e.get("roic") is not None), None)
     out["roic"] = letzte["roic"] if letzte else None
@@ -632,17 +641,46 @@ def fundamentals(t, info, hist=None):
     return out
 
 
+def ueberkauft_grenzen(p, typ, rules):
+    """Ab welchem Abstand zur 200-Tage-Linie dieser Wert als überkauft bzw. stark überkauft gilt:
+    Perzentil der eigenen Kursgeschichte (siehe rules.json), mindestens aber die feste Untergrenze."""
+    u = rules.get("ueberkauft") or {}
+    mind = (u.get("mindestens") or {}).get("etf" if typ == "etf" else "aktie", 5 if typ == "etf" else 10)
+    # Zu kurze Kursgeschichte (z. B. Börsenneuling): nur die doppelte Untergrenze
+    g1 = max(mind, p.get("sma200_p") or 2 * mind)
+    g2 = max(g1, p.get("sma200_p_stark") or 3 * mind)
+    return g1, g2
+
+
+def eigenes_wachstum(quartale, jahre):
+    """Umsatz- und EPS-Wachstum aus den eigenen Quartalszahlen (gegenüber dem Vorjahresquartal),
+    sonst aus den letzten zwei Geschäftsjahren. Ersetzt Yahoos fertige Angabe, die oft eine andere Periode meint."""
+    q = [e for e in quartale if e.get("umsatz") is not None]
+    if q and q[-1].get("umsatz_yoy") is not None:
+        e = q[-1]
+        # Gewinn je Aktie bevorzugt, fehlt er bei Yahoo, der Nettogewinn
+        g, art = (e.get("eps_yoy"), "eps") if e.get("eps_yoy") is not None else (e.get("netto_yoy"), "netto")
+        return {"umsatzwachstum": e["umsatz_yoy"] / 100, "gewinnwachstum": None if g is None else g / 100, "gewinn_art": art,
+                "wachstum_basis": "quartal", "wachstum_periode": e["periode"]}
+    j = [e for e in jahre if e.get("umsatz")]
+    if len(j) >= 2 and j[-1]["jahr"] - j[-2]["jahr"] == 1:
+        a, b = j[-2], j[-1]
+        u, g = pct(b["umsatz"], a["umsatz"]), pct(b["eps"], a["eps"]) if (a["eps"] or 0) > 0 else None
+        return {"umsatzwachstum": None if u is None else u / 100, "gewinnwachstum": None if g is None else g / 100, "gewinn_art": "eps",
+                "wachstum_basis": "jahr", "wachstum_periode": b["jahr"]}
+    return {"wachstum_basis": "yahoo"}
+
+
 def overheat_level(p, typ, rules):
-    """0 = normal, 1 = heiß, 2 = sehr heiß (stark über der 200-Tage-Linie bzw. RSI hoch)."""
-    cfg = rules.get("ueberhitzung") or {}
-    grenzen = (cfg.get(typ) or {}).get("abstand_sma200", [30, 50])
-    a = p.get("abstand_sma200")
-    lvl = 0
-    if a is not None:
-        lvl = 2 if a >= grenzen[1] else 1 if a >= grenzen[0] else 0
-    if lvl == 0 and p.get("rsi") is not None and p["rsi"] >= cfg.get("rsi_ueber", 75):
-        lvl = 1
-    return lvl
+    """0 = normal, 1 = überkauft, 2 = stark überkauft (Abstand zur 200-Tage-Linie für diesen Wert ungewöhnlich hoch oder RSI hoch)."""
+    u = rules.get("ueberkauft") or {}
+    g1, g2 = ueberkauft_grenzen(p, typ, rules)
+    a, r = p.get("abstand_sma200"), p.get("rsi")
+    if (a is not None and a >= g2) or (r is not None and r >= u.get("rsi_stark", 80)):
+        return 2
+    if (a is not None and a >= g1) or (r is not None and r >= u.get("rsi", 70)):
+        return 1
+    return 0
 
 
 def congress_trades(sym):
@@ -794,13 +832,16 @@ def stufe_wert(v, leiter, sonst=0):
 
 
 def screen(info, p, f=None):
-    """Gesamturteil (0-100) aus bis zu sieben Bausteinen je 0-20, mit Begründungen:
+    """Daten-Score (0-100) aus bis zu sieben Bausteinen je 0-20, mit Begründungen:
     Wachstum, Qualität (Marge + ROIC), Bewertung (absolut, ggü. eigener Historie und Branche),
     Bilanz, Kurstrend, letzte Zahlen (Ampel) und langfristige Entwicklung (Kennzahlen-Check).
     Beschreibt nur die aktuelle Datenlage, ist keine Prognose und keine Kaufempfehlung."""
     f = f or {}
     pc = lambda k: None if clean(info.get(k)) is None else clean(info.get(k)) * 100
     wachstum, gewinn, marge, roe = pc("revenueGrowth"), pc("earningsGrowth"), pc("operatingMargins"), pc("returnOnEquity")
+    if f.get("wachstum_basis") in ("quartal", "jahr"):
+        wachstum = None if f.get("umsatzwachstum") is None else f["umsatzwachstum"] * 100
+        gewinn = None if f.get("gewinnwachstum") is None else f["gewinnwachstum"] * 100
     fpe, peg, kuv = clean(info.get("forwardPE")), clean(info.get("trailingPegRatio")), clean(info.get("priceToSalesTrailing12Months"))
     mc, fcf = clean(info.get("marketCap")), clean(info.get("freeCashflow"))
     debt, cash, ebitda = clean(info.get("totalDebt")), clean(info.get("totalCash")), clean(info.get("ebitda"))
@@ -813,29 +854,29 @@ def screen(info, p, f=None):
     if wachstum is not None:
         b["wachstum"] = stufe_wert(wachstum, [(25, 20), (15, 16), (8, 11), (0, 5)])
         if wachstum >= 15:
-            plus.append(f"Umsatz wächst stark ({wachstum:+.0f} % ggü. Vorjahr)")
+            plus.append(f"Umsatzwachstum {wachstum:+.0f} % ggü. Vorjahr")
         elif wachstum < 0:
-            minus.append(f"Umsatz schrumpft ({wachstum:+.0f} % ggü. Vorjahr)")
+            minus.append(f"Umsatzwachstum {wachstum:+.0f} % ggü. Vorjahr")
     q = []
     if marge is not None:
         q.append(stufe_wert(marge, [(30, 20), (20, 16), (10, 11), (0, 5)]))
         if marge >= 25:
-            plus.append(f"Hohe operative Marge ({marge:.0f} %)")
+            plus.append(f"Operative Marge {marge:.0f} %")
         elif marge < 0:
-            minus.append(f"Operativ im Minus (Marge {marge:.0f} %)")
+            minus.append(f"Operative Marge {marge:.0f} % (operativer Verlust)")
     # Kapitalrendite: ROIC, bei Banken/Versicherungen die Eigenkapitalrendite
     kr = roe if finanz else (f.get("roic") * 100 if f.get("roic") is not None else None)
     kr_name = "Eigenkapitalrendite" if finanz else "ROIC"
     if kr is not None:
         q.append(stufe_wert(kr, [(15, 20), (12, 16), (8, 11), (4, 6)], 2) if finanz else stufe_wert(kr, [(25, 20), (15, 16), (10, 11), (5, 6), (0, 3)]))
         if kr >= (15 if finanz else 20):
-            plus.append(f"Hohe Kapitalrendite ({kr_name} {kr:.0f} %)")
+            plus.append(f"{kr_name} {kr:.0f} %")
         elif kr < (6 if finanz else 5):
-            minus.append(f"Niedrige Kapitalrendite ({kr_name} {kr:.0f} %)")
+            minus.append(f"{kr_name} {kr:.0f} %")
     if q:
         b["profit"] = round(sum(q) / len(q))
     if fpe is not None and 0 < fpe < 4:
-        minus.append(f"KGV erwartet auffällig niedrig ({fpe:.1f}): Datenfehler oder einmalige Gewinnspitze möglich")
+        minus.append(f"KGV erwartet {fpe:.1f} (unter 4) nicht gewertet: Datenfehler oder einmalige Gewinnspitze möglich")
     elif fpe is not None and fpe > 0:
         absolut = stufe_wert(-fpe, [(-15, 20), (-22, 16), (-30, 11), (-45, 6)], 2)
         if fcf_rendite is not None and fcf_rendite >= 4:
@@ -848,23 +889,25 @@ def screen(info, p, f=None):
             teile.append(relativ_punkte(r))
             zr = f"{v['hist_von']}–{v['hist_bis']}"
             if r <= 0.8:
-                plus.append(f"KGV unter dem eigenen Schnitt ({v['kgv_jetzt']:.0f} statt üblich {v['kgv_median_hist']:.0f}, {zr})")
+                plus.append(f"KGV {v['kgv_jetzt']:.1f}, eigener Median {zr}: {v['kgv_median_hist']:.1f} ({(r - 1) * 100:+.0f} %)")
             elif r >= 1.3:
-                minus.append(f"KGV über dem eigenen Schnitt ({v['kgv_jetzt']:.0f} statt üblich {v['kgv_median_hist']:.0f}, {zr})")
+                minus.append(f"KGV {v['kgv_jetzt']:.1f}, eigener Median {zr}: {v['kgv_median_hist']:.1f} ({(r - 1) * 100:+.0f} %)")
         if v.get("verhaeltnis_branche"):
             r = v["verhaeltnis_branche"]
             teile.append(relativ_punkte(r))
             if r <= 0.8:
-                plus.append(f"Günstiger als die Branche (KGV erw. {fpe:.0f} statt {v['branche_median']:.0f})")
+                plus.append(f"KGV erwartet {fpe:.1f}, Branchenmedian {v['branche_median']:.1f} ({(r - 1) * 100:+.0f} %)")
             elif r >= 1.3:
-                minus.append(f"Teurer als die Branche (KGV erw. {fpe:.0f} statt {v['branche_median']:.0f})")
+                minus.append(f"KGV erwartet {fpe:.1f}, Branchenmedian {v['branche_median']:.1f} ({(r - 1) * 100:+.0f} %)")
         b["bewertung"] = round(sum(teile) / len(teile))
-        if fpe <= 18:
-            plus.append(f"Niedrige Bewertung (KGV erwartet {fpe:.0f})")
-        elif fpe >= 45:
-            minus.append(f"Hohe Bewertung (KGV erwartet {fpe:.0f})")
+        # Mit Branchenvergleich steht das KGV schon oben
+        r = v.get("verhaeltnis_branche")
+        if fpe <= 18 and not (r and r <= 0.8):
+            plus.append(f"KGV erwartet {fpe:.1f}")
+        elif fpe >= 45 and not (r and r >= 1.3):
+            minus.append(f"KGV erwartet {fpe:.1f}")
         if peg is not None and 0 < peg <= 1.2 and fpe > 18:
-            plus.append(f"Bewertung im Verhältnis zum Wachstum moderat (PEG {peg:.1f})")
+            plus.append(f"PEG {peg:.1f}")
     elif fpe is not None:
         minus.append("Für das nächste Jahr werden Verluste erwartet")
     a, p6, p12 = p.get("abstand_sma200"), p.get("perf_6m"), p.get("perf_1j")
@@ -872,14 +915,17 @@ def screen(info, p, f=None):
         b["trend"] = (8 if (a or 0) > 0 else 0) + (6 if (p6 or 0) > 0 else 0) + (6 if (p12 or 0) > 0 else 0)
         if a is not None and a >= 50:
             b["trend"] = max(0, b["trend"] - 6)
-            minus.append(f"Heiß gelaufen ({a:+.0f} % über der 200-Tage-Linie)")
+            minus.append(f"Kurs {a:+.0f} % über der 200-Tage-Linie")
         elif (p6 or 0) >= 20 and (a or 0) > 0:
-            plus.append(f"Kurstrend intakt ({p6:+.0f} % in 6 Monaten)")
+            plus.append(f"Kurs {p6:+.0f} % in 6 Monaten, über der 200-Tage-Linie")
         elif b["trend"] <= 6:
             # Momentum ist gut belegt: Abwärtstrends setzen sich im Schnitt eher fort
-            minus.append("Kurstrend schwach (unter der 200-Tage-Linie" + (f", {p12:+.0f} % in 12 Monaten)" if p12 is not None else ")"))
+            teil = [t for t in (f"{a:+.0f} % zur 200-Tage-Linie" if a is not None else None,
+                                f"{p6:+.0f} % in 6 Monaten" if p6 is not None else None,
+                                f"{p12:+.0f} % in 12 Monaten" if p12 is not None else None) if t]
+            minus.append("Kurs " + ", ".join(teil))
         if p.get("rueckgang_ath", 0) >= 40:
-            minus.append(f"{p['rueckgang_ath']:.0f} % unter dem Allzeithoch, Ursache prüfen")
+            minus.append(f"{p['rueckgang_ath']:.0f} % unter dem Allzeithoch")
     if not finanz and debt is not None and cash is not None:
         net = debt - cash
         if net <= 0:
@@ -889,13 +935,13 @@ def screen(info, p, f=None):
             x = net / ebitda
             b["bilanz"] = stufe_wert(-x, [(-1, 16), (-2, 13), (-3.5, 7)], 2)
             if x >= 3.5:
-                minus.append(f"Hohe Verschuldung ({x:.1f}× EBITDA)")
+                minus.append(f"Nettoschulden {x:.1f}× EBITDA")
         else:
             b["bilanz"] = 0
             minus.append("Schulden bei negativem operativem Ergebnis")
     if fcf_rendite is not None:
         if fcf_rendite >= 4:
-            plus.append(f"Viel Free Cashflow im Verhältnis zum Börsenwert ({fcf_rendite:.1f} %)")
+            plus.append(f"Free-Cashflow-Rendite {fcf_rendite:.1f} %")
         elif fcf_rendite < 0:
             minus.append("Free Cashflow negativ")
     am = f.get("ampel")
@@ -972,6 +1018,7 @@ def kern_item(entry, info, p, f, heiss, rules):
         "naechste_zahlen_geschaetzt": f.get("naechste_zahlen_geschaetzt"),
         "kursziel": f.get("kursziel"),
         "heiss": heiss,
+        "ueberkauft_grenze": ueberkauft_grenzen(p, typ, rules)[0],
         "pruefung_gruen": sum(1 for x in f.get("pruefung", []) if x["farbe"] == "gruen"),
         "pruefung_rot": sum(1 for x in f.get("pruefung", []) if x["farbe"] == "rot"),
         "pruefung_anzahl": len(f.get("pruefung", [])),
@@ -1219,7 +1266,7 @@ def wochenbericht(items, entdecken, state, now):
             zeilen += [f"• {name(w)}: {w['stufe_rueckgang']:.0f} % unter {'Allzeithoch' if w.get('stufe_basis') == 'ath' else '52-Wochen-Hoch'}" for w in neu_in_stufe[:8]]
     heiss = [w for w in items if w.get("heiss")]
     if heiss:
-        zeilen += ["", f"🔥 <b>Heiß gelaufen:</b> {', '.join(name(w) for w in heiss[:6])}"]
+        zeilen += ["", f"▲ <b>Überkauft:</b> {', '.join(name(w) for w in heiss[:6])}"]
 
     log = state.get("woche_log", [])
     for art, titel, n in (("insider", "🟢 <b>Insider-Käufe</b>", 6), ("politiker", "🏛 <b>Politiker-Trades</b>", 5), ("13f", "🏦 <b>Neue Meldungen großer Investoren</b>", 4)):
@@ -1235,7 +1282,7 @@ def wochenbericht(items, entdecken, state, now):
         zeilen += ["", "<b>Neue Ideen für deine Recherche</b>"]
         for x in ideen:
             grund = html.escape((x.get("plus") or [x.get("kurz") or ""])[0])
-            zeilen.append(f"💡 <b>{html.escape(x['name'])}</b> ({html.escape(x['kategorie'])}, Urteil {x['score']}/100): {grund}")
+            zeilen.append(f"💡 <b>{html.escape(x['name'])}</b> ({html.escape(x['kategorie'])}, Score {x['score']}/100): {grund}")
 
     repo = os.environ.get("GITHUB_REPOSITORY") or "JanSchnell/AktienTracker"
     owner, name_repo = repo.split("/")

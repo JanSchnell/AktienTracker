@@ -12,7 +12,7 @@
     "plaene": "Produktion hochfahren, Ausbau der Wartung, Entwicklung eines sparsameren Triebwerks (RISE).",
     "ceo": "Larry Culp (seit 2018).",
     "management": "Hat den alten GE-Konzern erfolgreich aufgespalten und setzt konsequent auf schlanke Abläufe.",
-    "risiken": ["Hohe Bewertung", "Lieferketten", "Einbruch im Luftverkehr"],
+    "risiken": ["Hohes KGV: Rückschlag, wenn Erwartungen verfehlt werden", "Lieferketten", "Einbruch im Luftverkehr"],
     "these_falsch_wenn": "Die Wartungsumsätze sinken deutlich oder ein Technikproblem trifft die CFM-Flotte.",
     "warum_nicht_etf": "Sehr gezielter Zugang zum Geschäft mit Triebwerken und Wartung."
   },
@@ -60,7 +60,7 @@
     "plaene": "Mehr Produktion, Kauf der Flugzeugsteuerungen von Collins, sparsame Triebwerke.",
     "ceo": "Olivier Andriès (seit 2021).",
     "management": "Stark steigende Margen und ein großer Rückkauf.",
-    "risiken": ["Lieferketten", "Hohe Bewertung", "Französische Unternehmenssteuer"],
+    "risiken": ["Lieferketten", "Hohes KGV: Rückschlag, wenn Erwartungen verfehlt werden", "Französische Unternehmenssteuer"],
     "these_falsch_wenn": "Die Wartungsnachfrage sinkt oder der Hochlauf stockt.",
     "warum_nicht_etf": "Europäischer Zugang zum Triebwerksgeschäft."
   },
@@ -107,10 +107,10 @@
     "markt": "Reifer Markt, Preisdruck in China.",
     "plaene": "Neue Klasse (iX3 und Modelle danach), neue Batterien.",
     "ceo": "Milan Nedeljković (seit 2026).",
-    "management": "Gilt als verlässlich, niedrige Bewertung und hohe Dividende.",
+    "management": "Gilt als verlässlich, niedriges KGV und hohe Dividendenrendite.",
     "risiken": ["Schwäche in China", "US-Zölle", "Zyklisches Geschäft"],
     "these_falsch_wenn": "Die Neue Klasse verkauft sich schwach oder China bricht weiter ein.",
-    "warum_nicht_etf": "Einzelkauf meist wegen niedriger Bewertung und Dividende."
+    "warum_nicht_etf": "Einzelkauf meist wegen niedrigem KGV und Dividende."
   },
   "RACE": {
     "stand": "2026-11",
@@ -124,7 +124,7 @@
     "plaene": "Erster vollelektrischer Ferrari, mehr Individualisierung.",
     "ceo": "Benedetto Vigna (seit 2021).",
     "management": "Hohe Margen und Disziplin bei der Stückzahl.",
-    "risiken": ["Sehr hohe Bewertung", "E-Auto-Akzeptanz", "Zölle"],
+    "risiken": ["Hohes KGV", "E-Auto-Akzeptanz", "Zölle"],
     "these_falsch_wenn": "Die Marke verliert an Exklusivität oder Elektro-Modelle enttäuschen.",
     "warum_nicht_etf": "Luxuswert mit besonderer Preismacht."
   },
@@ -156,7 +156,7 @@
     "plaene": "Ausbau in den USA, Finanzdienste für Plattformkunden.",
     "ceo": "Pieter van der Does (Mitgründer).",
     "management": "Eigenständiges Wachstum ohne Zukäufe, stark in die eigene Belegschaft investiert.",
-    "risiken": ["Hohe Bewertung", "Preisdruck", "Abhängigkeit von Großkunden"],
+    "risiken": ["Hohes KGV: Rückschlag, wenn Erwartungen verfehlt werden", "Preisdruck", "Abhängigkeit von Großkunden"],
     "these_falsch_wenn": "Das Wachstum sinkt deutlich unter 20 % oder Großkunden wechseln.",
     "warum_nicht_etf": "Reiner europäischer Fintech-Wert mit hohem Wachstum."
   },
@@ -172,7 +172,7 @@
     "plaene": "Mehr Elektronik-Gase, Wasserstoff, Effizienzprogramm.",
     "ceo": "François Jackow (seit 2022).",
     "management": "Steigende Margen und seit Jahrzehnten steigende Dividende.",
-    "risiken": ["Schwache Industrie in Europa", "Bewertung", "Wasserstoff-Verzögerungen"],
+    "risiken": ["Schwache Industrie in Europa", "KGV über dem Branchenschnitt", "Wasserstoff-Verzögerungen"],
     "these_falsch_wenn": "Die Margenziele werden dauerhaft verfehlt.",
     "warum_nicht_etf": "Stabiler Baustein aus der Grundstoffindustrie."
   },
@@ -222,7 +222,7 @@
     "management": "Umstellung auf Streaming wurde profitabel, Dividende und Rückkäufe sind zurück.",
     "risiken": ["Rückgang des klassischen TV", "Konsumschwäche bei Parks", "Führungswechsel"],
     "these_falsch_wenn": "Parks und Streaming können den TV-Rückgang nicht mehr ausgleichen.",
-    "warum_nicht_etf": "Einzelwert mit großer Marke und nicht so hoher Bewertung."
+    "warum_nicht_etf": "Einzelwert mit großer Marke und niedrigerem KGV."
   },
   "AMT": {
     "stand": "2026-11",
@@ -254,7 +254,7 @@
     "management": "Hohe Dividende und Rückkäufe, Kostenprogramm läuft.",
     "risiken": ["Zölle und Welthandel", "Schrumpfendes Briefgeschäft", "Streiks"],
     "these_falsch_wenn": "Der Welthandel schrumpft längere Zeit.",
-    "warum_nicht_etf": "Konjunkturwert mit vergleichsweise niedriger Bewertung und Dividende."
+    "warum_nicht_etf": "Konjunkturwert mit vergleichsweise niedrigem KGV und Dividende."
   },
   "WMT": {
     "stand": "2026-11",
@@ -268,7 +268,7 @@
     "plaene": "Werbung, Marktplatz, Automatisierung der Lager, KI-Einkaufshilfen.",
     "ceo": "John Furner (seit 2026).",
     "management": "Erfolgreicher Umbau zum digitalen Händler, seit Jahrzehnten steigende Dividende.",
-    "risiken": ["Hohe Bewertung", "Zölle", "Niedrige Handelsmargen"],
+    "risiken": ["Hohes KGV: Rückschlag, wenn Erwartungen verfehlt werden", "Zölle", "Niedrige Handelsmargen"],
     "these_falsch_wenn": "Das Werbe- und Online-Geschäft bleibt hinter den Erwartungen zurück.",
     "warum_nicht_etf": "Defensiver Wert, der in schwachen Zeiten gefragt ist."
   },

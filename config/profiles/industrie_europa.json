@@ -28,7 +28,7 @@
     "plaene": "Wind bis ca. 2026 auf Gewinnschwelle bringen, Netzfertigung ausbauen, Rückkäufe und Dividende wieder aufgenommen.",
     "ceo": "Christian Bruch (seit Abspaltung von Siemens 2020).",
     "management": "2023 Beinahe-Krise durch Qualitätsprobleme bei Gamesa-Windturbinen (Bundesbürgschaften nötig). Seitdem sehr erfolgreicher Turnaround, Kurs vervielfacht.",
-    "risiken": ["Windsparte bleibt Problem", "Hohe Bewertung nach Kursrally", "Politische Abhängigkeit (Energiewende)"],
+    "risiken": ["Windsparte bleibt Problem", "Hohes KGV nach Kursrally", "Politische Abhängigkeit (Energiewende)"],
     "these_falsch_wenn": "Neue Qualitätsprobleme im Wind oder ein Einbruch bei Turbinenaufträgen.",
     "warum_nicht_etf": "Im DAX enthalten."
   },
@@ -44,7 +44,7 @@
     "plaene": "Ausbau Rechenzentrumsgeschäft, Kapazitätserweiterungen in den USA, Mittelfristziel organisches Wachstum 7–10 % pro Jahr.",
     "ceo": "Olivier Blum (seit November 2024).",
     "management": "Hat sich über 20 Jahre durch kluge Übernahmen (APC, Invensys, AVEVA) zum Elektrifizierungs-Spezialisten gewandelt. Plötzlicher CEO-Wechsel 2024 (Herweck musste gehen).",
-    "risiken": ["Bewertung über historischem Schnitt", "Abhängigkeit von KI-Rechenzentrums-Boom", "Industriekonjunktur"],
+    "risiken": ["KGV über dem historischen Schnitt", "Abhängigkeit von KI-Rechenzentrums-Boom", "Industriekonjunktur"],
     "these_falsch_wenn": "Rechenzentrums-Investitionen sinken deutlich.",
     "warum_nicht_etf": "Großer Wert im CAC 40 und STOXX Europe 600."
   },
@@ -108,7 +108,7 @@
     "plaene": "Weitere Expansion außerhalb Japans (USA, Europa, Asien), mehr Vertriebsingenieure.",
     "ceo": "Yu Nakata (seit 2019). Gründer Takemitsu Takizaki ist Ehrenvorsitzender und Großaktionär.",
     "management": "Sehr konservativ, extrem margenstark, kaum Übernahmen. Kritik: hortet Cash, niedrige Ausschüttung.",
-    "risiken": ["Hohe Bewertung", "Zyklische Investitionsgüternachfrage (China)", "Wechselkurs JPY", "Für deutsche Anleger nur außerbörslich/über Umwege handelbar"],
+    "risiken": ["Hohes KGV", "Zyklische Investitionsgüternachfrage (China)", "Wechselkurs JPY", "Für deutsche Anleger nur außerbörslich/über Umwege handelbar"],
     "these_falsch_wenn": "Das Wachstum außerhalb Japans stockt dauerhaft.",
     "warum_nicht_etf": "Im MSCI World über Japan enthalten. Kurs in JPY an der Börse Tokio."
   },
@@ -124,7 +124,7 @@
     "plaene": "Starship in den Regelbetrieb bringen, Starlink-Direktverbindung zu Handys, Mond-/Mars-Missionen, KI-Rechenzentren (mit xAI).",
     "ceo": "Elon Musk (Gründer, CEO seit 2002). Gwynne Shotwell ist President und COO und verantwortet das operative Geschäft.",
     "management": "Hat die Raumfahrt revolutioniert und die Startkosten drastisch gesenkt. Musk ist gleichzeitig CEO von Tesla und in viele weitere Projekte eingebunden.",
-    "risiken": ["Sehr hohe Bewertung", "Schlüsselpersonen-Risiko Musk", "Kurze Börsenhistorie: Allzeithoch und Kaufstufen sind erst begrenzt aussagekräftig", "Abhängigkeit von Regierungsaufträgen und Politik"],
+    "risiken": ["Hohes KGV", "Schlüsselpersonen-Risiko Musk", "Kurze Börsenhistorie: Allzeithoch und Kaufstufen sind erst begrenzt aussagekräftig", "Abhängigkeit von Regierungsaufträgen und Politik"],
     "these_falsch_wenn": "Starship verzögert sich stark und Starlink-Wachstum flacht ab.",
     "warum_nicht_etf": "Neu an der Börse, noch nicht in allen großen Indizes enthalten."
   },

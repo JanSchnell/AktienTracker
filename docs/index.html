@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Aktien-Tracker</title>
   <meta name="description" content="Watchlist-Analyse: Rückgang vom Allzeithoch, Kaufstufen, Quartalszahlen, Insider- und Investoren-Bewegungen">
   <meta name="theme-color" content="#0f172a">
@@ -24,20 +24,19 @@
         <span>Aktien-Tracker</span>
       </a>
       <nav class="tabs" id="tabs">
-        <a href="#/" data-tab="uebersicht">Übersicht</a>
+        <a href="#/" data-tab="uebersicht">Watchlist</a>
         <a href="#/entdecken" data-tab="entdecken">Entdecken</a>
-        <a href="#/investoren" data-tab="investoren">Investoren</a>
+        <a href="#/alarme" data-tab="alarme">Alarme</a>
         <div class="mehr">
           <button type="button" id="mehrBtn" aria-haspopup="true" aria-expanded="false">Mehr ▾</button>
           <div class="mehr-menu" id="mehrMenu" hidden>
-            <a href="#/alarme" data-tab="alarme">Preisalarme</a>
             <a href="#/vergleich" data-tab="vergleich">Aktien vergleichen</a>
             <a href="#/lexikon" data-tab="lexikon">Lexikon</a>
             <a href="#/regeln" data-tab="regeln">Kaufregeln & Beträge</a>
           </div>
         </div>
-        <button type="button" id="suchBtn" aria-label="Unternehmen suchen" title="Unternehmen suchen">🔍</button>
       </nav>
+      <button type="button" class="such-btn" id="suchBtn" aria-label="Unternehmen suchen" title="Unternehmen suchen">🔍</button>
     </div>
     <div class="such-panel" id="suchPanel" hidden>
       <div class="wrap"><input type="search" id="suchFeld" placeholder="Unternehmen, Ticker oder Branche suchen …" aria-label="Suche"><div class="such-liste" id="suchListe"></div></div>

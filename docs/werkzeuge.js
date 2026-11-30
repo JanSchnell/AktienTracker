@@ -1,12 +1,7 @@
 "use strict";
 
-// Preisalarme, Aktienvergleich, KGV-Einschätzung sowie Menü und Suche.
+// Preisalarme, Aktienvergleich, Bewertungstabelle sowie Menü und Suche.
 
-const SEKTOR_DE = {
-  "Technology": "Technologie", "Financial Services": "Finanzen", "Healthcare": "Gesundheit", "Consumer Cyclical": "Konsum (zyklisch)",
-  "Consumer Defensive": "Konsum (Basisgüter)", "Industrials": "Industrie", "Energy": "Energie", "Basic Materials": "Rohstoffe",
-  "Communication Services": "Medien & Telekom", "Utilities": "Versorger", "Real Estate": "Immobilien",
-};
 const zahl = (v) => { const n = parseFloat(String(v ?? "").replace(/\s/g, "").replace(",", ".")); return isNaN(n) ? null : n; };
 
 // ------------------------------------------------------------ Preisalarme
@@ -114,7 +109,7 @@ function renderAlarme() {
 // ------------------------------------------------------------ Aktienvergleich
 
 const VERGLEICH_ZEILEN = (cur) => [
-  { label: "Branche", text: (d) => (d.f ? d.f.branche : "ETF") || "–" },
+  { label: "Branche", text: (d) => (d.f ? BRANCHE_DE[d.f.branche] || d.f.branche : "ETF") || "–" },
   { label: term("marktkap", "Börsenwert in €"), wert: (d) => (d.f && d.f.marktkap && OV.fx ? d.f.marktkap * (OV.fx[d.w.waehrung] || NaN) : null), zeige: (v) => big(v) + " €" },
   { label: term("kgv", "KGV"), wert: (d) => d.f && d.f.kgv, zeige: (v) => fmt(v, 1), besser: "tief", nurPositiv: true },
   { label: term("kgv_erw", "KGV erwartet"), wert: (d) => d.f && d.f.kgv_erwartet, zeige: (v) => fmt(v, 1), besser: "tief", nurPositiv: true },
@@ -198,54 +193,45 @@ async function renderVergleich(symA, symB) {
     </div>
     <div class="tbl-wrap" style="margin-top:12px"><table class="plain"><thead><tr><th>Kennzahl</th><th><a href="#/wert/${encodeURIComponent(symA)}">${esc(a.item.name)}</a></th><th><a href="#/wert/${encodeURIComponent(symB)}">${esc(b.item.name)}</a></th></tr></thead>
       <tbody>${zeilen}</tbody></table></div>
-    <p class="muted small">Fett = in dieser Zeile rechnerisch der günstigere oder stärkere Wert. Das ist kein Gesamturteil, und Firmen aus verschiedenen Branchen sind nur bedingt vergleichbar.</p>`;
+    <p class="muted small">Fett = in dieser Zeile der niedrigere Bewertungswert bzw. der höhere Wert bei Wachstum, Marge und Rendite. Das ist kein Gesamtergebnis, und Firmen aus verschiedenen Branchen sind nur bedingt vergleichbar.</p>`;
   zeichneVergleich(a, b, gueltigerRange(store.get("range", "1J")));
   $app.querySelectorAll("[data-vr]").forEach((x) => x.addEventListener("click", () => zeichneVergleich(a, b, x.dataset.vr)));
 }
 
-// ------------------------------------------------------------ Einschätzung des KGV
+// ------------------------------------------------------------ Bewertung
 
-const median = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : null; };
-const KGV_STUFEN = [[4, "auffällig niedrig", "gelb"], [15, "niedrig", "gruen"], [25, "üblich", "gruen"], [40, "hoch", "gelb"], [Infinity, "sehr hoch", "rot"]];
-const kgvUrteil = (v) => (v > 0 ? KGV_STUFEN.find(([g]) => v < g) : null);
+const BRANCHE_DE = {
+  "Aerospace & Defense": "Luftfahrt & Rüstung", "Apparel Retail": "Bekleidungshandel", "Auto Manufacturers": "Autohersteller", "Banks - Diversified": "Großbanken",
+  "Banks - Regional": "Regionalbanken", "Beverages - Non-Alcoholic": "Alkoholfreie Getränke", "Biotechnology": "Biotechnologie", "Capital Markets": "Kapitalmarktdienste",
+  "Computer Hardware": "Computer-Hardware", "Consumer Electronics": "Unterhaltungselektronik", "Credit Services": "Kreditdienste", "Discount Stores": "Discounter",
+  "Drug Manufacturers - General": "Pharma", "Electrical Equipment & Parts": "Elektrotechnik", "Electronic Components": "Elektronikbauteile", "Entertainment": "Unterhaltung",
+  "Farm & Heavy Construction Machinery": "Bau- & Landmaschinen", "Insurance - Diversified": "Versicherungen", "Internet Content & Information": "Internetdienste",
+  "Internet Retail": "Onlinehandel", "Luxury Goods": "Luxusgüter", "Medical Devices": "Medizintechnik", "Oil & Gas Integrated": "Öl & Gas",
+  "Semiconductor Equipment & Materials": "Halbleiterausrüster", "Semiconductors": "Halbleiter", "Software - Application": "Anwendungssoftware",
+  "Software - Infrastructure": "Infrastruktursoftware", "Specialty Chemicals": "Spezialchemie", "Specialty Industrial Machinery": "Industriemaschinen",
+  "Telecom Services": "Telekommunikation", "Utilities - Regulated Electric": "Stromversorger", "Technology": "Technologie", "Healthcare": "Gesundheit",
+  "Consumer Cyclical": "Zyklischer Konsum", "Consumer Defensive": "Basiskonsum", "Industrials": "Industrie", "Energy": "Energie", "Basic Materials": "Grundstoffe",
+  "Communication Services": "Kommunikation", "Utilities": "Versorger", "Real Estate": "Immobilien",
+};
 
-function kgvBox(f) {
-  // Normales KGV wie in der Kachel. Nur wenn es fehlt, hilfsweise das erwartete.
-  const normal = f.kgv > 0;
-  const kgv = normal ? f.kgv : f.kgv_erwartet > 0 ? f.kgv_erwartet : null;
-  if (!kgv) return `<div class="card kgv-box"><h3>Ist das KGV hoch?</h3><p class="small" style="margin:0">Hier gibt es kein sinnvolles KGV, weil aktuell oder für das nächste Jahr Verluste erwartet werden. Der Blick auf ${term("kuv", "KUV")} und ${term("fcf", "Free Cashflow")} hilft dann eher.</p></div>`;
-  const u = kgvUrteil(kgv);
-  // Absolute Einstufung und Vergleiche können auseinanderliegen, deshalb beides in einem Satz
+// Bewertungskennzahlen mit Bezugswert. Bewusst ohne Einstufung in Worten wie „teuer“.
+function bewertungTabelle(f, cur) {
   const v = f.bewertung_vergleich || {};
-  const lage = (r) => (r <= 0.8 ? "niedriger" : r >= 1.25 ? "höher" : "ähnlich hoch");
-  const relativ = [
-    v.verhaeltnis_hist ? `im Vergleich zu den eigenen Vorjahren ${lage(v.verhaeltnis_hist)}` : null,
-    v.verhaeltnis_branche ? `gegenüber vergleichbaren Firmen (erwartetes KGV) ${lage(v.verhaeltnis_branche)}` : null,
-  ].filter(Boolean);
-  const feld = normal ? "kgv" : "kgv_erwartet";
-  const vergleich = (ENT ? ENT.werte : []).filter((x) => x.m && x.m[feld] >= 4 && x.m[feld] < 200);
-  const alle = median(vergleich.map((x) => x.m[feld]));
-  const branche = vergleich.filter((x) => x.sektor && x.sektor === f.sektor);
-  const bm = branche.length >= 5 ? median(branche.map((x) => x.m[feld])) : null;
-  const pos = Math.min(100, kgv / 60 * 100);
-  const noetig = kgv > 20 ? ((kgv / 20) ** (1 / 5) - 1) * 100 : null;
-  const aktuell = f.gewinnwachstum != null ? f.gewinnwachstum * 100 : null;
-  const pegText = f.peg > 0 ? (f.peg < 1 ? "für das erwartete Wachstum eher günstig" : f.peg < 2 ? "im Verhältnis zum Wachstum etwa fair" : "selbst für das erwartete Wachstum eher teuer") : null;
-  return `<div class="card kgv-box">
-    <div class="kgv-kopf"><h3>Ist das KGV hoch?</h3><span class="kgv-urteil"><span class="dot ${u[2]}"></span> ${normal ? "KGV" : "KGV erwartet"} ${fmt(kgv, 1)}: absolut ${u[1]}</span></div>
-    <div class="kgv-skala" aria-hidden="true"><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i><b style="left:${pos}%"></b></div>
-    <div class="kgv-labels small muted"><span>0</span><span style="left:25%">15</span><span style="left:41.7%">25</span><span style="left:66.7%">40</span><span style="left:100%">60+</span></div>
-    <ul class="clean small">
-      ${relativ.length ? `<li><strong>Kurz:</strong> Nach festen Grenzen ist das KGV ${u[1]}, ${relativ.join(" und ")}.</li>` : ""}
-      <li><strong>In Worten:</strong> Du zahlst heute etwa ${fmt(kgv, 0)} ${normal ? "Jahresgewinne, gemessen an den letzten 12 Monaten" : "erwartete Jahresgewinne, weil Yahoo hier kein normales KGV liefert"}. Blieben die Gewinne gleich, entspräche das rund ${fmt(100 / kgv, 1)} % Gewinn pro Jahr auf den Kaufpreis.</li>
-      ${alle ? `<li><strong>Vergleich:</strong> Der mittlere Wert aller hier beobachteten Aktien liegt bei ${fmt(alle, 0)}${bm ? `, im Sektor ${esc(SEKTOR_DE[f.sektor] || f.sektor)} bei ${fmt(bm, 0)}` : ""}.</li>` : ""}
-      ${normal && f.kgv_erwartet > 0 ? `<li><strong>Erwartung:</strong> Mit den von Analysten geschätzten Gewinnen läge das ${term("kgv_erw", "erwartete KGV")} bei ${fmt(f.kgv_erwartet, 1)}. ${f.kgv_erwartet < f.kgv * 0.8 ? "Sie rechnen also mit deutlich steigenden Gewinnen, das kann auch falsch sein." : f.kgv_erwartet > f.kgv * 1.2 ? "Sie rechnen also mit sinkenden Gewinnen." : "Das liegt nah am heutigen Wert."}</li>` : ""}
-      ${pegText ? `<li><strong>Wachstum:</strong> ${term("peg", "PEG")} ${fmt(f.peg, 2)}, also ${pegText}.</li>` : ""}
-      ${noetig ? `<li><strong>Was eintreten müsste:</strong> Damit das KGV bei gleichem Kurs in 5 Jahren bei 20 liegt, müsste der Gewinn um etwa ${fmt(noetig, 0)} % pro Jahr steigen.${aktuell != null ? ` Zuletzt lag das Gewinnwachstum bei ${fmtPct(aktuell, 0)}.` : ""}</li>`
-        : `<li><strong>Einordnung:</strong> Ein niedriges KGV kann günstig sein oder bedeuten, dass der Markt mit sinkenden Gewinnen rechnet. Prüfe, was dahintersteckt.</li>`}
-    </ul>
-    <p class="small muted" style="margin:8px 0 0">Ein hohes KGV schließt eine gute Aktie nicht aus, es bedeutet aber, dass hohe Erwartungen eintreten müssen. Bewertungsgrenzen sind Faustregeln, keine Kaufsignale. ${f.sektor === "Financial Services" ? "Bei Banken und Versicherungen sind eher niedrige Werte üblich." : ""}</p>
-  </div>`;
+  const fcfR = fcfRendite(f, cur);
+  const positiv = (x, d = 1) => (x > 0 ? fmt(x, d) : "–");
+  const zeilen = [
+    [term("kgv", "KGV"), positiv(f.kgv), v.kgv_median_hist, `eigener Median ${v.hist_von}–${v.hist_bis}`, v.verhaeltnis_hist],
+    [term("kgv_erw", "KGV erwartet"), positiv(f.kgv_erwartet), v.branche_median, `Median ${esc(BRANCHE_DE[v.branche] || v.branche)}, ${v.branche_n} Aktien`, v.verhaeltnis_branche],
+    [term("peg", "PEG"), positiv(f.peg, 2)],
+    [term("kuv", "KUV"), positiv(f.kuv)],
+    [term("fcf_rendite", "FCF-Rendite"), fcfR == null ? "–" : fmt(fcfR, 1) + " %"],
+  ];
+  return `<div class="tbl-wrap bew-tab"><table class="plain">
+      <thead><tr><th>${term("kgv_vergleich", "Kennzahl")}</th><th>Aktuell</th><th>Bezugswert</th><th>Abweichung</th></tr></thead>
+      <tbody>${zeilen.map(([label, wert, ref, woher, r]) => `<tr><td>${label}</td><td><strong>${wert}</strong></td>
+        <td>${ref ? `${fmt(ref, 1)}<div class="sym">${woher}</div>` : "–"}</td><td>${ref ? abweichung(r) : "–"}</td></tr>`).join("")}</tbody>
+    </table></div>
+    <p class="muted small bew-fuss">Ein Strich beim KGV heißt: Verlust oder keine Angabe bei Yahoo. Der Branchenmedian stammt nur aus den Aktien deiner Watchlist und aus „Entdecken“.</p>`;
 }
 
 // ------------------------------------------------------------ Menü und Suche

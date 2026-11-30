@@ -12,7 +12,7 @@
     "plaene": "Neue Fabriken in den USA und Europa, Abnehm-Tablette Orforglipron, weitere Einsatzgebiete wie Schlafapnoe.",
     "ceo": "David Ricks (seit 2017).",
     "management": "Sehr erfolgreiche Forschungs- und Produktionsstrategie, investiert Milliarden in eigene Fabriken.",
-    "risiken": ["Politischer Preisdruck in den USA", "Starke Abhängigkeit von Tirzepatid", "Hohe Bewertung", "Nebenwirkungen und Abbruchquoten"],
+    "risiken": ["Politischer Preisdruck in den USA", "Starke Abhängigkeit von Tirzepatid", "Hohes KGV: Rückschlag, wenn Erwartungen verfehlt werden", "Nebenwirkungen und Abbruchquoten"],
     "these_falsch_wenn": "Die Preise fallen stärker, als die Patientenzahlen steigen, oder Konkurrenten überholen klinisch.",
     "warum_nicht_etf": "Hohes Gewicht im US-Gesundheitssektor, aber im Welt-ETF nur rund 1 %. Einzelkauf ist eine gezielte Wette auf den Abnehm-Markt."
   },
@@ -28,7 +28,7 @@
     "plaene": "Einführung des da Vinci 5, weitere Eingriffsarten, Ausbau außerhalb der USA.",
     "ceo": "Dave Rosa (seit 2025).",
     "management": "Sehr langfristig orientiert, keine Schulden, solide Eigenfinanzierung.",
-    "risiken": ["Hohe Bewertung", "Abnehm-Medikamente könnten manche OPs reduzieren", "Neue Konkurrenz", "Sparzwänge bei Kliniken"],
+    "risiken": ["Hohes KGV: Rückschlag, wenn Erwartungen verfehlt werden", "Abnehm-Medikamente könnten manche OPs reduzieren", "Neue Konkurrenz", "Sparzwänge bei Kliniken"],
     "these_falsch_wenn": "Das OP-Wachstum fällt dauerhaft unter 10 % oder Kliniken wechseln zu Konkurrenzsystemen.",
     "warum_nicht_etf": "Im Welt-ETF ist das Gewicht klein. Reiner Zugang zum Trend Medizin-Robotik."
   },
@@ -76,9 +76,9 @@
     "plaene": "Rund 25–30 neue Märkte pro Jahr, vor allem auch im Ausland, längere Öffnungszeiten für Premium-Mitglieder.",
     "ceo": "Ron Vachris (seit 2024).",
     "management": "Sehr konservativ, hohe Löhne und niedrige Fluktuation, regelmäßige Sonderdividenden.",
-    "risiken": ["Sehr hohe Bewertung (oft KGV über 45)", "Dünne Handelsmargen", "Zölle"],
+    "risiken": ["Hohes KGV (oft über 45)", "Dünne Handelsmargen", "Zölle"],
     "these_falsch_wenn": "Die Verlängerungsquote fällt deutlich oder Neueröffnungen enttäuschen.",
-    "warum_nicht_etf": "Sehr stabiler Qualitätswert, aber die Bewertung ist oft der Haken."
+    "warum_nicht_etf": "Sehr stabiler Qualitätswert, aber das KGV liegt meist deutlich über dem Marktschnitt."
   },
   "UBER": {
     "stand": "2026-11",
@@ -108,7 +108,7 @@
     "plaene": "Mehr Module, Absicherung von KI-Agenten, Übernahmen wie Onum und Pangea.",
     "ceo": "George Kurtz (Mitgründer).",
     "management": "Hat den IT-Ausfall 2024 überstanden und Kunden gehalten. Viel Vergütung in Aktien.",
-    "risiken": ["Sehr hohe Bewertung", "Microsoft bündelt Sicherheit im Paket", "Risiko weiterer Ausfälle", "Verwässerung durch Aktienvergütung"],
+    "risiken": ["Hohes KGV", "Microsoft bündelt Sicherheit im Paket", "Risiko weiterer Ausfälle", "Verwässerung durch Aktienvergütung"],
     "these_falsch_wenn": "Das Abo-Wachstum fällt deutlich unter 20 % oder Großkunden wechseln.",
     "warum_nicht_etf": "Reiner Wert für das Thema Cybersecurity, im breiten ETF kaum gewichtet."
   },
@@ -140,7 +140,7 @@
     "plaene": "Service-Umsatz auf 30 Mrd. $ steigern, Kapazität für Stromaggregate ausbauen, autonome Maschinen.",
     "ceo": "Joe Creed (seit 2025).",
     "management": "Stetig steigende Dividende seit Jahrzehnten, hohe Aktienrückkäufe.",
-    "risiken": ["Stark konjunkturabhängig", "Zölle", "Hohe Bewertung für einen Zykliker"],
+    "risiken": ["Stark konjunkturabhängig", "Zölle", "Hohes KGV für einen Zykliker"],
     "these_falsch_wenn": "Die Rechenzentrums-Nachfrage bricht weg, während der Bau- und Bergbauzyklus dreht.",
     "warum_nicht_etf": "Klarer Industrie-Wert mit überraschend hohem Bezug zum KI-Strombedarf."
   },
@@ -172,7 +172,7 @@
     "plaene": "Neue Munitionsfabriken, Übernahme der Marinewerft NVL, Kooperationen in Drohnen und Satelliten.",
     "ceo": "Armin Papperger (seit 2013).",
     "management": "Hat den Auftragsbestand vervielfacht. Papperger gilt als sehr ambitioniert, seine Prognosen wurden teils verfehlt.",
-    "risiken": ["Friedensschluss in der Ukraine belastet die Stimmung", "Hohe Bewertung", "Abhängigkeit von politischen Budgets", "Umsetzung des schnellen Ausbaus"],
+    "risiken": ["Friedensschluss in der Ukraine belastet die Stimmung", "Hohes KGV: Rückschlag, wenn Erwartungen verfehlt werden", "Abhängigkeit von politischen Budgets", "Umsetzung des schnellen Ausbaus"],
     "these_falsch_wenn": "Staaten kürzen die Aufträge oder die Kapazitäten kommen nicht rechtzeitig.",
     "warum_nicht_etf": "Viele nachhaltige ETFs schließen Rüstung aus. Reine Wette auf Europas Aufrüstung."
   },
@@ -204,7 +204,7 @@
     "plaene": "Großprojekte für sauberen Wasserstoff, Halbleitergase, regelmäßig steigende Margen durch Preise und Effizienz.",
     "ceo": "Sanjiv Lamba (seit 2022).",
     "management": "Gilt als eines der diszipliniertesten Teams der Industrie, stetig steigende Dividende und Rückkäufe.",
-    "risiken": ["Schwache Industriekonjunktur", "Bewertung über dem Branchenschnitt", "Wasserstoff-Projekte können sich verzögern"],
+    "risiken": ["Schwache Industriekonjunktur", "KGV über dem Branchenschnitt", "Wasserstoff-Projekte können sich verzögern"],
     "these_falsch_wenn": "Die Margen fallen dauerhaft, weil Preise nicht mehr durchsetzbar sind.",
     "warum_nicht_etf": "Sehr stabiler Qualitätswert. Einzelkauf für einen Baustein aus der Grundstoffindustrie."
   },
@@ -236,7 +236,7 @@
     "plaene": "Ausbau von Werbung, Live-Sport-Events, Spiele und KI-Tools für Produktion und Empfehlungen.",
     "ceo": "Greg Peters & Ted Sarandos (Doppelspitze seit 2023).",
     "management": "Das harte Vorgehen gegen geteilte Passwörter 2023 war ein großer Erfolg. Schulden wurden reduziert, Rückkäufe laufen.",
-    "risiken": ["Hohe Bewertung", "Kampf um Aufmerksamkeit mit YouTube und TikTok", "Sportrechte werden teuer"],
+    "risiken": ["Hohes KGV: Rückschlag, wenn Erwartungen verfehlt werden", "Kampf um Aufmerksamkeit mit YouTube und TikTok", "Sportrechte werden teuer"],
     "these_falsch_wenn": "Preiserhöhungen führen zu vielen Kündigungen oder das Werbegeschäft bleibt klein.",
     "warum_nicht_etf": "Gezielter Wert für Medienwandel, im breiten ETF unter 1 %."
   },

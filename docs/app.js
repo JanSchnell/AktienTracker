@@ -72,16 +72,17 @@ function destroyCharts() { charts.forEach((c) => c.destroy()); charts = []; }
 
 function heatBadge(w) {
   if (!w.heiss) return "";
+  const grund = `${fmtPct(w.abstand_sma200, 0)} zur 200-Tage-Linie (für diesen Wert ungewöhnlich ab +${fmt(w.ueberkauft_grenze, 0)} %), RSI ${fmt(w.rsi, 0)}`;
   return w.heiss === 2
-    ? `<span class="badge hot2" title="Sehr weit über der 200-Tage-Linie – Gewinnmitnahme/Positionsgröße prüfen">🔥🔥 sehr heiß</span>`
-    : `<span class="badge hot" title="Deutlich über der 200-Tage-Linie oder RSI hoch">🔥 heiß</span>`;
+    ? `<span class="badge hot2" title="Stark überkauft: ${grund}">▲ stark überkauft</span>`
+    : `<span class="badge hot" title="Überkauft: ${grund}">▲ überkauft</span>`;
 }
 
 const urteilFarbe = (n) => (n >= 70 ? "gruen" : n >= 50 ? "gelb" : "rot");
-const URTEIL_TEXT = { gruen: "Starke Datenlage", gelb: "Gemischte Datenlage", rot: "Schwache Datenlage" };
+const SCORE_BEREICH = { gruen: "ab 70 Punkten", gelb: "50 bis 69 Punkte", rot: "unter 50 Punkten" };
 function urteilBadge(n, gross = false) {
   if (n == null) return "–";
-  return `<span class="urteil u-${urteilFarbe(n)}${gross ? " gross" : ""}" title="Gesamturteil ${n} von 100: ${URTEIL_TEXT[urteilFarbe(n)]}">${n}</span>`;
+  return `<span class="urteil u-${urteilFarbe(n)}${gross ? " gross" : ""}" title="Daten-Score ${n} von 100">${n}</span>`;
 }
 
 const repo = () => OV.repo || "JanSchnell/AktienTracker";
@@ -155,7 +156,7 @@ const FOKUS = {
   stufe: { label: "In einer Kaufstufe", test: (w) => w.stufe > 0 },
   rutsch: { label: "Kursrutsch in den letzten Tagen", test: (w) => !!w.kursrutsch },
   ath: { label: "Nahe Allzeithoch (unter 3 %)", test: (w) => w.rueckgang_ath < 3 },
-  heiss: { label: "Heiß gelaufen", test: (w) => w.heiss > 0 },
+  heiss: { label: "Überkauft (200-Tage-Linie oder RSI)", test: (w) => w.heiss > 0 },
   zahlen: { label: "Quartalszahlen in den nächsten 14 Tagen", test: (w) => { const d = daysUntil(w.naechste_zahlen); return d != null && d >= 0 && d <= 14; } },
   insider: { label: "Insider-Käufe in den letzten 90 Tagen", test: (w) => w.insider_kaeufe_90t > 0 },
 };
@@ -171,7 +172,7 @@ const COLS = [
   { key: "abstand_sma200", label: "vs. 200-Tage", get: (w) => w.abstand_sma200, hide: true, extra: true },
   { key: "perf_1j", label: "1 Jahr", get: (w) => w.perf_1j, hide: true },
   { key: "kgv_erwartet", label: "KGV erw.", get: (w) => w.kgv_erwartet, hide: true, extra: true },
-  { key: "urteil", label: "Urteil", get: (w) => (w.screen ? w.screen.score : null), hide: true },
+  { key: "urteil", label: "Score", get: (w) => (w.screen ? w.screen.score : null), hide: true },
   { key: "naechste_zahlen", label: "Zahlen am", get: (w) => w.naechste_zahlen || "9999", hide: true },
 ];
 
@@ -181,7 +182,7 @@ const SORT_HANDY = [
   ["stufe", false, "Höchste Stufe"],
   ["tag_pct", true, "Heute: größtes Minus"],
   ["tag_pct", false, "Heute: größtes Plus"],
-  ["urteil", false, "Bestes Urteil"],
+  ["urteil", false, "Höchster Score"],
   ["naechste_zahlen", true, "Nächste Quartalszahlen"],
   ["name", true, "Name A–Z"],
 ];
@@ -206,7 +207,7 @@ function budgetHinweis(werte) {
   let rest = b; const passt = [];
   for (const w of beste) { const k = betragFuer(w); if (k <= rest) { passt.push(w.name); rest -= k; } }
   return hinweisBox("Budget überschritten", `Die ${signale.length} Kaufstufen kosten zusammen <strong>${fmt(summe, 0)} ${cur}</strong>, dein Monatsbudget ist ${fmt(b, 0)} ${cur}.
-    Entweder auswählen (nach ${term("score", "Gesamturteil")} würden ${passt.length ? esc(passt.join(", ")) : "keine vollständig"} hineinpassen) oder alle Beträge anteilig auf ${fmt((b / summe) * 100, 0)} % kürzen.`);
+    Entweder auswählen (nach ${term("score", "Daten-Score")} würden ${passt.length ? esc(passt.join(", ")) : "keine vollständig"} hineinpassen) oder alle Beträge anteilig auf ${fmt((b / summe) * 100, 0)} % kürzen.`);
 }
 
 function klumpenHinweis(werte) {
@@ -247,7 +248,7 @@ function renderOverview() {
       ${tiefste ? `<a class="card stat" href="#/wert/${encodeURIComponent(tiefste.symbol)}"><div class="label">Größter Rückgang</div><div class="value neg">${fmtPct(-tiefste.stufe_rueckgang)}</div>
         <div class="sub">${esc(tiefste.name)} (vom ${basisName(tiefste)}) öffnen →</div></a>` : ""}
       ${statTile("ath", "Nahe Allzeithoch (&lt; 3 %)", zahl("ath"), namen("ath"))}
-      ${statTile("heiss", "Heiß gelaufen 🔥", zahl("heiss"), namen("heiss"))}
+      ${statTile("heiss", "Überkauft", zahl("heiss"), namen("heiss"))}
       ${statTile("zahlen", "Quartalszahlen in 14 Tagen", zahl("zahlen"), namen("zahlen"))}
     </div>
     ${klumpenHinweis(werte)}
@@ -425,10 +426,10 @@ async function renderDetail(sym) {
   w.zusatzkauf = betragFuer(w);
 
   const sections = [
-    w.screen && w.screen.score != null && ["urteil", "Urteil", "Gesamturteil", urteilSection(w, f)],
-    f && ["kennzahlen", "Kennzahlen", "Bewertung & Kennzahlen", valuationSection(w, f, cur)],
     ["kurs", "Kurs", "Kursverlauf & Kaufstufe", priceSection(w, d)],
+    f && ["kennzahlen", "Bewertung", "Bewertung & Kennzahlen", valuationSection(w, f, cur)],
     f && ["zahlen", "Geschäftszahlen", "Geschäftszahlen", businessSection(f, cur)],
+    w.screen && w.screen.score != null && ["urteil", "Score", "Daten-Score", urteilSection(w, f)],
     d.profil && ["firma", "Unternehmen", w.typ === "etf" ? "Was steckt drin?" : "Das Unternehmen verstehen", profileSection(d.profil, w)],
     !d.profil && w.typ !== "etf" && ["firma", "Unternehmen", "Das Unternehmen verstehen", idee && d.idee ? ideeSection(d.idee) : profileSection(null, w)],
     f && ["mgmt", "Management", "Management & CEO", mgmtSection(f, d.profil, cur)],
@@ -440,7 +441,7 @@ async function renderDetail(sym) {
     <div class="head">
       <div>
         <h1>${esc(w.langname || w.name)}</h1>
-        <div class="muted">${esc(w.symbol)} · ${esc(w.kategorie)}${f && f.branche ? " · " + esc(f.branche) : ""}${f && f.land ? " · " + esc(f.land) : ""}</div>
+        <div class="muted">${esc(w.symbol)} · ${esc(w.kategorie)}${f && f.branche && (BRANCHE_DE[f.branche] || f.branche) !== w.kategorie ? " · " + esc(BRANCHE_DE[f.branche] || f.branche) : ""}${f && f.land ? " · " + esc(f.land) : ""}</div>
         ${webLink(f)}
       </div>
       <div class="head-preis">
@@ -452,8 +453,8 @@ async function renderDetail(sym) {
       <a class="chip on" href="${ideeAddUrl(w)}" target="_blank" rel="noopener">＋ Zur Watchlist</a></div>`
     : `<div class="head-aktionen small"><a href="#/vergleich/${encodeURIComponent(w.symbol)}/">Vergleichen</a> · <button class="linkbtn" id="alarmBtn">Preisalarm setzen</button>${aktiveAlarme(w.symbol).length ? ` · <a href="#/alarme">🔔 ${aktiveAlarme(w.symbol).length} aktiv</a>` : ""}</div>`}
     ${glance(w, f, d.profil)}
-    ${w.heiss ? `<div class="note hotnote">${heatBadge(w)} <strong>${esc(w.name)} liegt ${fmtPct(w.abstand_sma200, 0)} über der ${term("sma200", "200-Tage-Linie")}</strong> (${term("rsi", "RSI")} ${fmt(w.rsi, 0)}).
-      Kein Verkaufssignal, aber ein guter Moment, die eigene These und die Positionsgröße zu prüfen. Mehr dazu unter <a href="#/regeln">Regeln</a>.</div>` : ""}
+    ${w.heiss ? `<div class="note hotnote">${heatBadge(w)} Kurs ${fmtPct(w.abstand_sma200, 0)} zur ${term("sma200", "200-Tage-Linie")}, für diesen Wert ungewöhnlich ab +${fmt(w.ueberkauft_grenze, 0)} %. ${term("rsi", "RSI")} (14) ${fmt(w.rsi, 0)}.
+      Kein Verkaufssignal. Regeln und Hintergrund unter <a href="#/regeln">Kaufregeln</a>.</div>` : ""}
     <nav class="secnav">${sections.map(([id, nav]) => `<button class="chip" data-goto="s-${id}">${nav}</button>`).join("")}</nav>
     ${sections.map(([id, , titel, body]) => `<section id="s-${id}"><h2>${titel}</h2>${body}</section>`).join("")}`;
 
@@ -480,27 +481,44 @@ async function renderDetail(sym) {
 
 // ------------------------------------------------------------ Detail-Bausteine
 
+// Das Wichtigste auf einen Blick: acht Kennzahlen, jede mit Bezugswert statt Bewertung in Worten
 function glance(w, f, p) {
-  const ceo = f && (f.management || []).find((o) => o.ceo);
-  const net = f && f.schulden != null && f.cash != null ? f.schulden - f.cash : null;
-  const lev = net != null && f.ebitda > 0 ? net / f.ebitda : null;
   const cur = w.waehrung || "";
-  const bw = f && f.bilanzwaehrung && f.bilanzwaehrung !== cur ? f.bilanzwaehrung : cur;
-  const row = (k, v) => `<div class="g-row"><span class="muted">${k}</span><span>${v}</span></div>`;
-  if (!f && !p) return "";
-  return `<div class="card glance">
-    ${p && p.kurz ? `<p class="g-kurz">${esc(p.kurz)}</p>` : ""}
-    ${p && p.was_macht ? `<p class="small" style="margin:0 0 10px">${esc(p.was_macht)}</p>` : ""}
-    ${f ? `<div class="g-grid">
-      ${ceo ? row("CEO", `${esc(ohneAnrede(ceo.name))}${ceo.alter ? ` <span class="muted small">(${ceo.alter})</span>` : ""}`) : ""}
-      ${f.mitarbeiter ? row("Mitarbeiter", fmt(f.mitarbeiter, 0)) : ""}
-      ${f.schulden != null ? row(term("schulden", "Schulden"), big(f.schulden) + " " + esc(bw)) : ""}
-      ${f.cash != null ? row(term("cash", "Cash"), big(f.cash) + " " + esc(bw)) : ""}
-      ${net != null ? row(term("nettoschulden", net > 0 ? "Nettoschulden" : "Nettocash"), `<span class="${net > 0 ? "" : "pos"}">${big(Math.abs(net))} ${esc(bw)}</span>` + (lev != null && net > 0 ? ` <span class="small muted">(${fmt(lev, 1)}× ${term("ebitda", "EBITDA")})</span>` : "")) : ""}
-      ${f.insider_anteil != null ? row(term("insider_anteil", "Anteil Insider"), fmt(f.insider_anteil * 100, 1) + " %") : ""}
-      ${w.screen && w.screen.score != null ? row(term("score", "Gesamturteil"), `${urteilBadge(w.screen.score)} <span class="small muted">von 100</span>`) : ""}
-      ${row("Status", w.heiss ? heatBadge(w) : w.stufe || w.stufe_gesperrt ? tierBadge(w) : `<span class="muted">normal</span>`)}
-    </div>` : ""}</div>`;
+  const kurzText = p && p.kurz ? `<p class="g-kurz">${esc(p.kurz)}</p>` : "";
+  const tile = (k, v, sub, c = "") => `<div class="card"><div class="k">${k}</div><div class="v ${c}">${v}</div><div class="s">${sub || "&nbsp;"}</div></div>`;
+  const kursKachel = tile(term(w.stufe_basis === "ath" ? "ath" : "w52", `Abstand ${basisName(w)}`), fmtPct(-w.stufe_rueckgang), w.stufe || w.stufe_gesperrt ? tierBadge(w) : "keine Kaufstufe", w.stufe_rueckgang > 0.05 ? "neg" : "");
+  const trendKachel = tile(term("sma200", "Abstand 200-Tage-Linie"), fmtPct(w.abstand_sma200), `${term("rsi", "RSI")} (14) ${fmt(w.rsi, 0)}`, cls(w.abstand_sma200));
+  if (!f) return `${kurzText}<div class="grid kv glance">${kursKachel}${trendKachel}${tile("1 Jahr", fmtPct(w.perf_1j), "", cls(w.perf_1j))}${tile("5 Jahre", fmtPct(w.perf_5j, 0), "", cls(w.perf_5j))}</div>`;
+  const v = f.bewertung_vergleich || {};
+  const fcfR = fcfRendite(f, cur);
+  const net = f.schulden != null && f.cash != null ? f.schulden - f.cash : null;
+  const lev = net != null && f.ebitda > 0 ? net / f.ebitda : null;
+  const bw = f.bilanzwaehrung || cur;
+  const zTage = daysUntil(f.naechste_zahlen);
+  const fuss = [
+    zTage != null && zTage >= 0 ? `Nächste Zahlen: <strong>${f.naechste_zahlen_geschaetzt ? "ca. " : ""}${date(f.naechste_zahlen)}</strong>` : "",
+    w.screen && w.screen.score != null ? `${term("score", "Daten-Score")} ${urteilBadge(w.screen.score)} von 100` : "",
+  ].filter(Boolean);
+  return `${kurzText}<div class="grid kv glance">
+    ${tile(term("kgv", "KGV"), fmt(f.kgv, 1), v.kgv_median_hist ? `eigener Median ${fmt(v.kgv_median_hist, 1)} (${abweichung(v.verhaeltnis_hist)})` : "letzte 12 Monate")}
+    ${tile(term("kgv_erw", "KGV erwartet"), fmt(f.kgv_erwartet, 1), v.branche_median ? `Branchenmedian ${fmt(v.branche_median, 1)} (${abweichung(v.verhaeltnis_branche)})` : "nächstes Geschäftsjahr")}
+    ${tile(term("jj", "Umsatzwachstum"), fmtRatio(f.umsatzwachstum), wachstumBasis(f), cls(f.umsatzwachstum))}
+    ${tile(term("gewinnwachstum", "Gewinnwachstum"), fmtRatio(f.gewinnwachstum), (f.gewinn_art === "netto" ? "Nettogewinn, " : "EPS, ") + wachstumBasis(f), cls(f.gewinnwachstum))}
+    ${tile(term("op_marge", "Operative Marge"), fmtRatio(f.operative_marge), `Bruttomarge ${fmtRatio(f.bruttomarge)}`, f.operative_marge < 0 ? "neg" : "")}
+    ${f.sektor === "Financial Services"
+      ? tile(term("ekr", "Eigenkapitalrendite"), fmtRatio(f.eigenkapitalrendite), "")
+      : tile(term("nettoschulden", "Schulden ÷ EBITDA"), net == null ? "–" : net <= 0 ? "Nettocash" : lev == null ? "–" : fmt(lev, 1) + "×", net == null ? "" : `${net <= 0 ? "Nettocash" : "Nettoschulden"} ${big(Math.abs(net))} ${esc(bw)}`)}
+    ${kursKachel}
+    ${trendKachel}
+  </div>${fuss.length ? `<p class="small g-fuss">${fuss.join(" · ")}</p>` : ""}`;
+}
+
+// Auf welche Periode sich Umsatz- und Gewinnwachstum beziehen
+const quartalName = (d) => { const x = new Date(d); return "Q" + (Math.floor(x.getMonth() / 3) + 1) + " " + String(x.getFullYear()).slice(2); };
+function wachstumBasis(f) {
+  if (f.wachstum_basis === "quartal") return `${quartalName(f.wachstum_periode)} ggü. Vorjahr`;
+  if (f.wachstum_basis === "jahr") return `GJ ${f.wachstum_periode} ggü. ${f.wachstum_periode - 1}`;
+  return "ggü. Vorjahr (Yahoo)";
 }
 
 function fcfRendite(f, cur) {
@@ -509,35 +527,27 @@ function fcfRendite(f, cur) {
   return letzte && letzte.fcf != null && f.marktkap && gleich && f.sektor !== "Financial Services" ? letzte.fcf / f.marktkap * 100 : null;
 }
 
-const relText = (r, womit) => (r == null ? "" : r <= 0.8 ? `niedriger als ${womit}` : r >= 1.25 ? `höher als ${womit}` : `ähnlich wie ${womit}`);
-const relCls = (r) => (r == null ? "" : r <= 0.8 ? "pos" : r >= 1.25 ? "neg" : "");
+// Abweichung vom Bezugswert in Prozent, z. B. Verhältnis 0,58 -> „−42 %“
+const abweichung = (r) => (r == null ? "–" : fmtPct((r - 1) * 100, 0).replace(" %", " %"));
 
 function valuationSection(w, f, cur) {
-  const vgl = f.bewertung_vergleich || {};
   const zTage = daysUntil(f.naechste_zahlen);
-  const fcfR = fcfRendite(f, cur);
-  const hinweis = (v) => { const u = kgvUrteil(v); return u ? ` <span class="small muted">absolut ${u[1]}</span>` : ""; };
+  const bw = f.bilanzwaehrung || cur;
   return `
-    ${kgvBox(f)}
+    ${bewertungTabelle(f, cur)}
     <div class="grid kv">
       ${kv(term("marktkap", "Börsenwert"), big(f.marktkap) + " " + esc(cur))}
-      ${kv(term("kgv", "KGV"), fmt(f.kgv, 1) + hinweis(f.kgv))}
-      ${kv(term("kgv_erw", "KGV erwartet"), fmt(f.kgv_erwartet, 1) + hinweis(f.kgv_erwartet))}
-      ${kv(term("peg", "PEG"), fmt(f.peg, 2))}
-      ${kv(term("kuv", "KUV"), fmt(f.kuv, 1))}
-      ${kv(term("fcf_rendite", "Free-Cashflow-Rendite"), fcfR == null ? "–" : fmt(fcfR, 1) + " %", cls(fcfR))}
-      ${kv(`${term("jj", "Umsatz")} / ${term("gewinnwachstum", "Gewinn")} ggü. Vorjahr`, `<span class="${cls(f.umsatzwachstum)}">${fmtRatio(f.umsatzwachstum)}</span> / <span class="${cls(f.gewinnwachstum)}">${fmtRatio(f.gewinnwachstum)}</span>`)}
-      ${kv(term("bruttomarge", "Bruttomarge"), fmtRatio(f.bruttomarge, 0))}
-      ${kv(term("op_marge", "Operative Marge"), fmtRatio(f.operative_marge, 0), cls(f.operative_marge))}
-      ${kv(term("roic", "ROIC (Kapitalrendite)"), fmtRatio(f.roic, 0), cls(f.roic))}
-      ${kv(term("ekr", "Eigenkapitalrendite"), fmtRatio(f.eigenkapitalrendite, 0), cls(f.eigenkapitalrendite))}
-      ${kv(term("kgv_vergleich", "KGV ggü. eigener Historie"), vgl.kgv_median_hist ? `${fmt(vgl.kgv_jetzt, 1)} statt ${fmt(vgl.kgv_median_hist, 1)} <span class="small muted">${relText(vgl.verhaeltnis_hist, "früher")}, Median ${vgl.hist_von}–${vgl.hist_bis}</span>` : "–", relCls(vgl.verhaeltnis_hist))}
-      ${kv(term("kgv_vergleich", "KGV erw. ggü. Branche"), vgl.branche_median ? `${fmt(vgl.kgv_erwartet, 1)} statt ${fmt(vgl.branche_median, 1)} <span class="small muted">${relText(vgl.verhaeltnis_branche, "vergleichbare Firmen")}, ${vgl.branche_n} Werte ${vgl.branche_ebene === "Branche" ? "der Branche" : "des Sektors"} „${esc(vgl.branche)}“</span>` : "–", relCls(vgl.verhaeltnis_branche))}
+      ${kv(term("roic", "ROIC"), fmtRatio(f.roic), cls(f.roic))}
+      ${kv(term("ekr", "Eigenkapitalrendite"), fmtRatio(f.eigenkapitalrendite), cls(f.eigenkapitalrendite))}
+      ${kv(term("schulden", "Schulden"), f.schulden == null ? "–" : big(f.schulden) + " " + esc(bw))}
+      ${kv(term("cash", "Cash"), f.cash == null ? "–" : big(f.cash) + " " + esc(bw))}
       ${kv(term("dividende", "Dividendenrendite"), f.dividendenrendite != null ? fmt(f.dividendenrendite, 2) + " %" : "keine")}
+      ${kv(term("insider_anteil", "Anteil Insider"), f.insider_anteil == null ? "–" : fmt(f.insider_anteil * 100, 1) + " %")}
+      ${kv("Mitarbeiter", f.mitarbeiter ? fmt(f.mitarbeiter, 0) : "–")}
       ${kv(`${term("konsens", "Analysten")} <span class="muted">(geringe Aussagekraft)</span>`, `${esc(EMPFEHLUNG[f.analysten_empfehlung] || f.analysten_empfehlung || "–")}${f.kursziel ? ` <span class="small">· ${term("kursziel", "Ziel")} ${fmt(f.kursziel)} <span class="${cls(f.kursziel - w.kurs)}">${fmtPct((f.kursziel / w.kurs - 1) * 100, 0)}</span></span>` : ""} <span class="small muted">${f.analysten_anzahl ? f.analysten_anzahl + " Analysten" : ""}</span>`)}
       ${kv(f.berichtsrhythmus ? "Nächste Zahlen" : "Nächste Quartalszahlen", zTage != null && zTage >= 0 ? (f.naechste_zahlen_geschaetzt ? "ca. " : "") + date(f.naechste_zahlen) + ` <span class="small muted">in ${zTage} T.${f.naechste_zahlen_geschaetzt ? ", geschätzt" : ""}${f.erwartung_eps ? `, erwarteter ${term("eps", "EPS")} ${fmt(f.erwartung_eps)} ${esc(cur)}` : ""}</span>` : "noch offen")}
     </div>
-    <p class="muted small">Tipp: Blaue, unterstrichene Begriffe antippen, dann erscheint eine kurze Erklärung. Alle Begriffe stehen im <a href="#/lexikon">Lexikon</a>.
+    <p class="muted small">Blau unterstrichene Begriffe antippen zeigt eine kurze Erklärung, alle stehen im <a href="#/lexikon">Lexikon</a>.
       ${f.erwartung_umsatz ? `Erwarteter Umsatz im nächsten Quartal: ${big(f.erwartung_umsatz)} ${esc(cur)}.` : ""}</p>`;
 }
 
@@ -554,14 +564,12 @@ function priceSection(w, d) {
       <p class="muted small" style="margin:8px 0 0">${w.inkl_dividenden ? "Rückgänge und Wertentwicklung sind inklusive Dividenden gerechnet, der Chart zeigt den reinen Kurs. " : ""}Gestrichelt: ${w.stufe_basis === "ath" ? "Allzeithoch" : "Allzeithoch, 52-Wochen-Hoch"} und die Kurse, bei denen deine Stufen beginnen (gerechnet vom ${basisName(w)}), soweit sie im gewählten Zeitraum liegen. Kurse älter als 2 Jahre sind Wochenkurse.</p>
     </div>
     <div class="grid kv" style="margin-top:12px">
-      ${kv(term("w52", "vom 52-Wochen-Hoch"), fmtPct(-w.rueckgang_52w), w.rueckgang_52w > 0.05 ? "neg" : "")}
+      ${w.stufe_basis === "ath" ? kv(term("w52", "vom 52-Wochen-Hoch"), fmtPct(-w.rueckgang_52w), w.rueckgang_52w > 0.05 ? "neg" : "") : ""}
       ${kv(term("rutsch", `Rückgang ${rutschTage()} Handelstage`), fmtPct(-w.rueckgang_kurz) + (w.kursrutsch ? " " + rutschBadge(w) : "") + (w.rutsch_grenze ? ` <span class="small muted">ungewöhnlich ab −${fmt(w.rutsch_grenze, 0)} %</span>` : ""), w.rueckgang_kurz > 0.05 ? "neg" : "")}
       ${kv(term("ath", "vom Allzeithoch"), `<span class="${w.rueckgang_ath > 0.05 ? "neg" : ""}">${fmtPct(-w.rueckgang_ath)}</span> <span class="small muted">Hoch ${fmt(w.ath)} am ${date(w.ath_datum)}</span>`)}
       ${kv(term("stufe", `Kaufstufe (${basisKurz(w)})`), tierBadge(w) + (w.zusatzkauf ? ` <span class="small">${fmt(w.zusatzkauf, 0)} ${esc(OV.regeln.waehrung_grundbetrag)}</span>` : ""))}
       ${kv(term("stufe", "Nächste Stufe bei"), naechste ? `${fmt(kursNaechste)} <span class="small muted">(−${naechste.ab_prozent} %)</span>` : "höchste erreicht")}
-      ${kv("52-Wochen-Spanne", `${fmt(w.tief52)} – ${fmt(w.hoch52)}`)}
-      ${kv(term("sma200", "Abstand 200-Tage-Linie"), fmtPct(w.abstand_sma200), cls(w.abstand_sma200))}
-      ${kv(term("rsi", "RSI (14 Tage)"), `${fmt(w.rsi, 0)} <span class="small muted">${w.rsi == null ? "zu wenige Handelstage" : w.rsi >= 70 ? "überkauft" : w.rsi <= 30 ? "überverkauft" : "neutral"}</span>`)}
+      ${w.stufe_basis === "ath" ? kv("52-Wochen-Spanne", `${fmt(w.tief52)} – ${fmt(w.hoch52)}`) : ""}
     </div>`;
 }
 
@@ -581,18 +589,18 @@ function urteilSection(w, f) {
   return `
     <div class="card urteil-box">
       <div class="urteil-kopf">${urteilBadge(s.score, true)}
-        <div><strong>${URTEIL_TEXT[farbe]}</strong>
-        <div class="muted small">${term("score", "Gesamturteil")} von 100 aus ${Object.keys(b).length} Bausteinen mit je bis zu 20 Punkten</div></div></div>
+        <div><strong>${s.score} von 100 Punkten</strong>
+        <div class="muted small">${term("score", "Daten-Score")}, Farbstufe „${SCORE_BEREICH[farbe]}“, aus ${Object.keys(b).length} Bausteinen mit je bis zu 20 Punkten</div></div></div>
       ${miniBars(b)}
       <div class="grid two">
-        <div><h3>Dafür spricht</h3>${(s.plus || []).length ? `<ul class="plus small">${s.plus.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : `<p class="muted small">Nichts Auffälliges.</p>`}</div>
-        <div><h3>Dagegen spricht</h3>${(s.minus || []).length ? `<ul class="minus small">${s.minus.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : `<p class="muted small">Nichts Auffälliges in den Zahlen. Risiken stehen unter „Unternehmen“.</p>`}</div>
+        <div><h3>Pluspunkte</h3>${(s.plus || []).length ? `<ul class="plus small">${s.plus.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : `<p class="muted small">Nichts Auffälliges.</p>`}</div>
+        <div><h3>Minuspunkte</h3>${(s.minus || []).length ? `<ul class="minus small">${s.minus.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : `<p class="muted small">Nichts Auffälliges in den Zahlen. Risiken stehen unter „Unternehmen“.</p>`}</div>
       </div>
     </div>
-    <h3 class="sub-h">Woraus sich das Urteil zusammensetzt</h3>
+    <h3 class="sub-h">Woraus sich der Score zusammensetzt</h3>
     ${ampelBox(f)}
     ${f ? checkSection(f) : ""}
-    <p class="muted small">Das Urteil beschreibt die heutige Datenlage nach festen Regeln: Was es nicht sieht, sind Produkte, Wettbewerb und Management. Es ist keine Prognose und keine Kaufempfehlung.</p>`;
+    <p class="muted small">Der Score wird nach festen Regeln aus den heutigen Zahlen berechnet. Was er nicht sieht, sind Produkte, Wettbewerb und Management. Er ist keine Prognose und keine Kaufempfehlung.</p>`;
 }
 
 function businessSection(f, cur) {
@@ -604,9 +612,10 @@ function businessSection(f, cur) {
     ${q.length ? `
     <h3 class="sub-h">Quartale</h3>
     <div class="grid two">
-      <div class="card"><h3>Umsatz & Nettogewinn</h3><div class="chart-box sm"><canvas id="cRev"></canvas></div></div>
-      <div class="card"><h3>Margen</h3><div class="chart-box sm"><canvas id="cMarg"></canvas></div></div>
+      <div class="card"><h3>Umsatz</h3><div class="chart-box sm"><canvas id="cRev"></canvas></div></div>
+      <div class="card"><h3>Nettogewinn</h3><div class="chart-box sm"><canvas id="cGew"></canvas></div></div>
     </div>
+    <div class="card" style="margin-top:12px"><h3>Margen</h3><div class="chart-box sm"><canvas id="cMarg"></canvas></div></div>
     <div class="tbl-wrap" style="margin-top:12px"><table class="plain">
       <thead><tr><th>Quartal bis</th><th>${term("umsatz", "Umsatz")}</th><th>${term("jj", "vs. Vorjahr")}</th><th>${term("qq", "vs. Vorquartal")}</th><th>${term("bruttomarge", "Bruttomarge")}</th><th>${term("op_marge", "Op. Marge")}</th><th>${term("nettogewinn", "Nettogewinn")}</th><th>${term("eps", "EPS")}</th><th>${term("jj", "EPS vs. Vorjahr")}</th><th>${term("fcf", "Free Cashflow")}</th></tr></thead>
       <tbody>${[...q].reverse().map((e) => `<tr>
@@ -641,7 +650,7 @@ function profileSection(p, w) {
   }
   const gefuellt = PROFIL_GRUPPEN.map(([titel, fragen]) => [titel, fragen.filter(([k]) => p[k]).map(([k, q]) => `<div class="qa"><div class="q">${q}</div><div class="a">${esc(p[k])}</div></div>`).join("")]).filter(([, qa]) => qa);
   const gruppen = gefuellt.map(([titel, qa], i) => `<div class="card firma-gruppe ${i === 0 ? "aktiv" : ""}" data-gruppe="${i}"><h3 class="gruppe">${titel}</h3><div class="qa-liste">${qa}</div></div>`).join("");
-  return `<div class="firma-tabs" role="tablist">${gefuellt.map(([titel], i) => `<button type="button" class="chip ${i === 0 ? "on" : ""}" role="tab" aria-selected="${i === 0}" data-firma="${i}">${titel}</button>`).join("")}</div>
+  return `${p.was_macht ? `<p class="small prose">${esc(p.was_macht)}</p>` : ""}<div class="firma-tabs" role="tablist">${gefuellt.map(([titel], i) => `<button type="button" class="chip ${i === 0 ? "on" : ""}" role="tab" aria-selected="${i === 0}" data-firma="${i}">${titel}</button>`).join("")}</div>
     <div class="grid drei">${gruppen}</div>
     <div class="grid two" style="margin-top:12px">
       <div class="card contra"><h3>Gegenargumente & Risiken</h3>
@@ -795,7 +804,7 @@ function movesSection(d, w) {
     <div class="tbl-wrap"><table class="plain"><thead><tr><th>Investor</th><th>Wert</th><th>Anteil Depot</th><th>Veränderung</th><th>${term("stichtag", "Stichtag")}</th></tr></thead>
     <tbody>${halter.map(({ inv, p }) => `<tr><td class="wrap-text"><strong>${esc(inv.name)}</strong> <span class="sym">${esc(inv.person || "")}</span>${inv.kurz ? `<div class="sym">${esc(inv.kurz)}</div>` : ""}</td>
       <td>${big(p.wert)} $</td><td>${fmt(p.anteil, 1)} %</td><td>${changeBadge(p)}</td><td>${date(inv.stichtag)}</td></tr>`).join("")}</tbody></table></div>
-    <p class="muted small">„Veränderung“ vergleicht den Stichtag mit dem Vorquartal. Der Investor kann seitdem bereits gehandelt haben. Aussagekräftig vor allem bei Investoren mit langen Haltedauern wie Berkshire, bei Hedgefonds mit vielen Umschichtungen ist der Stand oft schon überholt. Mehr über die Personen im Tab <a href="#/investoren">Investoren</a>.</p>` : "",
+    <p class="muted small">„Veränderung“ vergleicht den Stichtag mit dem Vorquartal. Der Investor kann seitdem bereits gehandelt haben. Aussagekräftig vor allem bei Investoren mit langen Haltedauern wie Berkshire, bei Hedgefonds mit vielen Umschichtungen ist der Stand oft schon überholt. Mehr über die Personen unter <a href="#/investoren">Entdecken → Große Investoren</a>.</p>` : "",
     insiderSection(d),
     d.politiker && d.politiker.length ? `<h3 class="sub-h">${term("politiker", "Politiker-Trades (US-Kongress)")}</h3>${politikTable(d.politiker, false)}
     <p class="muted small"><strong>Geringe Aussagekraft:</strong> Studien finden für Kongressmitglieder seit dem STOCK Act (2012) im Schnitt keinen verlässlichen Vorsprung, und gemeldet wird bis zu 45 Tage später. Eher Hintergrund als Signal.</p>` : "",
@@ -809,7 +818,7 @@ function sourcesSection(w, f, p) {
       <li><strong>Kurse, Kennzahlen, Bilanzen, Management, Analysten:</strong> Yahoo Finance, automatisch mehrmals täglich. Für Yahoo gilt keine Garantie auf Richtigkeit, vor allem bei Werten außerhalb der USA.</li>
       ${usTicker && w.typ !== "etf" ? `<li><strong>Insider:</strong> SEC-Formular 4, über Yahoo Finance. <strong>Investoren:</strong> 13F-Meldungen direkt von SEC EDGAR. <strong>Politiker:</strong> STOCK-Act-Meldungen über die freie Bargo-API.</li>` : ""}
       ${p ? `<li><strong>Texte zu Geschäft, Risiken und Management:</strong> von Claude zusammengefasst aus Wissen bis etwa Mitte 2026 (Stand ${esc(p.stand || "–")}), nicht aus einem einzelnen Dokument und nicht live geprüft.</li>` : ""}
-      <li><strong>Gesamturteil (mit Ampel und Kennzahlen-Check), Kaufstufen, Kursrutsch:</strong> feste Regeln dieses Tools, berechnet aus den Zahlen oben. Der Branchenvergleich nutzt alle Werte aus Watchlist und „Entdecken“.</li>
+      <li><strong>Daten-Score (mit Ampel und Kennzahlen-Check), Kaufstufen, Kursrutsch:</strong> feste Regeln dieses Tools, berechnet aus den Zahlen oben. Der Branchenvergleich nutzt alle Werte aus Watchlist und „Entdecken“.</li>
     </ul></div>
     ${f && f.beschreibung ? `<div class="card" style="margin-top:12px"><h3>Offizielle Kurzbeschreibung <span class="muted small">(Yahoo, englisch)</span></h3><div class="desc small" id="desc">${esc(f.beschreibung)}</div>
       <button class="chip" id="more" style="margin-top:8px">Mehr anzeigen</button></div>` : ""}
@@ -911,16 +920,15 @@ function drawQuarters(q, cur) {
   const labels = q.map((e) => { const d = new Date(e.periode); return "Q" + (Math.floor(d.getMonth() / 3) + 1) + " " + String(d.getFullYear()).slice(2); });
   const scale = Math.max(...q.map((e) => Math.abs(e.umsatz || 0))) >= 1e9 ? 1e9 : 1e6;
   const unit = scale === 1e9 ? "Mrd." : "Mio.";
-  charts.push(new Chart(document.getElementById("cRev"), {
+  const balken = (id, key, label, farbe) => charts.push(new Chart(document.getElementById(id), {
     type: "bar",
-    data: { labels, datasets: [
-      { label: `Umsatz (${unit} ${cur})`, data: q.map((e) => e.umsatz / scale), backgroundColor: css("--accent") },
-      { label: `Nettogewinn (${unit} ${cur})`, data: q.map((e) => e.nettogewinn / scale), backgroundColor: css("--bar") },
-    ] },
+    data: { labels, datasets: [{ label: `${label} (${unit} ${cur})`, data: q.map((e) => (e[key] == null ? null : e[key] / scale)), backgroundColor: css(farbe) }] },
     options: { maintainAspectRatio: false, animation: false, plugins: { legend: { position: "bottom", labels: { boxWidth: 12 } },
       tooltip: { callbacks: { label: (it) => `${it.dataset.label}: ${fmt(it.parsed.y, 2)}` } } },
       scales: { x: { grid: { display: false } }, y: { ticks: { callback: (v) => fmt(v, 0) } } } },
   }));
+  balken("cRev", "umsatz", "Umsatz", "--accent");
+  balken("cGew", "nettogewinn", "Nettogewinn", "--bar");
   const pc = (k) => q.map((e) => (e[k] == null ? null : e[k] * 100));
   charts.push(new Chart(document.getElementById("cMarg"), {
     type: "line",
@@ -936,6 +944,11 @@ function drawQuarters(q, cur) {
 }
 
 // ------------------------------------------------------------ Investoren (13F)
+
+// „Entdecken“ hat zwei Reiter: Ideen und große Investoren
+const entdeckenTabs = (aktiv) => `<h1>Entdecken</h1><nav class="toolbar subtabs">
+  <a class="chip ${aktiv === "ideen" ? "on" : ""}" href="#/entdecken">Ideen</a>
+  <a class="chip ${aktiv === "investoren" ? "on" : ""}" href="#/investoren">Große Investoren</a></nav>`;
 
 // Grober Abgleich Watchlist <-> Emittentenname im 13F (dort stehen keine Ticker)
 const ALIAS = { TSM: "TAIWAN SEMICONDUCTOR", GOOGL: "ALPHABET", META: "META PLATFORMS", V: "VISA INC", JPM: "JPMORGAN", NEE: "NEXTERA", AVGO: "BROADCOM", CRM: "SALESFORCE", NOW: "SERVICENOW", "ASML.AS": "ASML", "NOVO-B.CO": "NOVO-NORDISK",
@@ -992,7 +1005,7 @@ const INV_FILTER = [
 ];
 
 function renderInvestors() {
-  if (!INV || (!INV.investoren.length && !(INV.politiker || []).length)) { $app.innerHTML = `<p>Noch keine Investoren-Daten – der nächste Lauf lädt sie.</p>`; return; }
+  if (!INV || (!INV.investoren.length && !(INV.politiker || []).length)) { $app.innerHTML = `${entdeckenTabs("investoren")}<p>Noch keine Investoren-Daten – der nächste Lauf lädt sie.</p>`; return; }
   const filt = store.get("invFilt", "aenderungen");
   const blocks = INV.investoren.map((inv) => {
     const alt = inv.stichtag < new Date(Date.now() - 200 * 864e5).toISOString().slice(0, 10);
@@ -1019,7 +1032,7 @@ function renderInvestors() {
   }).join("");
 
   $app.innerHTML = `
-    <h1>Große Investoren</h1>
+    ${entdeckenTabs("investoren")}
     <p class="muted prose">Fonds mit über 100 Mio. $ müssen ihre US-Aktienpositionen quartalsweise per ${term("f13", "13F")} an die SEC melden, und zwar bis zu 45 Tage nach Quartalsende.
       Die Daten sind also verzögert und zeigen nur US-Aktien (keine Leerverkäufe). Verglichen wird jeweils mit dem Vorquartal.
       Welche Investoren hier stehen, steht in <code>config/investors.json</code>. Sag Claude Bescheid, wenn du jemanden ergänzen oder entfernen willst.</p>
@@ -1041,11 +1054,11 @@ function renderInvestors() {
 const entState = { lens: store.get("entLens", "alle"), kat: "Alle", thema: "Alle", nurNeu: store.get("entNeu", true), q: "", n: 24 };
 const m = (x, k) => (x.m ? x.m[k] : null);
 const LENSES = [
-  { id: "alle", label: "Bestes Urteil", info: "Alle Werte, sortiert nach Gesamturteil.", test: () => true },
+  { id: "alle", label: "Höchster Score", info: "Alle Werte, sortiert nach Daten-Score.", test: () => true },
   { id: "qualitaet", label: "Wachstum & Qualität", info: "Umsatz wächst mindestens 10 %, operative Marge mindestens 15 %.", test: (x) => m(x, "umsatzwachstum") >= 10 && m(x, "op_marge") >= 15 },
   { id: "ruecksetzer", label: "Gute Zahlen, gefallener Kurs", info: "Mindestens 20 % unter dem 52-Wochen-Hoch, aber Umsatz wächst mindestens 5 % und das Geschäft ist profitabel. Der Kurs kann trotzdem einen guten Grund haben.", test: (x) => (x.rueckgang_52w ?? x.rueckgang_ath) >= 20 && m(x, "umsatzwachstum") >= 5 && m(x, "op_marge") > 0 },
   { id: "guenstig", label: "Günstig bewertet", info: "Erwartetes KGV bis 20 oder PEG bis 1,2, dazu Umsatz nicht schrumpfend.", test: (x) => m(x, "umsatzwachstum") >= 0 && ((m(x, "kgv_erwartet") > 0 && m(x, "kgv_erwartet") <= 20) || (m(x, "peg") > 0 && m(x, "peg") <= 1.2)) },
-  { id: "trend", label: "Läuft aktuell gut", info: "Über 200-Tage-Linie und mindestens 15 % Plus in 6 Monaten, nicht sehr heiß gelaufen.", test: (x) => x.abstand_sma200 > 0 && x.perf_6m >= 15 && x.heiss !== 2 },
+  { id: "trend", label: "Läuft aktuell gut", info: "Über 200-Tage-Linie und mindestens 15 % Plus in 6 Monaten, nicht stark überkauft.", test: (x) => x.abstand_sma200 > 0 && x.perf_6m >= 15 && x.heiss !== 2 },
   { id: "dividende", label: "Dividende", info: "Dividendenrendite mindestens 2,5 %, profitables Geschäft.", test: (x) => m(x, "dividende") >= 2.5 && m(x, "op_marge") > 0 },
   { id: "unbekannt", label: "Weniger bekannt", info: "Unternehmen, die viele Privatanleger kaum kennen.", test: (x) => x.bekannt === false },
 ];
@@ -1097,14 +1110,14 @@ function renderEntdeckenListe() {
 }
 
 function renderEntdecken() {
-  if (!ENT || !ENT.werte.length) { $app.innerHTML = `<p>Noch keine Daten, der nächste automatische Lauf lädt sie.</p>`; return; }
+  if (!ENT || !ENT.werte.length) { $app.innerHTML = `${entdeckenTabs("ideen")}<p>Noch keine Daten, der nächste automatische Lauf lädt sie.</p>`; return; }
   const kats = [...new Set(ENT.werte.map((x) => x.kategorie))].sort();
   const themen = [...new Set(ENT.werte.map((x) => x.thema).filter(Boolean))].sort();
   const opt = (a, sel) => ["Alle", ...a].map((k) => `<option ${k === sel ? "selected" : ""}>${esc(k)}</option>`).join("");
   $app.innerHTML = `
-    <h1>Entdecken</h1>
-    <p class="muted prose">Ideen für die weitere Recherche, nach festen Regeln aus aktuellen Zahlen gefiltert. Jeder Wert bekommt ein ${term("score", "Gesamturteil")} aus Wachstum, Qualität, Bewertung (auch im Vergleich zur eigenen Geschichte und zur Branche), Bilanz, Kurstrend, den letzten Zahlen und der langfristigen Entwicklung. Dazu stehen immer auch die Gegenargumente.</p>
-    <div class="note small"><strong>Das sind keine Kaufempfehlungen.</strong> Claude ist kein zugelassener Anlageberater und kennt deine finanzielle Situation nicht. Das Urteil zeigt, wie die Zahlen heute aussehen, nicht wie die Aktie künftig läuft. Die Thesen sind Vermutungen, die falsch sein können.</div>
+    ${entdeckenTabs("ideen")}
+    <p class="muted prose">Ideen für die weitere Recherche, nach festen Regeln aus aktuellen Zahlen gefiltert. Jeder Wert bekommt einen ${term("score", "Daten-Score")} aus Wachstum, Qualität, Bewertung (auch im Vergleich zur eigenen Geschichte und zur Branche), Bilanz, Kurstrend, den letzten Zahlen und der langfristigen Entwicklung. Dazu stehen immer auch die Gegenargumente.</p>
+    <div class="note small"><strong>Das sind keine Kaufempfehlungen.</strong> Claude ist kein zugelassener Anlageberater und kennt deine finanzielle Situation nicht. Der Score zeigt, wie die Zahlen heute aussehen, nicht wie die Aktie künftig läuft. Die Thesen sind Vermutungen, die falsch sein können.</div>
     <div class="toolbar">${LENSES.map((l) => `<button class="chip ${l.id === entState.lens ? "on" : ""}" data-lens="${l.id}">${l.label}</button>`).join("")}</div>
     <div class="toolbar">
       <input type="search" id="entQ" placeholder="Suchen: Name, Branche, Thema …" value="${esc(entState.q)}">
@@ -1197,14 +1210,14 @@ function renderRules() {
       <li><strong>Insider-Käufe</strong> (Manager kaufen eigene Aktien mit eigenem Geld) zeigen in Studien eine Überrendite, besonders wenn mehrere gleichzeitig kaufen.
         Verkäufe sagen dagegen wenig aus.</li>
     </ul>
-    <h2>Wann verkaufen? Hinweise bei Überhitzung</h2>
-    <p>Das Tool markiert Werte als <span class="badge hot">🔥 heiß</span> bzw. <span class="badge hot2">🔥🔥 sehr heiß</span>, wenn sie weit über ihrer 200-Tage-Linie liegen
-      oder der RSI sehr hoch ist. Diese Werte stehen auch im Telegram-Wochenbericht. Aktuelle Grenzen:</p>
-    <div class="tbl-wrap"><table><thead><tr><th>Typ</th><th>🔥 heiß ab</th><th>🔥🔥 sehr heiß ab</th></tr></thead><tbody>
-      ${["aktie", "etf"].map((t) => { const g = ((r.ueberhitzung || {})[t] || {}).abstand_sma200 || [30, 50];
-        return `<tr style="cursor:default"><td>${t === "etf" ? "ETF" : "Aktie"}</td><td>+${g[0]} % über 200-Tage-Linie</td><td>+${g[1]} %</td></tr>`; }).join("")}
-      <tr style="cursor:default"><td>Zusätzlich</td><td colspan="2">RSI(14) ≥ ${(r.ueberhitzung || {}).rsi_ueber || 75} (stark überkauft)</td></tr>
-    </tbody></table></div>
+    <h2>Wann verkaufen? Hinweis „Überkauft“</h2>
+    <p>Das Tool markiert Werte als <span class="badge hot">▲ überkauft</span> bzw. <span class="badge hot2">▲ stark überkauft</span>.
+      Gemessen wird jeder Wert an seiner eigenen Kursgeschichte, weil eine Konsumaktie und eine Chipaktie sehr unterschiedlich weit von ihrer 200-Tage-Linie abweichen. Die Werte stehen auch im Telegram-Wochenbericht. Aktuelle Regeln:</p>
+    ${(() => { const u = r.ueberkauft || {}, m = u.mindestens || {};
+      return `<div class="tbl-wrap"><table class="plain"><thead><tr><th>Hinweis</th><th class="wrap-text">Abstand zur 200-Tage-Linie höher als an … der Handelstage (letzte ${u.jahre || 4} Jahre)</th><th>oder RSI (14) ab</th></tr></thead><tbody>
+        <tr><td><span class="badge hot">▲ überkauft</span></td><td class="wrap-text">${u.perzentil || 90} %, mindestens +${m.aktie || 10} % (Aktie) bzw. +${m.etf || 5} % (ETF)</td><td>${u.rsi || 70}</td></tr>
+        <tr><td><span class="badge hot2">▲ stark überkauft</span></td><td class="wrap-text">${u.perzentil_stark || 98} %</td><td>${u.rsi_stark || 80}</td></tr>
+      </tbody></table></div>`; })()}
     <p><strong>Wichtig: Das ist bewusst kein Verkaufssignal.</strong> Was Forschung und Praxis dazu sagen:</p>
     <ul>
       <li><strong>Gewinner zu früh zu verkaufen ist einer der häufigsten Anlegerfehler</strong> („Dispositionseffekt“). In einer bekannten Studie (Odean, 1998) entwickelten sich die verkauften Gewinneraktien
@@ -1219,7 +1232,7 @@ function renderRules() {
           <li>Die Bewertung ist extrem geworden (z. B. KGV weit über dem eigenen Durchschnitt und dem der Konkurrenz), während das Wachstum nachlässt.</li>
           <li>Es gibt eine klar bessere Verwendung für das Geld.</li>
         </ol></li>
-      <li>Eine einfache Faustregel mancher Anleger: Bei „sehr heiß“ einen <em>kleinen Teil</em> (z. B. 10–25 %) mitnehmen und den Rest laufen lassen. Das ist ein Kompromiss zwischen Gier und Angst, keine optimale Strategie.</li>
+      <li>Eine einfache Faustregel mancher Anleger: Bei „stark überkauft“ einen <em>kleinen Teil</em> (z. B. 10–25 %) mitnehmen und den Rest laufen lassen. Das ist ein Kompromiss zwischen Gier und Angst, keine optimale Strategie.</li>
     </ul>
 
     <div class="note small">Dieses Tool zeigt Daten und wendet deine selbst gewählten Regeln an. Es ist keine Anlageberatung und kauft oder verkauft nichts.
@@ -1265,9 +1278,9 @@ let warUebersicht = false, ovScroll = 0;
 // Unterseiten von Vergleich und Lexikon zählen als eine Seite.
 const verlauf = [];
 const seite = (h) => (h.startsWith("#/wert/") ? h : "#/" + (h.split("/")[1] || ""));
-const SEITEN = { "#/": "Übersicht", "#/entdecken": "Entdecken", "#/investoren": "Investoren", "#/alarme": "Preisalarme", "#/vergleich": "Vergleich", "#/lexikon": "Lexikon", "#/regeln": "Kaufregeln" };
+const SEITEN = { "#/": "Watchlist", "#/entdecken": "Entdecken", "#/investoren": "Investoren", "#/alarme": "Preisalarme", "#/vergleich": "Vergleich", "#/lexikon": "Lexikon", "#/regeln": "Kaufregeln" };
 function seitenName(h) {
-  if (!h.startsWith("#/wert/")) return SEITEN[seite(h)] || "Übersicht";
+  if (!h.startsWith("#/wert/")) return SEITEN[seite(h)] || "Watchlist";
   const sym = decodeURIComponent(h.slice(7));
   const w = OV.werte.find((x) => x.symbol === sym) || (ENT && ENT.werte.find((x) => x.symbol === sym));
   return w ? w.name : sym;
@@ -1284,9 +1297,9 @@ function zurueckSetzen(h) {
   const sym = h.startsWith("#/wert/") ? decodeURIComponent(h.slice(7)) : null;
   const idee = sym && !OV.werte.some((x) => x.symbol === sym) && ENT && ENT.werte.some((x) => x.symbol === sym);
   const ziel = verlauf[verlauf.length - 2] || (idee ? "#/entdecken" : "#/");
-  nav.innerHTML = `<a class="back" href="${esc(ziel)}">← ${esc(seitenName(ziel))}</a>${seite(ziel) !== "#/" ? ` <a class="back home" href="#/">Übersicht</a>` : ""}`;
+  nav.innerHTML = `<a class="back" href="${esc(ziel)}">← ${esc(seitenName(ziel))}</a>${seite(ziel) !== "#/" ? ` <a class="back home" href="#/">Watchlist</a>` : ""}`;
 }
-const GRUPPE_MEHR = ["alarme", "vergleich", "lexikon", "regeln"];
+const GRUPPE_MEHR = ["vergleich", "lexikon", "regeln"];
 
 function route() {
   destroyCharts(); priceChart = null; hideTerm();
@@ -1295,7 +1308,7 @@ function route() {
   if (warUebersicht) ovScroll = scrollY;
   const zurueck = h.startsWith("#/wert/") ? false : ovScroll;
   const tab = ["investoren", "regeln", "entdecken", "lexikon", "vergleich", "alarme"].find((t) => h.startsWith("#/" + t)) || "uebersicht";
-  document.querySelectorAll("#tabs a").forEach((a) => a.classList.toggle("active", a.dataset.tab === tab));
+  document.querySelectorAll("#tabs a").forEach((a) => a.classList.toggle("active", a.dataset.tab === (tab === "investoren" ? "entdecken" : tab)));
   document.getElementById("mehrBtn").classList.toggle("active", GRUPPE_MEHR.includes(tab));
   document.getElementById("mehrMenu").hidden = true;
   const teile = h.split("/").map(decodeURIComponent);

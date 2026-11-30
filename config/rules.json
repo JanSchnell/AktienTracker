@@ -14,10 +14,6 @@
   ],
   "_hinweis_kursrutsch": "Nur Hinweis in der App, kein Telegram. Rückgang vom höchsten Schlusskurs der letzten 'handelstage' Handelstage, der für diesen Wert ungewöhnlich ist: größer als 'perzentil' % aller solchen Rückgänge der letzten 'jahre' Jahre, mindestens aber 'mindestens' Prozent.",
   "kursrutsch": { "handelstage": 10, "perzentil": 95, "jahre": 2, "mindestens": { "aktie": 8, "etf": 4 } },
-  "_hinweis_ueberhitzung": "Hinweis (kein Verkaufssignal!), wenn ein Wert weit über seiner 200-Tage-Linie liegt oder der RSI(14) sehr hoch ist. Werte in Prozent Abstand zur 200-Tage-Linie: [heiß, sehr heiß].",
-  "ueberhitzung": {
-    "aktie": { "abstand_sma200": [30, 50] },
-    "etf":   { "abstand_sma200": [15, 25] },
-    "rsi_ueber": 75
-  }
+  "_hinweis_ueberkauft": "Hinweis (kein Verkaufssignal), wenn der Abstand zur 200-Tage-Linie für diesen Wert ungewöhnlich hoch ist: höher als an 'perzentil' % der Handelstage der letzten 'jahre' Jahre, mindestens aber 'mindestens' Prozent. Oder RSI(14) ab 'rsi'. Stark überkauft: 'perzentil_stark' bzw. RSI ab 'rsi_stark'.",
+  "ueberkauft": { "perzentil": 90, "perzentil_stark": 98, "jahre": 4, "mindestens": { "aktie": 10, "etf": 5 }, "rsi": 70, "rsi_stark": 80 }
 }

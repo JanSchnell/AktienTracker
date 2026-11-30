@@ -12,7 +12,7 @@
     "plaene": "Ausbau der Flüssigkeitskühlung, vorgefertigte modulare Rechenzentren, Übernahmen (z. B. CoolTera, Great Lakes).",
     "ceo": "Giordano Albertazzi (seit 2023). Chairman ist Dave Cote (ehemals Honeywell-Chef).",
     "management": "Seit dem Börsengang 2020 (über SPAC) wurden die Margen deutlich verbessert, die Schulden abgebaut. Cote gilt als einer der besten Industriemanager.",
-    "risiken": ["Abhängigkeit von KI-Investitionsbudgets", "Hohe Bewertung nach starkem Kursanstieg", "Konkurrenz durch große Industriekonzerne"],
+    "risiken": ["Abhängigkeit von KI-Investitionsbudgets", "Hohes KGV nach starkem Kursanstieg", "Konkurrenz durch große Industriekonzerne"],
     "these_falsch_wenn": "Der Ausbau von Rechenzentren verlangsamt sich deutlich.",
     "warum_nicht_etf": "Kleines Gewicht im S&P 500 – reine KI-Infrastruktur-Wette."
   },
@@ -28,7 +28,7 @@
     "plaene": "KI-Back-End-Netzwerke, Campus-Netzwerke, Ziel Umsatz ~10 Mrd. $ bis 2026.",
     "ceo": "Jayshree Ullal (seit 2008).",
     "management": "Exzellente Umsetzung: seit Börsengang 2014 stetiges Wachstum mit sehr hohen Margen (op. Marge ~45 %), keine Schulden, Rückkäufe.",
-    "risiken": ["Starke Abhängigkeit von Microsoft und Meta", "Nvidia drängt mit eigenem Ethernet in den Markt", "Hohe Bewertung"],
+    "risiken": ["Starke Abhängigkeit von Microsoft und Meta", "Nvidia drängt mit eigenem Ethernet in den Markt", "Hohes KGV"],
     "these_falsch_wenn": "Ein Großkunde wechselt größtenteils zu Nvidia oder baut eigene Switches.",
     "warum_nicht_etf": "Kleines Gewicht im S&P 500."
   },
@@ -44,7 +44,7 @@
     "plaene": "Turbinenproduktion ausbauen, SMR-Reaktor BWRX-300, Netzgeschäft ausbauen, Rückkäufe und Dividende.",
     "ceo": "Scott Strazik (seit Abspaltung im April 2024, vorher Chef der GE-Gassparte).",
     "management": "Seit dem Spin-off sehr gute Entwicklung: Margen verbessert, Netto-Cash, Aktienrückkäufe. Probleme im Offshore-Wind werden schrittweise bereinigt.",
-    "risiken": ["Hohe Bewertung nach Vervielfachung des Kurses", "Wind-Sparte belastet", "Zyklisches Kraftwerksgeschäft", "Politik (Energiewende-Förderung)"],
+    "risiken": ["Hohes KGV nach Vervielfachung des Kurses", "Wind-Sparte belastet", "Zyklisches Kraftwerksgeschäft", "Politik (Energiewende-Förderung)"],
     "these_falsch_wenn": "Der Stromnachfrage-Boom fällt geringer aus und Turbinenaufträge brechen ein.",
     "warum_nicht_etf": "Kleines Gewicht im S&P 500."
   },
@@ -132,7 +132,7 @@
       "Staatliche Eingriffe: Im Juni 2026 mussten zwei Modelle wegen einer Exportkontroll-Anordnung rund zwei Wochen abgeschaltet werden. Dazu eine Untersuchung der Wettbewerbsbehörde FTC zur KI-Sicherheit",
       "Rechtsrisiken, u. a. Urheberrecht (Vergleich über 1,5 Mrd. $ mit Autoren)",
       "Abhängigkeit von wenigen Cloud- und Chiplieferanten, die teils selbst Konkurrenten sind. Fünf Kunden stehen für rund ein Viertel des Umsatzes",
-      "Extrem hohe Bewertung (rund 1,2 Billionen $) bei kurzer Börsenhistorie"
+      "Börsenwert rund 1,2 Billionen $ bei kurzer Börsenhistorie"
     ],
     "these_falsch_wenn": "das Umsatzwachstum stark nachlässt, die Preise für KI-Nutzung weiter verfallen oder die Rechenzentrums-Verträge nicht mehr aus dem laufenden Geschäft bezahlt werden können.",
     "warum_nicht_etf": "Als Neuling ist die Aktie in breiten Indizes noch kaum oder gar nicht vertreten. Ein Einzelkauf ist eine konzentrierte Wette auf einen Anbieter in einem Markt, dessen Gewinner noch offen sind."

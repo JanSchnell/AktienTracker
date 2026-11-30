@@ -44,7 +44,7 @@
     "plaene": "High-NA-EUV hochfahren, Beteiligung an Mistral AI (2025), Effizienzprogramm.",
     "ceo": "Christophe Fouquet (seit April 2024, Nachfolger von Peter Wennink).",
     "management": "Sehr solide Umsetzung, Aktienrückkäufe und steigende Dividende. Unter Wennink wurde ASML vom Nischenanbieter zum Monopolisten.",
-    "risiken": ["Exportverbote nach China (wichtiger Kunde)", "Zyklischer Halbleiter-Investitionsmarkt", "Abhängigkeit von wenigen Kunden", "Hohe Bewertung"],
+    "risiken": ["Exportverbote nach China (wichtiger Kunde)", "Zyklischer Halbleiter-Investitionsmarkt", "Abhängigkeit von wenigen Kunden", "Hohes KGV"],
     "these_falsch_wenn": "Chiphersteller kürzen ihre Investitionen über Jahre, oder eine alternative Technik ersetzt EUV.",
     "warum_nicht_etf": "Größter Wert im STOXX Europe 600. Einzelkauf = gezielte Monopol-Wette."
   },
@@ -60,7 +60,7 @@
     "plaene": "Deal mit OpenAI (2025) über 6 GW GPUs inkl. Optionsscheine für OpenAI auf bis zu 160 Mio. AMD-Aktien. Komplette Rack-Systeme (Helios) nach Übernahme von ZT Systems.",
     "ceo": "Dr. Lisa Su (seit 2014).",
     "management": "Su hat AMD 2014 fast pleite übernommen und zum ernsthaften Konkurrenten gemacht. Xilinx-Übernahme (2022) über Aktien hat Aktionäre verwässert.",
-    "risiken": ["Nvidia-Vorsprung bei Software (CUDA vs. ROCm)", "Verwässerung durch OpenAI-Optionsscheine", "Zyklischer PC-Markt", "Hohe Bewertung"],
+    "risiken": ["Nvidia-Vorsprung bei Software (CUDA vs. ROCm)", "Verwässerung durch OpenAI-Optionsscheine", "Zyklischer PC-Markt", "Hohes KGV"],
     "these_falsch_wenn": "AMD gewinnt bei KI-GPUs keinen relevanten Marktanteil, und Arm-Chips verdrängen EPYC.",
     "warum_nicht_etf": "Ca. 0,5–1 % im S&P 500 – Einzelkauf ist eine deutlich größere Wette."
   },
@@ -76,7 +76,7 @@
     "plaene": "10-GW-Partnerschaft mit OpenAI (2025) für eigene KI-Beschleuniger, weitere Hyperscaler-Kunden, VMware auf Abo-Modell umstellen.",
     "ceo": "Hock Tan (seit 2006).",
     "management": "Tan ist bekannt für disziplinierte, teils aggressive Übernahmen (Broadcom, CA, Symantec-Sparte, VMware für 69 Mrd. $) mit anschließend radikalem Kostenabbau. Hohe Dividende. Die Schulden aus dem VMware-Kauf werden zügig abgebaut.",
-    "risiken": ["Hohe Kundenkonzentration (Google, Meta)", "Schulden aus VMware-Übernahme", "Kundenunmut über VMware-Preiserhöhungen", "Hohe Bewertung"],
+    "risiken": ["Hohe Kundenkonzentration (Google, Meta)", "Schulden aus VMware-Übernahme", "Kundenunmut über VMware-Preiserhöhungen", "Hohes KGV"],
     "these_falsch_wenn": "Große Kunden holen das Chipdesign selbst ins Haus oder wechseln zu Konkurrenten.",
     "warum_nicht_etf": "Ca. 2–3 % im S&P 500."
   },
