@@ -1285,7 +1285,7 @@ let warUebersicht = false, ovScroll = 0;
 const verlauf = [];
 const seite = (h) => (h.startsWith("#/wert/") || h.startsWith("#/etf/x/") || h.startsWith("#/kurz/") ? h : h.startsWith("#/etf/") ? "#/etf/" + h.split("/")[2] : "#/" + (h.split("/")[1] || ""));
 const SEITEN = { "#/": "Start", "#/watchlist": "Watchlist", "#/entdecken": "Ideen", "#/investoren": "Investoren", "#/filter": "Filter", "#/alarme": "Preisalarme",
-  "#/vergleich": "Vergleich", "#/lexikon": "Lexikon", "#/regeln": "Kaufregeln", "#/etf": "ETFs", "#/rechner": "Rechner" };
+  "#/vergleich": "Vergleich", "#/lexikon": "Lexikon", "#/regeln": "Kaufregeln", "#/einstellungen": "Einstellungen", "#/etf": "ETFs", "#/rechner": "Rechner" };
 function seitenName(h) {
   if (h.startsWith("#/rechner/")) { const r = rechnerNach(h.split("/")[2]); return r ? r.titel : "Rechner"; }
   if (h.startsWith("#/kurz/")) { const sym = decodeURIComponent(h.slice(7)); const x = BREIT && BREIT.werte.find((w) => w.symbol === sym); return x ? x.name : sym; }
@@ -1302,7 +1302,7 @@ const BEREICHE = {
   rechner: RECHNER_GRUPPEN.map(([id, name]) => ["rechner/" + id, name]),
   etf: ETF_SEITEN,
 };
-const HAUPTSEITEN = ["#/", "#/watchlist", "#/entdecken", "#/filter", "#/investoren", "#/vergleich", "#/alarme", "#/etf", "#/etf/vergleich", "#/etf/sparplan", "#/etf/mix", "#/rechner", "#/lexikon", "#/regeln"];
+const HAUPTSEITEN = ["#/", "#/watchlist", "#/entdecken", "#/filter", "#/investoren", "#/vergleich", "#/alarme", "#/etf", "#/etf/vergleich", "#/etf/sparplan", "#/etf/mix", "#/rechner", "#/lexikon", "#/regeln", "#/einstellungen"];
 function zurueckSetzen(h) {
   const p = seite(h), n = verlauf.length;
   if (n >= 2 && seite(verlauf[n - 2]) === p) verlauf.pop();
@@ -1336,8 +1336,8 @@ function bereichSetzen(h, bereich) {
   const on = nav.querySelector(".chip.on");
   if (on) on.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
-const GRUPPE_MEHR = ["lexikon", "regeln"];
-const TAB_BEREICH = { watchlist: "aktien", entdecken: "aktien", filter: "aktien", investoren: "aktien", vergleich: "aktien", alarme: "aktien", wert: "aktien", kurz: "aktien", etf: "etf", rechner: "rechner", lexikon: "mehr", regeln: "mehr", start: "start" };
+const GRUPPE_MEHR = ["lexikon", "regeln", "einstellungen"];
+const TAB_BEREICH = { watchlist: "aktien", entdecken: "aktien", filter: "aktien", investoren: "aktien", vergleich: "aktien", alarme: "aktien", wert: "aktien", kurz: "aktien", etf: "etf", rechner: "rechner", lexikon: "mehr", regeln: "mehr", einstellungen: "mehr", start: "start" };
 
 function route() {
   destroyCharts(); priceChart = null; hideTerm();
@@ -1345,7 +1345,7 @@ function route() {
   // Position in der Watchlist merken, damit „zurück“ nicht wieder oben landet
   if (warUebersicht) ovScroll = scrollY;
   const zurueck = h.startsWith("#/wert/") ? false : ovScroll;
-  const tab = ["watchlist", "investoren", "filter", "regeln", "entdecken", "lexikon", "vergleich", "alarme", "etf", "rechner", "wert", "kurz"].find((t) => h.startsWith("#/" + t)) || "start";
+  const tab = ["watchlist", "investoren", "filter", "regeln", "entdecken", "lexikon", "vergleich", "alarme", "etf", "rechner", "wert", "kurz", "einstellungen"].find((t) => h.startsWith("#/" + t)) || "start";
   let bereich = TAB_BEREICH[tab];
   // ETFs aus der Watchlist gehören zum Bereich ETFs
   if (tab === "wert") { const w = OV.werte.find((x) => x.symbol === decodeURIComponent(h.slice(7))); if (w && w.typ === "etf") bereich = "etf"; }
@@ -1353,6 +1353,7 @@ function route() {
   document.querySelectorAll("#mehrMenu a").forEach((a) => a.classList.toggle("active", a.dataset.tab === tab));
   document.getElementById("mehrBtn").classList.toggle("active", GRUPPE_MEHR.includes(tab));
   document.getElementById("mehrMenu").hidden = true;
+  document.getElementById("einstBtn").classList.toggle("active", tab === "einstellungen");
   const teile = h.split("/").map(decodeURIComponent);
   zurueckSetzen(h);
   bereichSetzen(h, bereich);
@@ -1363,6 +1364,7 @@ function route() {
   if (tab === "investoren") return renderInvestors();
   if (tab === "filter") return renderFilter();
   if (tab === "regeln") return renderRules();
+  if (tab === "einstellungen") return renderEinstellungen();
   if (tab === "entdecken") return renderEntdecken();
   if (tab === "lexikon") return renderLexikon(teile[2]);
   if (tab === "vergleich") return renderVergleich(teile[2], teile[3]);
@@ -1376,6 +1378,8 @@ function route() {
 }
 
 async function init() {
+  setupDarstellung();
+  startseiteAnwenden();
   try {
     OV = await getJSON("data/overview.json");
   } catch (e) {

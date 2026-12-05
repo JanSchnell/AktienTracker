@@ -2,7 +2,9 @@
 
 Deine Finanzen auf einer Seite: **Aktien** (Watchlist, Ideen, Filter, Investoren, Vergleich, Alarme), **ETFs** und **Finanzrechner**.
 
-Menü: **Start** (Überblick) · **Aktien** · **ETFs** · **Rechner** · **Mehr** (Lexikon, Kaufregeln). Auf dem Handy steht es als Leiste unten.
+Menü: **Start** (Überblick) · **Aktien** · **ETFs** · **Rechner** · **Mehr** (Lexikon, Kaufregeln, Einstellungen). Auf dem Handy steht es als Leiste unten.
+
+**Einstellungen** (oben rechts oder unter „Mehr“): Hell, Dunkel oder automatisch nach Gerät, Akzentfarbe, Schriftgröße, kompakte Abstände und die Startseite. Gilt nur für das jeweilige Gerät. Der Knopf mit Sonne/Mond schaltet schnell zwischen Hell und Dunkel um.
 
 **ETFs**: 21 bekannte ETFs (Welt, Schwellenländer, USA, Europa, Dividende, Anleihen, Geldmarkt, Gold) mit Kosten, Renditen, Schwankung und größtem Verlust. Dazu ein Vergleich von bis zu vier ETFs, ein Sparplan mit echten Kursen der Vergangenheit sowie Überschneidung und Mix zweier ETFs. Die Liste mit Kosten und Regionen steht in `config/etfs.json`.
 
@@ -46,6 +48,7 @@ Das Tool **kauft und verkauft nichts** und ist keine Anlageberatung. Es zeigt Da
 | `docs/rechner.js` | Alle Finanzrechner |
 | `docs/start.js` | Startseite |
 | `docs/etf.js` | ETF-Bereich |
+| `docs/darstellung.js` | Einstellungen: Hell/Dunkel, Akzentfarbe, Schrift, Dichte, Startseite |
 | `scripts/etfs.py` | Kennzahlen und Monatskurse der ETFs |
 | `config/filter_universum.json` | Index-Aktien für den Filter |
 | `scripts/backtest.py` | Regel-Check: Score und Kaufstufen gegen den Index |
