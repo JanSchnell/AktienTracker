@@ -301,6 +301,59 @@ def history_series(hist):
     return [[d.strftime("%Y-%m-%d"), round(float(v), 4)] for d, v in s.items()]
 
 
+def runden_sig(v, stellen=5):
+    """Auf signifikante Stellen runden, damit Mini-Verläufe klein bleiben."""
+    if v is None or not math.isfinite(v) or v == 0:
+        return v
+    return round(v, max(0, stellen - 1 - int(math.floor(math.log10(abs(v))))))
+
+
+def mini_verlauf(hist, tage=65):
+    """Letzte Schlusskurse für die kleinen Linien auf der Startseite."""
+    close = hist["Close"].dropna().iloc[-tage:]
+    return [runden_sig(float(v)) for v in close.values]
+
+
+MAERKTE = [
+    ("^GDAXI", "DAX", "Deutschland, 40 größte Unternehmen"),
+    ("^GSPC", "S&P 500", "USA, 500 große Unternehmen"),
+    ("EUNL.DE", "MSCI World", "Industrieländer, über ETF in Euro"),
+    ("^NDX", "Nasdaq 100", "USA, vor allem Technologie"),
+    ("^STOXX50E", "Euro Stoxx 50", "Eurozone, 50 große Unternehmen"),
+    ("GC=F", "Gold", "US-Dollar je Feinunze"),
+    ("EURUSD=X", "Euro in Dollar", "Wechselkurs EUR/USD"),
+]
+
+
+def maerkte_laden():
+    """Kurs, Tagesveränderung und Ein-Jahres-Verlauf der wichtigsten Märkte für die Startseite."""
+    out = []
+    for sym, name, info in MAERKTE:
+        try:
+            h = yf.Ticker(sym).history(period="2y", auto_adjust=False)
+            c = analyse.tages_reihe(h["Close"])
+            if len(c) < 30:
+                raise RuntimeError("zu wenige Kurse")
+            letzt = float(c.iloc[-1])
+
+            def vor(tage):
+                alt = c[c.index <= c.index[-1] - pd.Timedelta(days=tage)]
+                return pct(letzt, float(alt.iloc[-1])) if len(alt) else None
+
+            jahr = c[c.index >= c.index[-1] - pd.Timedelta(days=365)]
+            ytd = c[c.index < pd.Timestamp(c.index[-1].year, 1, 1)]
+            out.append({
+                "symbol": sym, "name": name, "info": info, "kurs": runden_sig(letzt, 6), "datum": c.index[-1].strftime("%Y-%m-%d"),
+                "tag_pct": pct(letzt, float(c.iloc[-2])), "perf_1m": vor(30), "perf_1j": vor(365),
+                "perf_ytd": pct(letzt, float(ytd.iloc[-1])) if len(ytd) else None,
+                "verlauf": [[d.strftime("%Y-%m-%d"), runden_sig(float(v))] for d, v in jahr.items()],
+            })
+            print("ok    Markt", name)
+        except Exception as ex:
+            print("FEHLER Markt", name, scrub(ex))
+    return out
+
+
 ROWS_INCOME = {
     "umsatz": ["Total Revenue", "Operating Revenue"],
     "bruttogewinn": ["Gross Profit"],
@@ -1260,6 +1313,7 @@ def process_ticker(entry, rules, state, meldungen, profiles, politik):
         "insider_kaeufe_90t": len(ins_kaeufe_90),
         "politiker_90t": len(pol_90),
         "screen": None if is_etf else screen(info, p, f),
+        "spark": mini_verlauf(hist),
     }
     detail = {"item": item, "historie": history_series(hist), "fundamentaldaten": f, "insider": ins, "insider_bestand": bestand,
               "politiker": pol, "profil": profiles.get(sym), "extra": extra}
@@ -1667,13 +1721,14 @@ def main():
     entdecken = scan_universe(watch, rules, profiles, items, state)
     state["branchen_kgv"] = branchen_kgv(entdecken)
     alarme = alarme_pruefen(items, datetime.now(timezone.utc))
+    maerkte = maerkte_laden()
     telegram_pruefen()
     now =datetime.now(timezone.utc).isoformat(timespec="minutes")
     namen = {e["symbol"]: e["name"] for e in watch}
     for x in politik:
         x["name"] = namen.get(x["symbol"], x["symbol"])
     politik.sort(key=lambda x: (x.get("gemeldet") or "", x.get("datum") or ""), reverse=True)
-    save_json(OUT / "overview.json", {"aktualisiert": now, "regeln": rules, "werte": items, "fehler": fehler, "fx": wechselkurse(items, entdecken), "alarme": alarme, "telegram": TG_STATUS,
+    save_json(OUT / "overview.json", {"aktualisiert": now, "regeln": rules, "werte": items, "fehler": fehler, "fx": wechselkurse(items, entdecken), "alarme": alarme, "maerkte": maerkte, "telegram": TG_STATUS,
                                       "repo": os.environ.get("GITHUB_REPOSITORY") or "JanSchnell/AktienTracker"})
     save_json(OUT / "investoren.json", {"aktualisiert": now, "investoren": inv_out, "politiker": politik})
     save_json(OUT / "entdecken.json", {"aktualisiert": now, "werte": entdecken})

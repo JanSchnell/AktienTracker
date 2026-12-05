@@ -625,3 +625,56 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 .mk-aktionen button:hover, .mk-zurueck button:hover { border-color: var(--accent); color: var(--accent); }
 .mk-zurueck { position: absolute; z-index: 4; top: 4px; right: 6px; }
 .mk-tipp { position: absolute; z-index: 3; right: 10px; font-size: .72rem; color: var(--muted); background: color-mix(in srgb, var(--card) 85%, transparent); padding: 2px 8px; border-radius: 999px; border: 1px dashed var(--line); pointer-events: none; }
+
+/* Startseite */
+.start-kopf { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+.start-kopf h1 { margin-bottom: 2px; }
+.start-zahlen { display: flex; gap: 8px; }
+.start-zahlen a { display: flex; flex-direction: column; align-items: center; min-width: 78px; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: var(--text); box-shadow: var(--shadow); }
+.start-zahlen a:hover { text-decoration: none; border-color: var(--accent); }
+.start-zahlen strong { font-size: 1.3rem; line-height: 1.2; }
+.start-zahlen span { font-size: .72rem; color: var(--muted); }
+.start-zahlen a.hervor strong { color: var(--accent); }
+.start-block { margin: 22px 0; }
+.start-titel { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.start-titel h2 { margin: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips .chip { padding: 3px 10px; font-size: .8rem; }
+.spark { display: block; width: 100%; height: 36px; }
+.markt-leiste { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(150px, 1fr); gap: 10px; overflow-x: auto; padding: 2px 2px 8px; scroll-snap-type: x proximity; }
+.markt-karte { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; text-align: left; font: inherit; color: var(--text); cursor: pointer; padding: 10px 12px; scroll-snap-align: start; transition: border-color .12s, transform .12s; }
+.markt-karte:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+.markt-karte.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), var(--shadow); }
+.markt-karte .spark { height: 30px; margin-top: 6px; }
+.markt-name { font-size: .78rem; color: var(--muted); font-weight: 600; }
+.markt-kurs { font-size: 1.1rem; font-weight: 650; }
+.markt-detail { margin-top: 10px; }
+.markt-detail-kopf { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+.markt-werte { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-top: 2px; }
+.markt-gross { font-size: 1.6rem; font-weight: 700; }
+.markt-chart { height: 230px; position: relative; margin-top: 8px; }
+.wl-kacheln { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 10px; }
+.wl-kachel { display: flex; flex-direction: column; gap: 6px; color: var(--text); padding: 12px 14px; transition: border-color .12s, box-shadow .12s; }
+.wl-kachel:hover { text-decoration: none; border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); box-shadow: var(--shadow-hover); }
+.wl-kopf { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.wl-name { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wl-kurs { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.wl-fuss { display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.zeitleiste { position: relative; }
+.zeitleiste::before { content: ""; position: absolute; left: 13px; top: 6px; bottom: 6px; width: 2px; background: var(--line); }
+.zeit-zeile { position: relative; display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 8px; padding: 6px 0; color: var(--text); font-size: .9rem; }
+.zeit-zeile:hover { text-decoration: none; color: var(--accent); }
+.zeit-punkt { width: 28px; height: 28px; border-radius: 50%; background: var(--card); border: 1px solid var(--line); display: grid; place-items: center; font-size: .8rem; z-index: 1; }
+.zeit-wann { font-size: .78rem; text-align: right; white-space: nowrap; }
+.zeitleiste.vergangen { opacity: .7; }
+.zeit-unter { font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 12px 0 2px; }
+.zl-art { font-size: .68rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+@media (max-width: 760px) { .start-zahlen { width: 100%; } .start-zahlen a { flex: 1; min-width: 0; } .markt-chart { height: 200px; } }
+@media (max-width: 560px) {
+  .wl-kacheln { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .wl-kachel { padding: 10px; gap: 4px; }
+  .wl-kachel .sym, .wl-hoch, .wl-3m { display: none; }
+  .wl-kachel .tier { font-size: .65rem; padding: 1px 5px; flex: none; }
+  .wl-kurs { flex-direction: column; gap: 0; }
+  .wl-kachel .spark { height: 28px; }
+}

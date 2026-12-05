@@ -4,6 +4,8 @@ Deine Finanzen auf einer Seite: **Aktien** (Watchlist, Ideen, Filter, Investoren
 
 Menü: **Start** (Überblick) · **Aktien** · **ETFs** · **Rechner** · **Mehr** (Lexikon, Kaufregeln, Einstellungen). Auf dem Handy steht es als Leiste unten.
 
+**Startseite**: Märkte (DAX, S&P 500, MSCI World, Nasdaq 100, Euro Stoxx 50, Gold, Euro/Dollar) mit Mini-Verlauf und großem Diagramm (1 Monat bis 1 Jahr, markierbar), die Watchlist als Kacheln mit 3-Monats-Verlauf (sortierbar), eine Zeitleiste mit Quartalszahlen und ausgelösten Alarmen sowie „Zuletzt angesehen“ (nur auf dem Gerät gespeichert).
+
 **Einstellungen** (oben rechts oder unter „Mehr“): Hell, Dunkel oder automatisch nach Gerät, Akzentfarbe, Schriftgröße, kompakte Abstände und die Startseite. Gilt nur für das jeweilige Gerät. Der Knopf mit Sonne/Mond schaltet schnell zwischen Hell und Dunkel um.
 
 **ETFs**: 21 bekannte ETFs (Welt, Schwellenländer, USA, Europa, Dividende, Anleihen, Geldmarkt, Gold) mit Kosten, Renditen, Schwankung und größtem Verlust. Dazu ein Vergleich von bis zu vier ETFs, ein Sparplan mit echten Kursen der Vergangenheit sowie Überschneidung und Mix zweier ETFs. Die Liste mit Kosten und Regionen steht in `config/etfs.json`.

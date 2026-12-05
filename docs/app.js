@@ -1359,6 +1359,7 @@ function route() {
   bereichSetzen(h, bereich);
   warUebersicht = false;
   window.scrollTo(0, 0);
+  besuchVormerken(h);
   if (tab === "wert") return renderDetail(decodeURIComponent(h.slice(7)));
   if (tab === "kurz") return renderKurz(decodeURIComponent(h.slice(7)));
   if (tab === "investoren") return renderInvestors();
