@@ -1283,11 +1283,12 @@ let warUebersicht = false, ovScroll = 0;
 // Eigener Verlauf, damit „Zurück“ zur vorherigen Seite führt und nicht immer zur Übersicht.
 // Unterseiten von Vergleich und Lexikon zählen als eine Seite.
 const verlauf = [];
-const seite = (h) => (h.startsWith("#/wert/") || h.startsWith("#/etf/x/") ? h : h.startsWith("#/etf/") ? "#/etf/" + h.split("/")[2] : "#/" + (h.split("/")[1] || ""));
+const seite = (h) => (h.startsWith("#/wert/") || h.startsWith("#/etf/x/") || h.startsWith("#/kurz/") ? h : h.startsWith("#/etf/") ? "#/etf/" + h.split("/")[2] : "#/" + (h.split("/")[1] || ""));
 const SEITEN = { "#/": "Start", "#/watchlist": "Watchlist", "#/entdecken": "Ideen", "#/investoren": "Investoren", "#/filter": "Filter", "#/alarme": "Preisalarme",
   "#/vergleich": "Vergleich", "#/lexikon": "Lexikon", "#/regeln": "Kaufregeln", "#/etf": "ETFs", "#/rechner": "Rechner" };
 function seitenName(h) {
   if (h.startsWith("#/rechner/")) { const r = rechnerNach(h.split("/")[2]); return r ? r.titel : "Rechner"; }
+  if (h.startsWith("#/kurz/")) { const sym = decodeURIComponent(h.slice(7)); const x = BREIT && BREIT.werte.find((w) => w.symbol === sym); return x ? x.name : sym; }
   if (h.startsWith("#/etf/x/")) { const e = etfNach(decodeURIComponent(h.split("/")[3])); return e ? e.name : "ETF"; }
   if (h.startsWith("#/etf/")) { const s = ETF_SEITEN.find(([z]) => "#/" + z === seite(h)); return s ? s[1] : "ETFs"; }
   if (!h.startsWith("#/wert/")) return SEITEN[seite(h)] || "Start";
@@ -1317,13 +1318,13 @@ function zurueckSetzen(h) {
   const sym = h.startsWith("#/wert/") ? decodeURIComponent(h.slice(7)) : null;
   const idee = sym && !OV.werte.some((x) => x.symbol === sym) && ENT && ENT.werte.some((x) => x.symbol === sym);
   const vorher = verlauf[verlauf.length - 2];
-  const ziel = vorher || (h.startsWith("#/rechner/") ? "#/rechner" : h.startsWith("#/etf/x/") ? "#/etf" : idee ? "#/entdecken" : "#/watchlist");
+  const ziel = vorher || (h.startsWith("#/rechner/") ? "#/rechner" : h.startsWith("#/etf/x/") ? "#/etf" : h.startsWith("#/kurz/") ? "#/filter" : idee ? "#/entdecken" : "#/watchlist");
   nav.innerHTML = `<a class="back" href="${esc(ziel)}">← ${esc(seitenName(ziel))}</a>${seite(ziel) !== "#/" ? ` <a class="back home" href="#/">Start</a>` : ""}`;
 }
 function bereichSetzen(h, bereich) {
   const nav = document.getElementById("bereich");
   const liste = BEREICHE[bereich];
-  const detail = h.startsWith("#/wert/") || h.startsWith("#/etf/x/") || (h.startsWith("#/rechner/") && !RECHNER_GRUPPEN.some(([id]) => id === h.split("/")[2]));
+  const detail = h.startsWith("#/wert/") || h.startsWith("#/kurz/") || h.startsWith("#/etf/x/") || (h.startsWith("#/rechner/") && !RECHNER_GRUPPEN.some(([id]) => id === h.split("/")[2]));
   nav.hidden = !liste || detail;
   if (nav.hidden) return;
   // Aktiv ist der Eintrag mit der längsten passenden Adresse (z. B. „etf/vergleich“ vor „etf“)
@@ -1336,7 +1337,7 @@ function bereichSetzen(h, bereich) {
   if (on) on.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
 const GRUPPE_MEHR = ["lexikon", "regeln"];
-const TAB_BEREICH = { watchlist: "aktien", entdecken: "aktien", filter: "aktien", investoren: "aktien", vergleich: "aktien", alarme: "aktien", wert: "aktien", etf: "etf", rechner: "rechner", lexikon: "mehr", regeln: "mehr", start: "start" };
+const TAB_BEREICH = { watchlist: "aktien", entdecken: "aktien", filter: "aktien", investoren: "aktien", vergleich: "aktien", alarme: "aktien", wert: "aktien", kurz: "aktien", etf: "etf", rechner: "rechner", lexikon: "mehr", regeln: "mehr", start: "start" };
 
 function route() {
   destroyCharts(); priceChart = null; hideTerm();
@@ -1344,7 +1345,7 @@ function route() {
   // Position in der Watchlist merken, damit „zurück“ nicht wieder oben landet
   if (warUebersicht) ovScroll = scrollY;
   const zurueck = h.startsWith("#/wert/") ? false : ovScroll;
-  const tab = ["watchlist", "investoren", "filter", "regeln", "entdecken", "lexikon", "vergleich", "alarme", "etf", "rechner", "wert"].find((t) => h.startsWith("#/" + t)) || "start";
+  const tab = ["watchlist", "investoren", "filter", "regeln", "entdecken", "lexikon", "vergleich", "alarme", "etf", "rechner", "wert", "kurz"].find((t) => h.startsWith("#/" + t)) || "start";
   let bereich = TAB_BEREICH[tab];
   // ETFs aus der Watchlist gehören zum Bereich ETFs
   if (tab === "wert") { const w = OV.werte.find((x) => x.symbol === decodeURIComponent(h.slice(7))); if (w && w.typ === "etf") bereich = "etf"; }
@@ -1358,6 +1359,7 @@ function route() {
   warUebersicht = false;
   window.scrollTo(0, 0);
   if (tab === "wert") return renderDetail(decodeURIComponent(h.slice(7)));
+  if (tab === "kurz") return renderKurz(decodeURIComponent(h.slice(7)));
   if (tab === "investoren") return renderInvestors();
   if (tab === "filter") return renderFilter();
   if (tab === "regeln") return renderRules();
@@ -1382,6 +1384,7 @@ async function init() {
   }
   try { INV = await getJSON("data/investoren.json"); } catch { INV = null; }
   try { ENT = await getJSON("data/entdecken.json"); } catch { ENT = null; }
+  breitDaten(); // Index-Aktien für Suche und Filter im Hintergrund laden
   applyBetraege();
   setupNav();
   document.getElementById("stand").textContent = "Stand: " + new Date(OV.aktualisiert).toLocaleString("de-DE", { dateStyle: "medium", timeStyle: "short" }) +

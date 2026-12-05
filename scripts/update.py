@@ -22,6 +22,7 @@ import requests
 import yfinance as yf
 
 import analyse
+import backtest
 import etfs
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -851,6 +852,8 @@ def screen(info, p, f=None):
         wachstum = None if f.get("umsatzwachstum") is None else f["umsatzwachstum"] * 100
         gewinn = None if f.get("gewinnwachstum") is None else f["gewinnwachstum"] * 100
     fpe, peg, kuv = clean(info.get("forwardPE")), clean(info.get("trailingPegRatio")), clean(info.get("priceToSalesTrailing12Months"))
+    # Wie in den Daten für die Webseite auf zwei Stellen runden, damit Text und Kennzahl gleich gerundet erscheinen
+    fpe = round(fpe, 2) if fpe is not None else None
     mc, fcf = clean(info.get("marketCap")), clean(info.get("freeCashflow"))
     debt, cash, ebitda = clean(info.get("totalDebt")), clean(info.get("totalCash")), clean(info.get("ebitda"))
     same_ccy = (info.get("financialCurrency") or info.get("currency")) == info.get("currency")
@@ -1082,6 +1085,64 @@ def scan_universe(watch, rules, profiles, items, state):
         except Exception as ex:
             print("FEHLER Idee", e["symbol"], scrub(ex))
     return sorted(out, key=lambda x: -(x["score"] or 0))
+
+
+# ---------------------------------------------------------------- Breites Universum für den Filter
+
+CACHE = ROOT / "cache"   # zwischen den Läufen über actions/cache erhalten, nicht im Repository
+SEKTOR_DE = {"Technology": "Technologie", "Healthcare": "Gesundheit & Pharma", "Financial Services": "Banken & Versicherungen",
+             "Consumer Cyclical": "Konsum (zyklisch)", "Consumer Defensive": "Basiskonsum", "Industrials": "Industrie",
+             "Communication Services": "Telekom & Medien", "Energy": "Energie", "Basic Materials": "Rohstoffe & Chemie",
+             "Real Estate": "Immobilien", "Utilities": "Versorger"}
+
+
+def _runden(x):
+    """Kommazahlen auf zwei Stellen kürzen, damit die Datei für die Webseite klein bleibt."""
+    if isinstance(x, float):
+        return round(x, 2) if abs(x) < 1e6 else round(x)
+    if isinstance(x, dict):
+        return {k: _runden(v) for k, v in x.items() if v is not None}
+    if isinstance(x, list):
+        return [_runden(v) for v in x]
+    return x
+
+
+def scan_breit(watch, entdecken, rules, stapel=120, erstbefuellung=300):
+    """Filter-Daten für die Aktien aus S&P 500, DAX, Euro Stoxx 50, SMI und FTSE 100 (config/filter_universum.json).
+    Jeder Lauf aktualisiert nur einen Stapel, die ältesten zuerst. Der Rest kommt aus dem Cache des letzten Laufs.
+    Der Daten-Score nutzt hier nur Yahoo-Kennzahlen und den Kursverlauf (ohne Quartalsampel und Langfrist-Check)."""
+    liste = (load_json(CONFIG / "filter_universum.json", {}) or {}).get("werte", [])
+    cache = load_json(CACHE / "breit.json", {}) or {}
+    symbole = {e["symbol"] for e in liste}
+    cache = {k: v for k, v in cache.items() if k in symbole}
+    n = erstbefuellung if len(cache) < len(liste) / 2 else stapel
+    heute = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    todo = sorted(liste, key=lambda e: (cache.get(e["symbol"]) or {}).get("stand", ""))[:n]
+    ok = 0
+    for e in todo:
+        sym = e["symbol"]
+        try:
+            t = yf.Ticker(sym)
+            hist = lade_historie(t)
+            p = price_block(hist, rules)
+            info = t.info or {}
+            sc, heiss = screen(info, p), overheat_level(p, "aktie", rules)
+            tr, _ = gesamtrendite_reihe(hist)
+            b = analyse.benchmark_fuer(sym, info.get("currency"))
+            kurz = analyse.kurzwerte({"index": analyse.index_vergleich(tr, BENCH.get(b), b)}) if BENCH.get(b) is not None else {}
+            eintrag = entdecken_eintrag({**e, **kurz, "kategorie": SEKTOR_DE.get(info.get("sector"), info.get("sector") or "Sonstige")},
+                                        p, sc, info.get("currency"), False, heiss)
+            voll = {**eintrag, "breit": True, "indizes": e.get("index", []), "land": info.get("country"), "stand": heute}
+            cache[sym] = _runden({k: v for k, v in voll.items() if v is not None})
+            ok += 1
+        except Exception as ex:
+            print("FEHLER Filter", sym, scrub(ex))
+        time.sleep(0.15)
+    print(f"Filter: {ok} von {len(todo)} aktualisiert, {len(cache)} von {len(liste)} im Bestand")
+    save_json(CACHE / "breit.json", cache)
+    # Werte aus Watchlist und Ideen haben die ausführlicheren Daten, dort nicht doppelt aufführen
+    schon = {w["symbol"].upper() for w in watch} | {x["symbol"].upper() for x in entdecken}
+    return [v for k, v in cache.items() if k.upper() not in schon]
 
 
 SEC_TICKER = {}
@@ -1330,7 +1391,7 @@ def woche_key(now):
     return (tag - timedelta(days=tag.weekday())).isoformat()
 
 
-def wochenbericht(items, entdecken, state, now):
+def wochenbericht(items, entdecken, state, now, bt=None):
     """Telegram-Zusammenfassung. Liefert (text, neuer Stand für den nächsten Vergleich)."""
     zeilen = [f"🗓 <b>Wochenrückblick</b> {now.strftime('%d.%m.%Y')}"]
     name = lambda w: html.escape(w["name"])
@@ -1367,6 +1428,8 @@ def wochenbericht(items, entdecken, state, now):
             zeilen += ["", titel] + [f"• {t}" for t in eintraege[:n]]
             if len(eintraege) > n:
                 zeilen.append(f"… und {len(eintraege) - n} weitere")
+
+    zeilen += backtest.bericht_zeilen(bt)
 
     schon = state.get("woche_ideen", [])
     ideen = [x for x in entdecken if not x.get("in_watchlist") and (x.get("score") or 0) >= 70 and x["symbol"] not in schon][:3]
@@ -1615,13 +1678,28 @@ def main():
     save_json(OUT / "investoren.json", {"aktualisiert": now, "investoren": inv_out, "politiker": politik})
     save_json(OUT / "entdecken.json", {"aktualisiert": now, "werte": entdecken})
     etf_daten(now)
+    breit = []
+    try:
+        breit = scan_breit(watch, entdecken, rules)
+        save_json(OUT / "breit.json", {"aktualisiert": now, "werte": breit})
+    except Exception as ex:
+        print("FEHLER Filter-Universum", scrub(ex))
+    # Backtest-Protokoll: wöchentlicher Schnappschuss von Score und Kaufstufen, Auswertung nach 3, 6 und 12 Monaten
+    bt = None
+    try:
+        bench_stand = {k: float(v.iloc[-1]) for k, v in BENCH.items() if v is not None and len(v)}
+        bt = backtest.lauf(ROOT / "state" / "backtest.json", woche_key(datetime.now(timezone.utc)), entdecken, breit, items,
+                           rules["stufen"], bench_stand, tier_for, sorted((OUT / "werte").glob("*.json")), len(breit) >= 400)
+        save_json(OUT / "backtest.json", bt)
+    except Exception as ex:
+        print("FEHLER Backtest", scrub(ex))
 
     if state.get("initialisiert"):
         state["woche_log"] = (state.get("woche_log", []) + meldungen)[-200:]
     jetzt = datetime.now(timezone.utc)
     erzwungen = os.environ.get("WOCHENBERICHT") == "true"
     if erzwungen or (state.get("initialisiert") and jetzt.weekday() in (6, 0) and state.get("woche_gesendet") != woche_key(jetzt)):
-        text, stand = wochenbericht(items, entdecken, state, jetzt)
+        text, stand = wochenbericht(items, entdecken, state, jetzt, bt)
         # Scheitert das Senden, bleibt alles gesammelt und der nächste Lauf versucht es erneut.
         # Ein manueller Test ändert nichts am regulären Bericht.
         if telegram(text) and not erzwungen:

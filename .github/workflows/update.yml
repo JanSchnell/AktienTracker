@@ -67,6 +67,13 @@ jobs:
           gh issue close "$ISSUE_NR"
           rm -f issue_result.md
 
+      # Filter-Daten der Index-Aktien vom letzten Lauf (jeder Lauf aktualisiert nur einen Teil)
+      - uses: actions/cache/restore@v4
+        with:
+          path: cache
+          key: filter-${{ github.run_id }}
+          restore-keys: filter-
+
       - name: Kurse, Kennzahlen und Filings laden
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -75,11 +82,17 @@ jobs:
           WOCHENBERICHT: ${{ inputs.wochenbericht }}
         run: python scripts/update.py
 
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: cache
+          key: filter-${{ github.run_id }}
+
       - name: Watchlist und Alarm-Zustand speichern
         run: |
           git config user.name "aktien-tracker-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add state/state.json config/watchlist.json config/alarme.json
+          git add state/*.json config/watchlist.json config/alarme.json
           git diff --cached --quiet || git commit -m "Zustand/Watchlist aktualisiert"
           ok=0
           for i in 1 2 3; do

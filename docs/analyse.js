@@ -383,15 +383,15 @@ const FILTER = [
   { id: "umsatz", label: "Umsatzwachstum mind.", einheit: "%", art: "min", get: (x) => m(x, "umsatzwachstum"), zeige: (v) => fmtPct(v, 0) },
   { id: "gewinn", label: "Gewinnwachstum mind.", einheit: "%", art: "min", get: (x) => m(x, "gewinnwachstum"), zeige: (v) => fmtPct(v, 0) },
   { id: "marge", label: "Operative Marge mind.", einheit: "%", art: "min", get: (x) => m(x, "op_marge"), zeige: (v) => fmt(v, 0) + " %" },
-  { id: "roic", label: "ROIC mind.", einheit: "%", art: "min", get: (x) => m(x, "roic"), zeige: (v) => fmt(v, 0) + " %" },
+  { id: "roic", nurIdeen: true, label: "ROIC mind.", einheit: "%", art: "min", get: (x) => m(x, "roic"), zeige: (v) => fmt(v, 0) + " %" },
   { id: "kgv", label: "KGV erwartet höchstens", einheit: "", art: "max", get: (x) => (m(x, "kgv_erwartet") > 0 ? m(x, "kgv_erwartet") : null), zeige: (v) => fmt(v, 1) },
   { id: "peg", label: "PEG höchstens", einheit: "", art: "max", get: (x) => (m(x, "peg") > 0 ? m(x, "peg") : null), zeige: (v) => fmt(v, 2) },
   { id: "fcf", label: "FCF-Rendite mind.", einheit: "%", art: "min", get: (x) => m(x, "fcf_rendite"), zeige: (v) => fmt(v, 1) + " %" },
-  { id: "linie", label: "Kurs zur Gewinnlinie höchstens", einheit: "%", art: "max", get: (x) => x.abstand_linie, zeige: (v) => fmtPct(v, 0) },
+  { id: "linie", nurIdeen: true, label: "Kurs zur Gewinnlinie höchstens", einheit: "%", art: "max", get: (x) => x.abstand_linie, zeige: (v) => fmtPct(v, 0) },
   { id: "div", label: "Dividendenrendite mind.", einheit: "%", art: "min", get: (x) => m(x, "dividende"), zeige: (v) => fmt(v, 1) + " %" },
-  { id: "divj", label: "Jahre ohne Dividendenkürzung mind.", einheit: "J.", art: "min", get: (x) => x.div_ohne_kuerzung, zeige: (v) => fmt(v, 0) },
-  { id: "fscore", label: "Piotroski F-Score mind.", einheit: "", art: "min", get: (x) => x.fscore, zeige: (v, x) => `${v}/${x.fscore_n}` },
-  { id: "profil", label: "Prüfprofil erfüllt mind.", einheit: "%", art: "min", get: profilAnteil, zeige: (v) => fmt(v, 0) + " %" },
+  { id: "divj", nurIdeen: true, label: "Jahre ohne Dividendenkürzung mind.", einheit: "J.", art: "min", get: (x) => x.div_ohne_kuerzung, zeige: (v) => fmt(v, 0) },
+  { id: "fscore", nurIdeen: true, label: "Piotroski F-Score mind.", einheit: "", art: "min", get: (x) => x.fscore, zeige: (v, x) => `${v}/${x.fscore_n}` },
+  { id: "profil", nurIdeen: true, label: "Prüfprofil erfüllt mind.", einheit: "%", art: "min", get: profilAnteil, zeige: (v) => fmt(v, 0) + " %" },
   { id: "score", label: "Daten-Score mind.", einheit: "", art: "min", get: (x) => x.score, zeige: (v) => fmt(v, 0) },
   { id: "rueck", label: "Rückgang vom 52W-Hoch mind.", einheit: "%", art: "min", get: (x) => x.rueckgang_52w ?? x.rueckgang_ath, zeige: (v) => fmtPct(-v, 0) },
   { id: "rel1", label: "1 Jahr gegenüber Index mind.", einheit: "Pp.", art: "min", get: (x) => x.rel_1j, zeige: (v) => fmtPct(v, 0) },
@@ -399,28 +399,51 @@ const FILTER = [
   { id: "mk", label: "Börsenwert mind.", einheit: "Mrd. €", art: "min", get: (x) => (x.marktkap && OV.fx && OV.fx[x.waehrung] ? x.marktkap * OV.fx[x.waehrung] / 1e9 : null), zeige: (v) => fmt(v, 0) + " Mrd." },
 ];
 const FILTER_VORLAGEN = [
-  { name: "Qualität zu vernünftigem Preis", werte: { roic: 15, marge: 15, kgv: 25, fscore: 6 } },
+  { name: "Qualität zu vernünftigem Preis", werte: { marge: 15, kgv: 25, fcf: 3 } },
   { name: "Wachstum mit Gewinn", werte: { umsatz: 15, marge: 10, gewinn: 10 } },
   { name: "Unter der Gewinnlinie", werte: { linie: 0, fscore: 5, umsatz: 0 } },
-  { name: "Verlässliche Dividende", werte: { div: 2, divj: 10, fscore: 5 } },
+  { name: "Dividende mit Substanz", werte: { div: 2.5, marge: 10, kgv: 22 } },
   { name: "Besser als der Index", werte: { rel1: 0, rel5: 0 } },
-  { name: "Gute Zahlen, gefallener Kurs", werte: { rueck: 20, umsatz: 5, marge: 5, fscore: 5 } },
+  { name: "Gute Zahlen, gefallener Kurs", werte: { rueck: 20, umsatz: 5, marge: 5 } },
 ];
-const filterState = { werte: store_lazy("filter", {}), nurWatch: false, sort: "score", ab: false };
+const filterState = { werte: store_lazy("filter", {}), quelle: "alle", sektor: "", suche: "", sort: "score", ab: false };
 function store_lazy(k, d) { try { return JSON.parse(localStorage.getItem("at_" + k)) ?? d; } catch { return d; } }
 
-function renderFilter() {
-  if (!ENT || !ENT.werte.length) { $app.innerHTML = `${entdeckenTabs("filter")}<p>Noch keine Daten, der nächste automatische Lauf lädt sie.</p>`; return; }
+// Index-Aktien (S&P 500, DAX, Euro Stoxx 50, SMI, FTSE 100) mit Kurzdaten, aus data/breit.json
+let BREIT = null, breitLaedt = null;
+function breitDaten() {
+  if (BREIT) return Promise.resolve(BREIT);
+  if (!breitLaedt) breitLaedt = getJSON("data/breit.json").then((d) => (BREIT = d)).catch(() => (BREIT = { werte: [] }));
+  return breitLaedt;
+}
+const filterBestand = () => [...(ENT ? ENT.werte : []), ...(BREIT ? BREIT.werte : [])];
+const INDIZES = ["S&P 500", "DAX", "Euro Stoxx 50", "SMI", "FTSE 100"];
+const filterLink = (x) => "#/" + (x.breit ? "kurz/" : "wert/") + encodeURIComponent(x.symbol);
+
+async function renderFilter() {
+  await breitDaten();
+  const alle = filterBestand();
+  if (!alle.length) { $app.innerHTML = `${entdeckenTabs("filter")}<p>Noch keine Daten, der nächste automatische Lauf lädt sie.</p>`; return; }
+  const sektoren = [...new Set(alle.map((x) => x.kategorie).filter(Boolean))].sort((a, b) => a.localeCompare(b, "de"));
+  const quellen = [["alle", `Alle (${alle.length})`], ["watch", "Nur meine Watchlist"], ["ideen", "Watchlist & Ideen"], ...INDIZES.map((i) => [i, i])];
+  if (!quellen.some(([q]) => q === filterState.quelle)) filterState.quelle = "alle";
   $app.innerHTML = `
     ${entdeckenTabs("filter")}
-    <p class="muted prose">Eigene Filter über alle ${ENT.werte.length} Aktien aus Watchlist und „Entdecken“. Leere Felder werden ignoriert. Werte ohne Daten für ein gesetztes Feld fallen heraus. Die Filter bleiben auf diesem Gerät gespeichert.</p>
+    <p class="muted prose">Eigene Filter über ${alle.length} Aktien: deine Watchlist, die Ideen aus „Entdecken“ und die Werte aus S&P 500, DAX, Euro Stoxx 50, SMI und FTSE 100. Leere Felder werden ignoriert. Werte ohne Daten für ein gesetztes Feld fallen heraus. Die Filter bleiben auf diesem Gerät gespeichert.</p>
     <div class="toolbar">${FILTER_VORLAGEN.map((v, i) => `<button class="chip" data-vorlage="${i}">${esc(v.name)}</button>`).join("")}<button class="chip" id="fLeeren">Alles leeren</button></div>
-    <div class="card"><div class="filter-grid">${FILTER.map((f) => `<label class="filter-feld"><span>${f.label}</span>
+    <div class="toolbar">
+      <label class="feld">Auswahl <select id="fQuelle">${quellen.map(([q, l]) => `<option value="${esc(q)}" ${q === filterState.quelle ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label>
+      <label class="feld">Branche <select id="fSektor"><option value="">Alle</option>${sektoren.map((k) => `<option ${k === filterState.sektor ? "selected" : ""}>${esc(k)}</option>`).join("")}</select></label>
+      <input type="search" id="fSuche" placeholder="Name oder Ticker …" value="${esc(filterState.suche || "")}">
+    </div>
+    <div class="card"><div class="filter-grid">${FILTER.map((f) => `<label class="filter-feld"><span>${f.label}${f.nurIdeen ? ` <span class="muted small" title="Nur für Watchlist und Ideen berechnet">*</span>` : ""}</span>
       <input type="number" step="any" inputmode="decimal" data-f="${f.id}" value="${filterState.werte[f.id] ?? ""}" aria-label="${f.label}"> <span class="muted small" style="flex:none;width:44px">${f.einheit}</span></label>`).join("")}</div>
-      <label class="feld small" style="margin-top:10px;display:inline-flex;gap:6px"><input type="checkbox" id="fWatch" ${filterState.nurWatch ? "checked" : ""}> nur meine Watchlist</label></div>
+      <p class="muted small" style="margin:10px 0 0">* Nur für Watchlist und Ideen berechnet (braucht Jahreszahlen). Wer dieses Feld setzt, sieht keine Index-Aktien.</p></div>
     <p class="muted small" id="fInfo"></p>
     <div class="tbl-wrap" id="fErgebnis"></div>
-    <p class="muted small">Kein Filter ist eine Kaufempfehlung. Die Grenzen in den Vorlagen sind Faustregeln, passe sie an.</p>`;
+    <p class="muted small">Kein Filter ist eine Kaufempfehlung. Die Grenzen in den Vorlagen sind Faustregeln, passe sie an.
+      Der Daten-Score der Index-Aktien nutzt nur Yahoo-Kennzahlen und den Kursverlauf, ohne Quartalsampel und Langfrist-Check, und ist deshalb nur grob mit dem der Ideen vergleichbar.
+      ${BREIT && BREIT.aktualisiert ? `Index-Aktien werden schrittweise aktualisiert, jede etwa einmal am Tag.` : ""}</p>`;
   const neu = () => { localStorage.setItem("at_filter", JSON.stringify(filterState.werte)); filterListe(); };
   $app.querySelectorAll("[data-f]").forEach((i) => i.addEventListener("input", () => {
     const v = parseFloat(String(i.value).replace(",", "."));
@@ -430,13 +453,19 @@ function renderFilter() {
   const setze = (werte) => { filterState.werte = { ...werte }; $app.querySelectorAll("[data-f]").forEach((i) => { i.value = filterState.werte[i.dataset.f] ?? ""; }); neu(); };
   $app.querySelectorAll("[data-vorlage]").forEach((b) => b.addEventListener("click", () => setze(FILTER_VORLAGEN[+b.dataset.vorlage].werte)));
   document.getElementById("fLeeren").addEventListener("click", () => setze({}));
-  document.getElementById("fWatch").addEventListener("change", (e) => { filterState.nurWatch = e.target.checked; filterListe(); });
+  document.getElementById("fQuelle").addEventListener("change", (e) => { filterState.quelle = e.target.value; filterListe(); });
+  document.getElementById("fSektor").addEventListener("change", (e) => { filterState.sektor = e.target.value; filterListe(); });
+  document.getElementById("fSuche").addEventListener("input", (e) => { filterState.suche = e.target.value; filterListe(); });
   filterListe();
 }
 
 function filterListe() {
   const aktiv = FILTER.filter((f) => filterState.werte[f.id] != null);
-  const rows = ENT.werte.filter((x) => (!filterState.nurWatch || x.in_watchlist) && aktiv.every((f) => {
+  const q = (filterState.suche || "").trim().toLowerCase();
+  const quelle = filterState.quelle;
+  const rows = filterBestand().filter((x) => (quelle === "alle" || (quelle === "watch" && x.in_watchlist) || (quelle === "ideen" && !x.breit) || (x.indizes || []).includes(quelle)) &&
+    (!filterState.sektor || x.kategorie === filterState.sektor) &&
+    (!q || [x.name, x.symbol].join(" ").toLowerCase().includes(q)) && aktiv.every((f) => {
     const v = f.get(x), g = filterState.werte[f.id];
     return v != null && !isNaN(v) && (f.art === "min" ? v >= g : v <= g);
   }));
@@ -444,12 +473,57 @@ function filterListe() {
   ["umsatz", "marge", "kgv", "fscore"].forEach((id) => { if (spalten.length < 7 && !spalten.some((s) => s.id === id)) spalten.push(FILTER.find((f) => f.id === id)); });
   const sortF = FILTER.find((f) => f.id === filterState.sort) || spalten[0];
   rows.sort((a, b) => { const va = sortF.get(a), vb = sortF.get(b); if (va == null) return 1; if (vb == null) return -1; return filterState.ab ? va - vb : vb - va; });
-  document.getElementById("fInfo").textContent = `${rows.length} Treffer${aktiv.length ? ` mit ${aktiv.length} Filter${aktiv.length > 1 ? "n" : ""}` : ""}. Spaltenkopf antippen sortiert.`;
+  document.getElementById("fInfo").textContent = `${rows.length} Treffer${aktiv.length ? ` mit ${aktiv.length} Filter${aktiv.length > 1 ? "n" : ""}` : ""}${rows.length > 150 ? ", die ersten 150 werden angezeigt" : ""}. Spaltenkopf antippen sortiert.`;
   document.getElementById("fErgebnis").innerHTML = `<table class="filter-tbl"><thead><tr><th>Unternehmen</th>${spalten.map((s) => `<th data-sort="${s.id}">${s.label.replace(/ (mind\.|höchstens)$/, "")}${s.id === sortF.id ? (filterState.ab ? " ▲" : " ▼") : ""}</th>`).join("")}</tr></thead>
-    <tbody>${rows.slice(0, 150).map((x) => `<tr><td><a href="#/wert/${encodeURIComponent(x.symbol)}">${esc(x.name)}</a> ${x.in_watchlist ? `<span class="badge watch">Watchlist</span>` : ""}<div class="sym">${esc(x.symbol)} · ${esc(x.kategorie || "")}</div></td>
+    <tbody>${rows.slice(0, 150).map((x) => `<tr><td><a href="${filterLink(x)}">${esc(x.name)}</a> ${x.in_watchlist ? `<span class="badge watch">Watchlist</span>` : x.breit ? "" : `<span class="badge">Idee</span>`}<div class="sym">${esc(x.symbol)} · ${esc(x.kategorie || "")}${x.breit ? " · " + esc((x.indizes || []).join(", ")) : ""}</div></td>
       ${spalten.map((s) => { const v = s.get(x); return `<td>${v == null ? "–" : s.zeige(v, x)}</td>`; }).join("")}</tr>`).join("") || `<tr><td colspan="${spalten.length + 1}" class="muted">Keine Treffer. Lockere die Grenzen.</td></tr>`}</tbody></table>`;
   document.querySelectorAll("#fErgebnis [data-sort]").forEach((th) => th.addEventListener("click", () => {
     if (filterState.sort === th.dataset.sort) filterState.ab = !filterState.ab; else { filterState.sort = th.dataset.sort; filterState.ab = ["kgv", "peg", "linie"].includes(th.dataset.sort); }
     filterListe();
   }));
+}
+
+// ------------------------------------------------------------ Kurzansicht für Index-Aktien aus dem Filter
+
+async function renderKurz(sym) {
+  await breitDaten();
+  const x = (BREIT.werte || []).find((w) => w.symbol === sym);
+  if (!x) { $app.innerHTML = `<h1>${esc(sym)}</h1><p class="muted">Keine Daten. <a href="#/filter">Zum Filter</a></p>`; return; }
+  const mm = x.m || {}, cur = x.waehrung || "";
+  const addUrl = issueUrl(`Watchlist: hinzufügen ${x.symbol}`, ["aktion: hinzufuegen", `symbol: ${x.symbol}`, `name: ${x.name}`, `kategorie: ${x.kategorie || "Eigene Auswahl"}`, "typ: aktie"]);
+  $app.innerHTML = `
+    <div class="head-zeile"><h1>${esc(x.name)}</h1></div>
+    <p class="muted">${esc(x.symbol)} · ${esc(x.kategorie || "")}${x.branche ? " · " + esc(x.branche) : ""}${x.land ? " · " + esc(x.land) : ""} · ${esc((x.indizes || []).join(", "))}</p>
+    <div class="grid kv">
+      ${kv("Kurs", fmt(x.kurs) + " " + esc(cur))}
+      ${kv("Heute", `<span class="${cls(x.tag_pct)}">${fmtPct(x.tag_pct)}</span>`)}
+      ${kv("1 Jahr", `<span class="${cls(x.perf_1j)}">${fmtPct(x.perf_1j)}</span>`)}
+      ${kv("1 Jahr gegenüber Index", x.rel_1j == null ? "–" : `<span class="${cls(x.rel_1j)}">${x.rel_1j > 0 ? "+" : ""}${fmt(x.rel_1j, 0)} Pp.</span>`)}
+      ${kv("Unter 52-Wochen-Hoch", fmtPct(-x.rueckgang_52w, 0))}
+      ${kv("Unter Allzeithoch", fmtPct(-x.rueckgang_ath, 0))}
+      ${kv(term("sma200", "Abstand 200-Tage-Linie"), fmtPct(x.abstand_sma200, 0))}
+      ${kv(term("rsi", "RSI"), fmt(x.rsi, 0))}
+    </div>
+    <h2>Kennzahlen</h2>
+    <div class="grid kv">
+      ${kv(term("kgv", "KGV"), fmt(mm.kgv, 1))}
+      ${kv(term("kgv_erw", "KGV erwartet"), fmt(mm.kgv_erwartet, 1))}
+      ${kv("Umsatzwachstum", fmtPct(mm.umsatzwachstum, 0))}
+      ${kv(term("op_marge", "Operative Marge"), mm.op_marge == null ? "–" : fmt(mm.op_marge, 0) + " %")}
+      ${kv(term("fcf_rendite", "FCF-Rendite"), mm.fcf_rendite == null ? "–" : fmt(mm.fcf_rendite, 1) + " %")}
+      ${kv(term("dividende", "Dividendenrendite"), mm.dividende == null ? "–" : fmt(mm.dividende, 1) + " %")}
+      ${kv(term("marktkap", "Börsenwert"), big(x.marktkap) + " " + esc(cur))}
+      ${kv(term("peg", "PEG"), fmt(mm.peg, 2))}
+    </div>
+    <h2>Daten-Score ${urteilBadge(x.score)}</h2>
+    <div class="grid two">
+      <div class="card">${miniBars(x.bausteine || {})}<p class="muted small">Aus ${Object.keys(x.bausteine || {}).length} Bausteinen, nur mit Yahoo-Kennzahlen und Kursverlauf. Für Watchlist und Ideen kommen Quartalsampel und Langfrist-Check dazu.</p></div>
+      <div class="card"><div class="small"><strong>Dafür spricht</strong><ul>${(x.plus || []).map((t) => `<li>${esc(t)}</li>`).join("") || "<li class='muted'>–</li>"}</ul>
+        <strong>Dagegen spricht</strong><ul>${(x.minus || []).map((t) => `<li>${esc(t)}</li>`).join("") || "<li class='muted'>–</li>"}</ul></div></div>
+    </div>
+    <div class="toolbar" style="margin-top:16px">
+      <a class="chip on" target="_blank" rel="noopener" href="${addUrl}">Zur Watchlist hinzufügen</a>
+      <a class="chip" target="_blank" rel="noopener" href="https://finance.yahoo.com/quote/${encodeURIComponent(x.symbol)}">Bei Yahoo Finance ansehen</a>
+    </div>
+    <p class="muted small">Kurzansicht mit Daten von Yahoo Finance, Stand ${date(x.stand)}. Nach der Aufnahme in die Watchlist gibt es die volle Analyse mit Quartalszahlen, Gewinnlinie, Dividende und Kaufstufen. Keine Kaufempfehlung.</p>`;
 }

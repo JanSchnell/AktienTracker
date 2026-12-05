@@ -6,3 +6,6 @@ __pycache__/
 # Private Notizen (Repository ist öffentlich)
 /data/
 issue_result.md
+
+# Zwischenspeicher der Filter-Daten (über actions/cache erhalten)
+cache/

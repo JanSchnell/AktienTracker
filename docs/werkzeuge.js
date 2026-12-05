@@ -248,10 +248,13 @@ function setupNav() {
     const q = input.value.trim().toLowerCase();
     if (!q) { liste.innerHTML = ""; return; }
     const ideen = ENT ? ENT.werte.filter((x) => !x.in_watchlist) : [];
-    const treffer = [...OV.werte, ...ideen].filter((w) => [w.name, w.symbol, w.langname, w.kategorie, w.branche].join(" ").toLowerCase().includes(q)).slice(0, 8);
+    const index = typeof BREIT !== "undefined" && BREIT ? BREIT.werte : [];
+    const treffer = [...OV.werte, ...ideen, ...index].filter((w) => [w.name, w.symbol, w.langname, w.kategorie, w.branche].join(" ").toLowerCase().includes(q)).slice(0, 10);
     liste.innerHTML = treffer.map((w) => OV.werte.includes(w)
       ? `<a href="#/wert/${encodeURIComponent(w.symbol)}"><strong>${esc(w.name)}</strong> <span class="sym">${esc(w.symbol)} · ${esc(w.kategorie)}</span></a>`
-      : `<a href="#/wert/${encodeURIComponent(w.symbol)}"><strong>${esc(w.name)}</strong> <span class="sym">Idee in „Entdecken“ · ${esc(w.kategorie)}</span></a>`).join("") || `<div class="muted small" style="padding:8px">Keine Treffer. Über „Wert hinzufügen“ in der Übersicht lässt sich jede Aktie aufnehmen.</div>`;
+      : w.breit
+        ? `<a href="#/kurz/${encodeURIComponent(w.symbol)}"><strong>${esc(w.name)}</strong> <span class="sym">${esc(w.symbol)} · ${esc((w.indizes || []).join(", "))}</span></a>`
+        : `<a href="#/wert/${encodeURIComponent(w.symbol)}"><strong>${esc(w.name)}</strong> <span class="sym">Idee in „Entdecken“ · ${esc(w.kategorie)}</span></a>`).join("") || `<div class="muted small" style="padding:8px">Keine Treffer. Über „Wert hinzufügen“ in der Übersicht lässt sich jede Aktie aufnehmen.</div>`;
   });
   liste.addEventListener("click", (ev) => {
     const a = ev.target.closest("a");

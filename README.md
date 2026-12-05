@@ -24,7 +24,8 @@ Für die Watchlist werden mehrmals täglich automatisch geladen:
 - **Kurs und Gewinn**: Kurs gegen Gewinn je Aktie × eigenes Median-KGV (US-Werte über die SEC mit 15+ Jahren)
 - **Prüfprofil**: sechs Bereiche mit je bis zu sechs Ja/Nein-Prüfungen als Netzdiagramm, dazu der **Piotroski F-Score**
 - **Dividende**: Zahlungen je Jahr, Wachstum, Jahre ohne Kürzung, Ausschüttungsquote
-- **Konkurrenzvergleich** und ein **Filter** (Screener) über Watchlist und Ideen
+- **Konkurrenzvergleich** und ein **Filter** über Watchlist, Ideen und rund 690 Aktien aus S&P 500, DAX, Euro Stoxx 50, SMI und FTSE 100 (die Index-Aktien werden pro Lauf in Stapeln aktualisiert, beim ersten Mal dauert es ein paar Läufe, bis alle da sind)
+- **Regel-Check (Backtest)** im Hintergrund: Jede Woche wird festgehalten, welche Aktien welchen Daten-Score hatten und welche in einer Kaufstufe lagen. Nach 3, 6 und 12 Monaten wird mit dem Index verglichen. Das Ergebnis steht im Wochenbericht, das Protokoll in `state/backtest.json`
 - **Werte selbst hinzufügen/entfernen** über die Webseite (öffnet ein vorausgefülltes GitHub-Issue, das automatisch verarbeitet wird)
 - **Telegram**: sofort nur bei selbst gesetzten Preisalarmen, alles andere (neue Kaufstufen, überkaufte Werte, Insider, Politiker, 13F, Quartalszahlen, neue Ideen) gesammelt im Wochenbericht am Sonntag
 
@@ -46,6 +47,8 @@ Das Tool **kauft und verkauft nichts** und ist keine Anlageberatung. Es zeigt Da
 | `docs/start.js` | Startseite |
 | `docs/etf.js` | ETF-Bereich |
 | `scripts/etfs.py` | Kennzahlen und Monatskurse der ETFs |
+| `config/filter_universum.json` | Index-Aktien für den Filter |
+| `scripts/backtest.py` | Regel-Check: Score und Kaufstufen gegen den Index |
 | `.github/workflows/update.yml` | Automatischer Lauf 4× pro Werktag |
 
 ## Einrichtung (einmalig, ca. 15 Minuten)

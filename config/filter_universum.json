@@ -1,0 +1,4845 @@
+{
+"_hinweis": "Breites Aktien-Universum für den Filter: S&P 500, DAX, Euro Stoxx 50, SMI, FTSE 100 (ohne Investmentgesellschaften). Erstellt aus den Indexlisten bei Wikipedia, Stand 12/2026. Ideen mit Thesen stehen in universe.json.",
+"werte": [
+{
+"symbol": "ADS.DE",
+"name": "Adidas",
+"index": [
+"DAX",
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "AIR.PA",
+"name": "Airbus",
+"index": [
+"DAX",
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "ALV.DE",
+"name": "Allianz",
+"index": [
+"DAX",
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "BAS.DE",
+"name": "BASF",
+"index": [
+"DAX",
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "BMW.DE",
+"name": "BMW",
+"index": [
+"DAX",
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "BAYN.DE",
+"name": "Bayer",
+"index": [
+"DAX",
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "BEI.DE",
+"name": "Beiersdorf",
+"index": [
+"DAX"
+]
+},
+{
+"symbol": "BNR.DE",
+"name": "Brenntag",
+"index": [
+"DAX"
+]
+},
+{
+"symbol": "CBK.DE",
+"name": "Commerzbank",
+"index": [
+"DAX"
+]
+},
+{
+"symbol": "CON.DE",
+"name": "Continental",
+"index": [
+"DAX"
+]
+},
+{
+"symbol": "DTG.DE",
+"name": "Daimler Truck",
+"index": [
+"DAX"
+]
+},
+{
+"symbol": "DBK.DE",
+"name": "Deutsche Bank",
+"index": [
+"DAX",
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "DB1.DE",
+"name": "Deutsche Börse",
+"index": [
+"DAX",
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "DHL.DE",
+"name": "Deutsche Post",
+"index": [
+"DAX",
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "DTE.DE",
+"name": "Deutsche Telekom",
+"index": [
+"DAX",
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "EOAN.DE",
+"name": "E.ON",
+"index": [
+"DAX"
+]
+},
+{
+"symbol": "FRE.DE",
+"name": "Fresenius",
+"index": [
+"DAX"
+]
+},
+{
+"symbol": "FME.DE",
+"name": "Fresenius Medical Care",
+"index": [
+"DAX"
+]
+},
+{
+"symbol": "G1A.DE",
+"name": "GEA Group",
+"index": [
+"DAX"
+]
+},
+{
+"symbol": "HNR1.DE",
+"name": "Hannover Re",
+"index": [
+"DAX"
+]
+},
+{
+"symbol": "HEI.DE",
+"name": "Heidelberg Materials",
+"index": [
+"DAX"
+]
+},
+{
+"symbol": "HEN3.DE",
+"name": "Henkel",
+"index": [
+"DAX"
+]
+},
+{
+"symbol": "IFX.DE",
+"name": "Infineon Technologies",
+"index": [
+"DAX",
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "MTX.DE",
+"name": "MTU Aero Engines",
+"index": [
+"DAX"
+]
+},
+{
+"symbol": "MBG.DE",
+"name": "Mercedes-Benz Group",
+"index": [
+"DAX",
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "MRK.DE",
+"name": "Merck",
+"index": [
+"DAX"
+]
+},
+{
+"symbol": "MUV2.DE",
+"name": "Munich Re",
+"index": [
+"DAX",
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "PAH3.DE",
+"name": "Porsche SE",
+"index": [
+"DAX"
+]
+},
+{
+"symbol": "QIA.DE",
+"name": "Qiagen",
+"index": [
+"DAX"
+]
+},
+{
+"symbol": "RWE.DE",
+"name": "RWE",
+"index": [
+"DAX"
+]
+},
+{
+"symbol": "RHM.DE",
+"name": "Rheinmetall",
+"index": [
+"DAX",
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "SAP.DE",
+"name": "SAP",
+"index": [
+"DAX",
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "G24.DE",
+"name": "Scout24",
+"index": [
+"DAX"
+]
+},
+{
+"symbol": "SIE.DE",
+"name": "Siemens",
+"index": [
+"DAX",
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "ENR.DE",
+"name": "Siemens Energy",
+"index": [
+"DAX",
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "SHL.DE",
+"name": "Siemens Healthineers",
+"index": [
+"DAX"
+]
+},
+{
+"symbol": "SY1.DE",
+"name": "Symrise",
+"index": [
+"DAX"
+]
+},
+{
+"symbol": "VOW3.DE",
+"name": "Volkswagen Group",
+"index": [
+"DAX"
+]
+},
+{
+"symbol": "VNA.DE",
+"name": "Vonovia",
+"index": [
+"DAX"
+]
+},
+{
+"symbol": "ZAL.DE",
+"name": "Zalando",
+"index": [
+"DAX"
+]
+},
+{
+"symbol": "ASML.AS",
+"name": "ASML Holding",
+"index": [
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "ADYEN.AS",
+"name": "Adyen",
+"index": [
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "AD.AS",
+"name": "Ahold Delhaize",
+"index": [
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "AI.PA",
+"name": "Air Liquide",
+"index": [
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "ABI.BR",
+"name": "Anheuser-Busch InBev",
+"index": [
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "ARGX.BR",
+"name": "Argenx",
+"index": [
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "CS.PA",
+"name": "Axa",
+"index": [
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "BBVA.MC",
+"name": "BBVA",
+"index": [
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "BNP.PA",
+"name": "BNP Paribas",
+"index": [
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "SAN.MC",
+"name": "Banco Santander",
+"index": [
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "BN.PA",
+"name": "Danone",
+"index": [
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "ENEL.MI",
+"name": "Enel",
+"index": [
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "ENGI.PA",
+"name": "Engie",
+"index": [
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "ENI.MI",
+"name": "Eni",
+"index": [
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "EL.PA",
+"name": "EssilorLuxottica",
+"index": [
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "RACE.MI",
+"name": "Ferrari",
+"index": [
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "RMS.PA",
+"name": "Hermès",
+"index": [
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "INGA.AS",
+"name": "ING Group",
+"index": [
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "IBE.MC",
+"name": "Iberdrola",
+"index": [
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "ITX.MC",
+"name": "Inditex",
+"index": [
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "ISP.MI",
+"name": "Intesa Sanpaolo",
+"index": [
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "OR.PA",
+"name": "L'Oréal",
+"index": [
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "MC.PA",
+"name": "LVMH Moët Hennessy Louis Vuitton",
+"index": [
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "NOKIA.HE",
+"name": "Nokia",
+"index": [
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "NDA-FI.HE",
+"name": "Nordea",
+"index": [
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "PRX.AS",
+"name": "Prosus",
+"index": [
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "SAF.PA",
+"name": "Safran",
+"index": [
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "SGO.PA",
+"name": "Saint-Gobain",
+"index": [
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "SAN.PA",
+"name": "Sanofi",
+"index": [
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "SU.PA",
+"name": "Schneider Electric",
+"index": [
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "TTE.PA",
+"name": "TotalEnergies",
+"index": [
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "UCG.MI",
+"name": "UniCredit",
+"index": [
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "DG.PA",
+"name": "Vinci SA",
+"index": [
+"Euro Stoxx 50"
+]
+},
+{
+"symbol": "III.L",
+"name": "3i",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "ABDN.L",
+"name": "Aberdeen Group",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "ADM.L",
+"name": "Admiral Group",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "AAF.L",
+"name": "Airtel Africa",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "AAL.L",
+"name": "Anglo American plc",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "ANTO.L",
+"name": "Antofagasta plc",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "ABF.L",
+"name": "Associated British Foods",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "AZN.L",
+"name": "AstraZeneca",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "AUTO.L",
+"name": "Autotrader Group",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "AV.L",
+"name": "Aviva",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "BA.L",
+"name": "BAE Systems",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "BP.L",
+"name": "BP",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "BT-A.L",
+"name": "BT Group",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "BAB.L",
+"name": "Babcock International",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "BBY.L",
+"name": "Balfour Beatty",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "BARC.L",
+"name": "Barclays",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "BTRW.L",
+"name": "Barratt Redrow",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "BATS.L",
+"name": "British American Tobacco",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "BLND.L",
+"name": "British Land",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "BNZL.L",
+"name": "Bunzl",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "BRBY.L",
+"name": "Burberry Group",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "CNA.L",
+"name": "Centrica",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "CCEP.L",
+"name": "Coca-Cola Europacific Partners",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "CCH.L",
+"name": "Coca-Cola HBC",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "CPG.L",
+"name": "Compass Group",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "CCC.L",
+"name": "Computacenter",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "CTEC.L",
+"name": "Convatec",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "CRDA.L",
+"name": "Croda International",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "DCC.L",
+"name": "DCC Energy",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "DGE.L",
+"name": "Diageo",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "DPLM.L",
+"name": "Diploma",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "EZJ.L",
+"name": "EasyJet",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "EDV.L",
+"name": "Endeavour Mining",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "EXPN.L",
+"name": "Experian",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "FRES.L",
+"name": "Fresnillo plc",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "GSK.L",
+"name": "GSK plc",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "GAW.L",
+"name": "Games Workshop",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "GLEN.L",
+"name": "Glencore",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "HSBA.L",
+"name": "HSBC",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "HLN.L",
+"name": "Haleon",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "HLMA.L",
+"name": "Halma plc",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "HSX.L",
+"name": "Hiscox",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "HWDN.L",
+"name": "Howdens Joinery",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "ICG.L",
+"name": "ICG",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "IGG.L",
+"name": "IG Group",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "IHG.L",
+"name": "IHG Hotels & Resorts",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "IMI.L",
+"name": "IMI",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "IMB.L",
+"name": "Imperial Brands",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "INF.L",
+"name": "Informa",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "IAG.L",
+"name": "International Airlines Group",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "ITRK.L",
+"name": "Intertek",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "INVP.L",
+"name": "Investec",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "ITH.L",
+"name": "Ithaca Energy",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "JD.L",
+"name": "JD Sports",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "KGF.L",
+"name": "Kingfisher plc",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "LAND.L",
+"name": "Land Securities",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "LGEN.L",
+"name": "Legal & General",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "BGEO.L",
+"name": "Lion Finance Group",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "LLOY.L",
+"name": "Lloyds Banking Group",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "LSEG.L",
+"name": "London Stock Exchange Group",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "LMP.L",
+"name": "LondonMetric Property",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "MNG.L",
+"name": "M&G",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "MKS.L",
+"name": "Marks & Spencer",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "MRO.L",
+"name": "Melrose Industries",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "MTLN.L",
+"name": "Metlen Energy & Metals",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "NWG.L",
+"name": "NatWest Group",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "NG.L",
+"name": "National Grid plc",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "NXT.L",
+"name": "Next plc",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "PSON.L",
+"name": "Pearson plc",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "PRU.L",
+"name": "Prudential plc",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "REL.L",
+"name": "RELX",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "RKT.L",
+"name": "Reckitt",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "RTO.L",
+"name": "Rentokil Initial",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "RIO.L",
+"name": "Rio Tinto",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "RR.L",
+"name": "Rolls-Royce Holdings",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "SSE.L",
+"name": "SSE plc",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "SGE.L",
+"name": "Sage Group",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "SBRY.L",
+"name": "Sainsbury's",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "SGRO.L",
+"name": "Segro",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "SVT.L",
+"name": "Severn Trent",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "SHEL.L",
+"name": "Shell plc",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "SN.L",
+"name": "Smith & Nephew",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "SMIN.L",
+"name": "Smiths Group",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "SPX.L",
+"name": "Spirax Group",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "STJ.L",
+"name": "St. James's Place",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "STAN.L",
+"name": "Standard Chartered",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "SDLF.L",
+"name": "Standard Life",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "TSCO.L",
+"name": "Tesco",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "BBOX.L",
+"name": "Tritax Big Box REIT",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "ULVR.L",
+"name": "Unilever",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "UU.L",
+"name": "United Utilities",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "VOD.L",
+"name": "Vodafone Group",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "WPP.L",
+"name": "WPP",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "WEIR.L",
+"name": "Weir",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "WTB.L",
+"name": "Whitbread",
+"index": [
+"FTSE 100"
+]
+},
+{
+"symbol": "MMM",
+"name": "3M",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "AOS",
+"name": "A. O. Smith",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "APA",
+"name": "APA Corporation",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "T",
+"name": "AT&T",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "ABBV",
+"name": "AbbVie",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "ABT",
+"name": "Abbott Laboratories",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "ACN",
+"name": "Accenture",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "ADBE",
+"name": "Adobe Inc.",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "AMD",
+"name": "Advanced Micro Devices",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "AFL",
+"name": "Aflac",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "A",
+"name": "Agilent Technologies",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "APD",
+"name": "Air Products",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "ABNB",
+"name": "Airbnb",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "AKAM",
+"name": "Akamai Technologies",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "ALB",
+"name": "Albemarle Corporation",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "ARE",
+"name": "Alexandria Real Estate Equities",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "ALGN",
+"name": "Align Technology",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "ALLE",
+"name": "Allegion",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "LNT",
+"name": "Alliant Energy",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "ALL",
+"name": "Allstate",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "GOOGL",
+"name": "Alphabet Inc. (Class A)",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "GOOG",
+"name": "Alphabet Inc. (Class C)",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "MO",
+"name": "Altria",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "AMZN",
+"name": "Amazon",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "AMCR",
+"name": "Amcor",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "AEE",
+"name": "Ameren",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "AEP",
+"name": "American Electric Power",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "AXP",
+"name": "American Express",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "AIG",
+"name": "American International Group",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "AMT",
+"name": "American Tower",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "AWK",
+"name": "American Water Works",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "AMP",
+"name": "Ameriprise Financial",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "AME",
+"name": "Ametek",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "AMGN",
+"name": "Amgen",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "APH",
+"name": "Amphenol",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "ADI",
+"name": "Analog Devices",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "AON",
+"name": "Aon plc",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "APO",
+"name": "Apollo Global Management",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "APP",
+"name": "AppLovin",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "AAPL",
+"name": "Apple Inc.",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "AMAT",
+"name": "Applied Materials",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "APTV",
+"name": "Aptiv",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "ACGL",
+"name": "Arch Capital Group",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "ADM",
+"name": "Archer Daniels Midland",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "ARES",
+"name": "Ares Management",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "ANET",
+"name": "Arista Networks",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "AJG",
+"name": "Arthur J. Gallagher & Co.",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "AIZ",
+"name": "Assurant",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "ATO",
+"name": "Atmos Energy",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "AZO",
+"name": "AutoZone",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "ADSK",
+"name": "Autodesk",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "ADP",
+"name": "Automatic Data Processing",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "AVY",
+"name": "Avery Dennison",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "AXON",
+"name": "Axon Enterprise",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "BNY",
+"name": "BNY Mellon",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "BXP",
+"name": "BXP, Inc.",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "BKR",
+"name": "Baker Hughes",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "BALL",
+"name": "Ball Corporation",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "BAC",
+"name": "Bank of America",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "BAX",
+"name": "Baxter International",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "BDX",
+"name": "Becton Dickinson",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "BRK-B",
+"name": "Berkshire Hathaway",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "BBY",
+"name": "Best Buy",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "BIIB",
+"name": "Biogen",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "BLK",
+"name": "BlackRock",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "BX",
+"name": "Blackstone Inc.",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "XYZ",
+"name": "Block, Inc.",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "BE",
+"name": "Bloom Energy",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "BA",
+"name": "Boeing",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "BKNG",
+"name": "Booking Holdings",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "BSX",
+"name": "Boston Scientific",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "BMY",
+"name": "Bristol Myers Squibb",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "AVGO",
+"name": "Broadcom",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "BR",
+"name": "Broadridge Financial Solutions",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "BRO",
+"name": "Brown & Brown",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "BF-B",
+"name": "Brown–Forman",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "BG",
+"name": "Bunge Global",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "CHRW",
+"name": "C.H. Robinson",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "CBRE",
+"name": "CBRE Group",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "CDW",
+"name": "CDW Corporation",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "CF",
+"name": "CF Industries",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "CME",
+"name": "CME Group",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "CMS",
+"name": "CMS Energy",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "CRH",
+"name": "CRH plc",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "CSX",
+"name": "CSX Corporation",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "CVS",
+"name": "CVS Health",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "CDNS",
+"name": "Cadence Design Systems",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "CPT",
+"name": "Camden Property Trust",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "COF",
+"name": "Capital One",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "CAH",
+"name": "Cardinal Health",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "CCL",
+"name": "Carnival Corporation",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "CARR",
+"name": "Carrier Global",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "CVNA",
+"name": "Carvana",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "CASY",
+"name": "Casey's",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "CAT",
+"name": "Caterpillar Inc.",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "CBOE",
+"name": "Cboe Global Markets",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "COR",
+"name": "Cencora",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "CNC",
+"name": "Centene Corporation",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "CNP",
+"name": "CenterPoint Energy",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "CRL",
+"name": "Charles River Laboratories",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "SCHW",
+"name": "Charles Schwab Corporation",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "CHTR",
+"name": "Charter Communications",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "CVX",
+"name": "Chevron Corporation",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "CMG",
+"name": "Chipotle Mexican Grill",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "CB",
+"name": "Chubb Limited",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "CHD",
+"name": "Church & Dwight",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "CIEN",
+"name": "Ciena",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "CI",
+"name": "Cigna",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "CINF",
+"name": "Cincinnati Financial",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "CTAS",
+"name": "Cintas",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "CSCO",
+"name": "Cisco",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "C",
+"name": "Citigroup",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "CFG",
+"name": "Citizens Financial Group",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "CLX",
+"name": "Clorox",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "CSGP",
+"name": "CoStar Group",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "KO",
+"name": "Coca-Cola Company (The)",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "CTSH",
+"name": "Cognizant",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "COHR",
+"name": "Coherent Corp.",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "COIN",
+"name": "Coinbase",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "CL",
+"name": "Colgate-Palmolive",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "CMCSA",
+"name": "Comcast",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "FIX",
+"name": "Comfort Systems USA",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "COP",
+"name": "ConocoPhillips",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "ED",
+"name": "Consolidated Edison",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "STZ",
+"name": "Constellation Brands",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "CEG",
+"name": "Constellation Energy",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "COO",
+"name": "Cooper Companies (The)",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "CPRT",
+"name": "Copart",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "GLW",
+"name": "Corning Inc.",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "CPAY",
+"name": "Corpay",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "COST",
+"name": "Costco",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "CRWD",
+"name": "CrowdStrike",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "CCI",
+"name": "Crown Castle",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "CMI",
+"name": "Cummins",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "DHI",
+"name": "D. R. Horton",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "DTE",
+"name": "DTE Energy",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "DVA",
+"name": "DaVita",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "DHR",
+"name": "Danaher Corporation",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "DRI",
+"name": "Darden Restaurants",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "DDOG",
+"name": "Datadog",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "DECK",
+"name": "Deckers Brands",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "DE",
+"name": "Deere & Company",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "DELL",
+"name": "Dell Technologies",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "DAL",
+"name": "Delta Air Lines",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "DVN",
+"name": "Devon Energy",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "DXCM",
+"name": "Dexcom",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "FANG",
+"name": "Diamondback Energy",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "DLR",
+"name": "Digital Realty",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "DG",
+"name": "Dollar General",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "DLTR",
+"name": "Dollar Tree",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "D",
+"name": "Dominion Energy",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "DPZ",
+"name": "Domino's",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "DASH",
+"name": "DoorDash",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "DOV",
+"name": "Dover Corporation",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "DOW",
+"name": "Dow Inc.",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "DD",
+"name": "DuPont",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "DUK",
+"name": "Duke Energy",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "EOG",
+"name": "EOG Resources",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "EQT",
+"name": "EQT Corporation",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "ETN",
+"name": "Eaton Corporation",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "ECHO",
+"name": "EchoStar",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "ECL",
+"name": "Ecolab",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "EIX",
+"name": "Edison International",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "EW",
+"name": "Edwards Lifesciences",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "ELV",
+"name": "Elevance Health",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "EME",
+"name": "Emcor",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "EMR",
+"name": "Emerson Electric",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "ETR",
+"name": "Entergy",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "EFX",
+"name": "Equifax",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "EQIX",
+"name": "Equinix",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "ERIE",
+"name": "Erie Indemnity",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "ESS",
+"name": "Essex Property Trust",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "EL",
+"name": "Estée Lauder Companies (The)",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "EG",
+"name": "Everest Group",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "EVRG",
+"name": "Evergy",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "P",
+"name": "Everpure",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "ES",
+"name": "Eversource Energy",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "EXC",
+"name": "Exelon",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "EXE",
+"name": "Expand Energy",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "EXPE",
+"name": "Expedia Group",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "EXPD",
+"name": "Expeditors International",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "EXR",
+"name": "Extra Space Storage",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "XOM",
+"name": "ExxonMobil",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "FFIV",
+"name": "F5, Inc.",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "FDS",
+"name": "FactSet",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "FICO",
+"name": "Fair Isaac",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "FAST",
+"name": "Fastenal",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "FDX",
+"name": "FedEx",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "FDXF",
+"name": "FedEx Freight",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "FRT",
+"name": "Federal Realty Investment Trust",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "FERG",
+"name": "Ferguson Enterprises",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "FIS",
+"name": "Fidelity National Information Services",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "FITB",
+"name": "Fifth Third Bancorp",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "FSLR",
+"name": "First Solar",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "FE",
+"name": "FirstEnergy",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "FISV",
+"name": "Fiserv",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "FLEX",
+"name": "Flex Ltd.",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "F",
+"name": "Ford Motor Company",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "FTNT",
+"name": "Fortinet",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "FTV",
+"name": "Fortive",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "FOXA",
+"name": "Fox Corporation (Class A)",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "FOX",
+"name": "Fox Corporation (Class B)",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "BEN",
+"name": "Franklin Resources",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "FCX",
+"name": "Freeport-McMoRan",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "GE",
+"name": "GE Aerospace",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "GEHC",
+"name": "GE HealthCare",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "GEV",
+"name": "GE Vernova",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "GRMN",
+"name": "Garmin",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "IT",
+"name": "Gartner",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "GEN",
+"name": "Gen Digital",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "GNRC",
+"name": "Generac",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "GD",
+"name": "General Dynamics",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "GIS",
+"name": "General Mills",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "GM",
+"name": "General Motors",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "GPC",
+"name": "Genuine Parts Company",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "GILD",
+"name": "Gilead Sciences",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "GPN",
+"name": "Global Payments",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "GL",
+"name": "Globe Life",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "GDDY",
+"name": "GoDaddy",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "GS",
+"name": "Goldman Sachs",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "HCA",
+"name": "HCA Healthcare",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "HPQ",
+"name": "HP Inc.",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "HAL",
+"name": "Halliburton",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "HIG",
+"name": "Hartford (The)",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "HAS",
+"name": "Hasbro",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "DOC",
+"name": "Healthpeak Properties",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "HSIC",
+"name": "Henry Schein",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "HSY",
+"name": "Hershey Company (The)",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "HPE",
+"name": "Hewlett Packard Enterprise",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "HLT",
+"name": "Hilton Worldwide",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "HD",
+"name": "Home Depot (The)",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "HONA",
+"name": "Honeywell Aerospace",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "HON",
+"name": "Honeywell Technologies",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "HRL",
+"name": "Hormel Foods",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "HST",
+"name": "Host Hotels & Resorts",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "HWM",
+"name": "Howmet Aerospace",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "HUBB",
+"name": "Hubbell Incorporated",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "HUM",
+"name": "Humana",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "HBAN",
+"name": "Huntington Bancshares",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "HII",
+"name": "Huntington Ingalls Industries",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "IBM",
+"name": "IBM",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "IEX",
+"name": "IDEX Corporation",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "IQV",
+"name": "IQVIA",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "IDXX",
+"name": "Idexx Laboratories",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "ITW",
+"name": "Illinois Tool Works",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "ILMN",
+"name": "Illumina, Inc.",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "INCY",
+"name": "Incyte",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "IR",
+"name": "Ingersoll Rand",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "PODD",
+"name": "Insulet Corporation",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "INTC",
+"name": "Intel",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "IBKR",
+"name": "Interactive Brokers",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "ICE",
+"name": "Intercontinental Exchange",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "IFF",
+"name": "International Flavors & Fragrances",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "IP",
+"name": "International Paper",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "INTU",
+"name": "Intuit",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "ISRG",
+"name": "Intuitive Surgical",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "IVZ",
+"name": "Invesco",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "INVH",
+"name": "Invitation Homes",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "IRM",
+"name": "Iron Mountain",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "JBHT",
+"name": "J.B. Hunt",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "SJM",
+"name": "J.M. Smucker Company (The)",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "JPM",
+"name": "JPMorgan Chase",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "JBL",
+"name": "Jabil",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "JKHY",
+"name": "Jack Henry & Associates",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "J",
+"name": "Jacobs Solutions",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "JNJ",
+"name": "Johnson & Johnson",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "JCI",
+"name": "Johnson Controls",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "KKR",
+"name": "KKR & Co.",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "KLAC",
+"name": "KLA Corporation",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "KDP",
+"name": "Keurig Dr Pepper",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "KEY",
+"name": "KeyCorp",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "KEYS",
+"name": "Keysight Technologies",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "KMB",
+"name": "Kimberly-Clark",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "KIM",
+"name": "Kimco Realty",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "KMI",
+"name": "Kinder Morgan",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "KHC",
+"name": "Kraft Heinz",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "KR",
+"name": "Kroger",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "LHX",
+"name": "L3Harris",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "LH",
+"name": "Labcorp",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "LRCX",
+"name": "Lam Research",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "LVS",
+"name": "Las Vegas Sands",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "LDOS",
+"name": "Leidos",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "LEN",
+"name": "Lennar",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "LII",
+"name": "Lennox International",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "LLY",
+"name": "Lilly (Eli)",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "LIN",
+"name": "Linde plc",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "LYV",
+"name": "Live Nation Entertainment",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "LMT",
+"name": "Lockheed Martin",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "L",
+"name": "Loews Corporation",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "LOW",
+"name": "Lowe's",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "LULU",
+"name": "Lululemon Athletica",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "LITE",
+"name": "Lumentum",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "LYB",
+"name": "LyondellBasell",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "MTB",
+"name": "M&T Bank",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "MGM",
+"name": "MGM Resorts",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "MSCI",
+"name": "MSCI",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "MPC",
+"name": "Marathon Petroleum",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "MAR",
+"name": "Marriott International",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "MRSH",
+"name": "Marsh McLennan",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "MLM",
+"name": "Martin Marietta Materials",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "MRVL",
+"name": "Marvell Technology",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "MAS",
+"name": "Masco",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "MA",
+"name": "Mastercard",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "MKC",
+"name": "McCormick & Company",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "MCD",
+"name": "McDonald's",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "MCK",
+"name": "McKesson",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "MDT",
+"name": "Medtronic",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "MRK",
+"name": "Merck & Co.",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "MET",
+"name": "MetLife",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "META",
+"name": "Meta Platforms",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "MTD",
+"name": "Mettler Toledo",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "MCHP",
+"name": "Microchip Technology",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "MU",
+"name": "Micron Technology",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "MSFT",
+"name": "Microsoft",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "MAA",
+"name": "Mid-America Apartment Communities",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "MRNA",
+"name": "Moderna",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "MDLZ",
+"name": "Mondelez International",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "MPWR",
+"name": "Monolithic Power Systems",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "MNST",
+"name": "Monster Beverage",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "MCO",
+"name": "Moody's Corporation",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "MS",
+"name": "Morgan Stanley",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "MOS",
+"name": "Mosaic Company (The)",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "MSI",
+"name": "Motorola Solutions",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "NRG",
+"name": "NRG Energy",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "NVR",
+"name": "NVR, Inc.",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "NXPI",
+"name": "NXP Semiconductors",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "NDAQ",
+"name": "Nasdaq, Inc.",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "NTAP",
+"name": "NetApp",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "NFLX",
+"name": "Netflix",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "NEM",
+"name": "Newmont",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "NWSA",
+"name": "News Corp (Class A)",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "NWS",
+"name": "News Corp (Class B)",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "NEE",
+"name": "NextEra Energy",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "NI",
+"name": "NiSource",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "NKE",
+"name": "Nike, Inc.",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "NDSN",
+"name": "Nordson Corporation",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "NSC",
+"name": "Norfolk Southern",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "NTRS",
+"name": "Northern Trust",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "NOC",
+"name": "Northrop Grumman",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "NCLH",
+"name": "Norwegian Cruise Line Holdings",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "NUE",
+"name": "Nucor",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "NVDA",
+"name": "Nvidia",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "ORLY",
+"name": "O'Reilly Automotive",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "ON",
+"name": "ON Semiconductor",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "OXY",
+"name": "Occidental Petroleum",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "OKTA",
+"name": "Okta, Inc.",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "ODFL",
+"name": "Old Dominion",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "OMC",
+"name": "Omnicom Group",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "OKE",
+"name": "Oneok",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "ORCL",
+"name": "Oracle Corporation",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "OTIS",
+"name": "Otis Worldwide",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "PCG",
+"name": "PG&E Corporation",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "PNC",
+"name": "PNC Financial Services",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "PPG",
+"name": "PPG Industries",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "PPL",
+"name": "PPL Corporation",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "PTC",
+"name": "PTC Inc.",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "PCAR",
+"name": "Paccar",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "PKG",
+"name": "Packaging Corporation of America",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "PLTR",
+"name": "Palantir Technologies",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "PANW",
+"name": "Palo Alto Networks",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "PH",
+"name": "Parker Hannifin",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "PYPL",
+"name": "PayPal",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "PAYX",
+"name": "Paychex",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "PNR",
+"name": "Pentair",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "PEP",
+"name": "PepsiCo",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "PFE",
+"name": "Pfizer",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "PM",
+"name": "Philip Morris International",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "PSX",
+"name": "Phillips 66",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "PNW",
+"name": "Pinnacle West Capital",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "PFG",
+"name": "Principal Financial Group",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "PG",
+"name": "Procter & Gamble",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "PGR",
+"name": "Progressive Corporation",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "PLD",
+"name": "Prologis",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "PRU",
+"name": "Prudential Financial",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "PEG",
+"name": "Public Service Enterprise Group",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "PSA",
+"name": "Public Storage",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "PHM",
+"name": "PulteGroup",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "Q",
+"name": "Qnity Electronics",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "QCOM",
+"name": "Qualcomm",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "PWR",
+"name": "Quanta Services",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "DGX",
+"name": "Quest Diagnostics",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "RTX",
+"name": "RTX Corporation",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "RL",
+"name": "Ralph Lauren Corporation",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "RJF",
+"name": "Raymond James Financial",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "O",
+"name": "Realty Income",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "RDDT",
+"name": "Reddit",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "REG",
+"name": "Regency Centers",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "REGN",
+"name": "Regeneron Pharmaceuticals",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "RF",
+"name": "Regions Financial Corporation",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "RSG",
+"name": "Republic Services",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "RMD",
+"name": "ResMed",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "RVTY",
+"name": "Revvity",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "HOOD",
+"name": "Robinhood Markets",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "ROK",
+"name": "Rockwell Automation",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "ROL",
+"name": "Rollins, Inc.",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "ROP",
+"name": "Roper Technologies",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "ROST",
+"name": "Ross Stores",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "RCL",
+"name": "Royal Caribbean Group",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "SPGI",
+"name": "S&P Global",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "SBAC",
+"name": "SBA Communications",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "CRM",
+"name": "Salesforce",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "SNDK",
+"name": "Sandisk",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "SLB",
+"name": "Schlumberger",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "STX",
+"name": "Seagate Technology",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "SRE",
+"name": "Sempra",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "NOW",
+"name": "ServiceNow",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "SHW",
+"name": "Sherwin-Williams",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "SPG",
+"name": "Simon Property Group",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "SKYD",
+"name": "Skydance",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "SWKS",
+"name": "Skyworks Solutions",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "SW",
+"name": "Smurfit Westrock",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "SNA",
+"name": "Snap-on",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "SOLV",
+"name": "Solventum",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "SO",
+"name": "Southern Company",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "LUV",
+"name": "Southwest Airlines",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "SWK",
+"name": "Stanley Black & Decker",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "SBUX",
+"name": "Starbucks",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "STT",
+"name": "State Street Corporation",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "STLD",
+"name": "Steel Dynamics",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "STE",
+"name": "Steris",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "SYK",
+"name": "Stryker Corporation",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "SMCI",
+"name": "Supermicro",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "SYF",
+"name": "Synchrony Financial",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "SNPS",
+"name": "Synopsys",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "SYY",
+"name": "Sysco",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "TMUS",
+"name": "T-Mobile US",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "TROW",
+"name": "T. Rowe Price",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "TEL",
+"name": "TE Connectivity",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "TJX",
+"name": "TJX Companies",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "TKO",
+"name": "TKO Group Holdings",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "TTWO",
+"name": "Take-Two Interactive",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "TPR",
+"name": "Tapestry, Inc.",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "TRGP",
+"name": "Targa Resources",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "TGT",
+"name": "Target Corporation",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "TDY",
+"name": "Teledyne Technologies",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "TER",
+"name": "Teradyne",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "TSLA",
+"name": "Tesla, Inc.",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "TXN",
+"name": "Texas Instruments",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "TPL",
+"name": "Texas Pacific Land Corporation",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "TXT",
+"name": "Textron",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "TMO",
+"name": "Thermo Fisher Scientific",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "TSCO",
+"name": "Tractor Supply",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "TT",
+"name": "Trane Technologies",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "TDG",
+"name": "TransDigm Group",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "TRV",
+"name": "Travelers Companies (The)",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "TRMB",
+"name": "Trimble Inc.",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "TFC",
+"name": "Truist Financial",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "TWLO",
+"name": "Twilio",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "TYL",
+"name": "Tyler Technologies",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "TSN",
+"name": "Tyson Foods",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "USB",
+"name": "U.S. Bancorp",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "UDR",
+"name": "UDR, Inc.",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "UBER",
+"name": "Uber",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "ULTA",
+"name": "Ulta Beauty",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "UNP",
+"name": "Union Pacific Corporation",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "UAL",
+"name": "United Airlines Holdings",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "UPS",
+"name": "United Parcel Service",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "URI",
+"name": "United Rentals",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "UNH",
+"name": "UnitedHealth Group",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "UHS",
+"name": "Universal Health Services",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "VLO",
+"name": "Valero Energy",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "VEEV",
+"name": "Veeva Systems",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "VTR",
+"name": "Ventas",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "VLTO",
+"name": "Veralto",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "VRSN",
+"name": "Verisign",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "VRSK",
+"name": "Verisk Analytics",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "VZ",
+"name": "Verizon",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "VRTX",
+"name": "Vertex Pharmaceuticals",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "VRT",
+"name": "Vertiv",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "VTRS",
+"name": "Viatris",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "VICI",
+"name": "Vici Properties",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "V",
+"name": "Visa Inc.",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "VST",
+"name": "Vistra Corp.",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "VMRK",
+"name": "Vivmark Residential",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "VMC",
+"name": "Vulcan Materials Company",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "VYLR",
+"name": "Vylor",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "WRB",
+"name": "W. R. Berkley Corporation",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "GWW",
+"name": "W. W. Grainger",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "WEC",
+"name": "WEC Energy Group",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "WAB",
+"name": "Wabtec",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "WMT",
+"name": "Walmart",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "DIS",
+"name": "Walt Disney Company (The)",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "WM",
+"name": "Waste Management",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "WAT",
+"name": "Waters Corporation",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "WFC",
+"name": "Wells Fargo",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "WELL",
+"name": "Welltower",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "WST",
+"name": "West Pharmaceutical Services",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "WDC",
+"name": "Western Digital",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "WY",
+"name": "Weyerhaeuser",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "WMB",
+"name": "Williams Companies",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "WSM",
+"name": "Williams-Sonoma, Inc.",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "WTW",
+"name": "Willis Towers Watson",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "WDAY",
+"name": "Workday, Inc.",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "WYNN",
+"name": "Wynn Resorts",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "XEL",
+"name": "Xcel Energy",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "XYL",
+"name": "Xylem Inc.",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "YUM",
+"name": "Yum! Brands",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "ZBRA",
+"name": "Zebra Technologies",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "ZBH",
+"name": "Zimmer Biomet",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "ZTS",
+"name": "Zoetis",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "EBAY",
+"name": "eBay Inc.",
+"index": [
+"S&P 500"
+]
+},
+{
+"symbol": "ABBN.SW",
+"name": "ABB Ltd",
+"index": [
+"SMI"
+]
+},
+{
+"symbol": "ALC.SW",
+"name": "Alcon Inc",
+"index": [
+"SMI"
+]
+},
+{
+"symbol": "AMRZ.SW",
+"name": "Amrize AG",
+"index": [
+"SMI"
+]
+},
+{
+"symbol": "CFR.SW",
+"name": "Compagnie Financière Richemont SA",
+"index": [
+"SMI"
+]
+},
+{
+"symbol": "GALD.SW",
+"name": "Galderma",
+"index": [
+"SMI"
+]
+},
+{
+"symbol": "GEBN.SW",
+"name": "Geberit AG",
+"index": [
+"SMI"
+]
+},
+{
+"symbol": "GIVN.SW",
+"name": "Givaudan SA",
+"index": [
+"SMI"
+]
+},
+{
+"symbol": "HOLN.SW",
+"name": "Holcim Limited",
+"index": [
+"SMI"
+]
+},
+{
+"symbol": "LOGN.SW",
+"name": "Logitech International SA",
+"index": [
+"SMI"
+]
+},
+{
+"symbol": "LONN.SW",
+"name": "Lonza Group AG",
+"index": [
+"SMI"
+]
+},
+{
+"symbol": "NESN.SW",
+"name": "Nestlé SA",
+"index": [
+"SMI"
+]
+},
+{
+"symbol": "NOVN.SW",
+"name": "Novartis International AG",
+"index": [
+"SMI"
+]
+},
+{
+"symbol": "PGHN.SW",
+"name": "Partners Group Holding AG",
+"index": [
+"SMI"
+]
+},
+{
+"symbol": "ROP.SW",
+"name": "Roche Holding AG",
+"index": [
+"SMI"
+]
+},
+{
+"symbol": "SDZ.SW",
+"name": "Sandoz",
+"index": [
+"SMI"
+]
+},
+{
+"symbol": "SIKA.SW",
+"name": "Sika AG",
+"index": [
+"SMI"
+]
+},
+{
+"symbol": "SLHN.SW",
+"name": "Swiss Life Holding AG",
+"index": [
+"SMI"
+]
+},
+{
+"symbol": "SREN.SW",
+"name": "Swiss Reinsurance Company Ltd",
+"index": [
+"SMI"
+]
+},
+{
+"symbol": "UBSG.SW",
+"name": "UBS Group AG",
+"index": [
+"SMI"
+]
+},
+{
+"symbol": "ZURN.SW",
+"name": "Zurich Insurance Group AG",
+"index": [
+"SMI"
+]
+}
+]
+}
