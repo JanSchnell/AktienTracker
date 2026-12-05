@@ -1,6 +1,6 @@
 {
-  "name": "Aktien-Tracker",
-  "short_name": "Aktien",
+  "name": "Finanzen",
+  "short_name": "Finanzen",
   "id": "./",
   "start_url": "./",
   "scope": "./",

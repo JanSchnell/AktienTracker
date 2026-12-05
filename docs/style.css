@@ -435,3 +435,69 @@ tr.eigen td { background: color-mix(in srgb, var(--accent) 8%, transparent); fon
 .stufen-punkt { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: 0; }
 .profil-box { height: 300px; }
 .sig-tbl td:first-child { text-align: left; } .badge .stufen-punkt { margin-right: 4px; } .tier-1, .tier-2, .tier-3, .tier-4, .tier-5 { white-space: nowrap; }
+
+/* Untermenü der Bereiche (Aktien, Rechner) direkt unter der Kopfzeile */
+.bereich { padding-top: 14px; }
+.bereich[hidden] { display: none; }
+.bereich-chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.bereich-chips::-webkit-scrollbar { display: none; }
+.bereich-chips .chip { flex: none; white-space: nowrap; }
+.bereich:not([hidden]) ~ main { padding-top: 16px; }
+.bereich:not([hidden]) + .zurueck:not([hidden]) { padding-top: 8px; }
+@media (max-width: 760px) {
+  .bereich { position: sticky; top: 48px; z-index: 9; background: var(--bg); padding-top: 8px; padding-bottom: 6px; }
+  .tabs > a, .mehr { min-width: 0; }
+}
+
+/* Startseite */
+.start-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 760px) { .start-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.start-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 760px) { .start-grid { grid-template-columns: 1fr; } }
+.start-grid h3 { margin-bottom: 8px; }
+.start-zeile { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); color: var(--text); }
+.start-zeile:first-of-type { border-top: 0; }
+.start-zeile:hover { text-decoration: none; color: var(--accent); }
+.start-zeile > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.start-zeile > span:last-child { flex: none; }
+.etf-tbl td:first-child { white-space: normal; }
+
+/* Rechner */
+.rechner-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 12px; }
+.rechner-karte { display: flex; gap: 12px; align-items: flex-start; color: var(--text); transition: border-color .12s; }
+.rechner-karte:hover { text-decoration: none; border-color: var(--accent); }
+.rechner-karte strong { display: block; margin-bottom: 2px; }
+.rechner-karte .small { display: block; }
+.r-icon { font-size: 1.5rem; line-height: 1; flex: none; }
+.rechner { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: 16px; align-items: start; margin-top: 8px; }
+@media (max-width: 860px) { .rechner { grid-template-columns: 1fr; } }
+.r-form { display: grid; gap: 12px; }
+@media (min-width: 861px) { .r-form { position: sticky; top: 72px; max-height: calc(100vh - 90px); overflow-y: auto; } }
+.r-form label { display: flex; flex-direction: column; gap: 4px; font-size: .82rem; color: var(--muted); }
+.r-form select { width: 100%; padding: 7px 10px; }
+.r-eingabe { display: flex; align-items: stretch; border: 1px solid var(--line); border-radius: 8px; background: var(--card); overflow: hidden; }
+.r-eingabe:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+.r-eingabe input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--text); padding: 7px 10px; font: inherit; font-size: .95rem; text-align: right; outline: none; }
+.r-eingabe input.ungueltig { color: var(--neg); }
+.r-einheit { display: flex; align-items: center; padding: 0 10px; color: var(--muted); font-size: .8rem; background: color-mix(in srgb, var(--line) 45%, transparent); white-space: nowrap; }
+.r-hilfe { font-size: .75rem; color: var(--muted); opacity: .9; }
+.r-haken { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--text) !important; font-size: .88rem !important; }
+.r-form .chip { justify-self: start; }
+.r-ergebnis { display: grid; gap: 12px; min-width: 0; }
+.r-kacheln { grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); }
+.r-kacheln .card { padding: 12px 14px; }
+.r-kacheln .k { color: var(--muted); font-size: .78rem; }
+.r-kacheln .v { font-size: 1.25rem; font-weight: 650; margin-top: 2px; }
+.r-kacheln .s { color: var(--muted); font-size: .76rem; margin-top: 2px; }
+.r-chart { height: 320px; }
+.r-chart-quer { height: 260px; }
+@media (max-width: 760px) { .r-chart { height: 260px; } }
+.r-tabelle summary, .r-erklaerung summary { cursor: pointer; }
+.r-tabelle .tbl-wrap.flach { margin-top: 10px; border: 0; box-shadow: none; max-height: 420px; }
+.r-tabelle tbody tr { cursor: default; }
+.r-erklaerung { margin-top: 16px; }
+.r-erklaerung .prose { margin-top: 8px; }
+.r-hinweis { margin-top: 10px; }
+/* Handy: Ergebnis zuerst, die Eingaben darunter */
+@media (max-width: 860px) { .r-ergebnis { order: -1; } .r-form::before { content: "Deine Angaben"; font-weight: 650; color: var(--text); } }
+@media (max-width: 560px) { .r-kacheln { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .r-kacheln .card { padding: 10px 12px; } .r-kacheln .v { font-size: 1.05rem; } }

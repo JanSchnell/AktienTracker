@@ -475,7 +475,7 @@ async function renderDetail(sym) {
     $app.querySelectorAll(".firma-gruppe").forEach((g) => g.classList.toggle("aktiv", g.dataset.gruppe === b.dataset.firma));
   }));
   const rm = document.getElementById("rmDetail");
-  if (rm && !idee) rm.addEventListener("click", () => removeDialog(w.symbol, w.name, () => { location.hash = "#/"; }));
+  if (rm && !idee) rm.addEventListener("click", () => removeDialog(w.symbol, w.name, () => { location.hash = "#/watchlist"; }));
   else if (rm) rm.remove();
 
   drawPrice(d, gueltigerRange(store.get("range", "1J")));
@@ -953,11 +953,8 @@ function drawQuarters(q, cur) {
 
 // ------------------------------------------------------------ Investoren (13F)
 
-// „Entdecken“ hat zwei Reiter: Ideen und große Investoren
-const entdeckenTabs = (aktiv) => `<h1>Entdecken</h1><nav class="toolbar subtabs">
-  <a class="chip ${aktiv === "ideen" ? "on" : ""}" href="#/entdecken">Ideen</a>
-  <a class="chip ${aktiv === "filter" ? "on" : ""}" href="#/filter">Filter</a>
-  <a class="chip ${aktiv === "investoren" ? "on" : ""}" href="#/investoren">Große Investoren</a></nav>`;
+// Die Reiter (Ideen, Screener, Investoren) stehen jetzt im Untermenü „Aktien“, hier bleibt nur die Überschrift
+const entdeckenTabs = (aktiv) => `<h1>${{ ideen: "Ideen", filter: "Screener", investoren: "Große Investoren" }[aktiv]}</h1>`;
 
 // Grober Abgleich Watchlist <-> Emittentenname im 13F (dort stehen keine Ticker)
 const ALIAS = { TSM: "TAIWAN SEMICONDUCTOR", GOOGL: "ALPHABET", META: "META PLATFORMS", V: "VISA INC", JPM: "JPMORGAN", NEE: "NEXTERA", AVGO: "BROADCOM", CRM: "SALESFORCE", NOW: "SERVICENOW", "ASML.AS": "ASML", "NOVO-B.CO": "NOVO-NORDISK",
@@ -1287,44 +1284,74 @@ let warUebersicht = false, ovScroll = 0;
 // Unterseiten von Vergleich und Lexikon zählen als eine Seite.
 const verlauf = [];
 const seite = (h) => (h.startsWith("#/wert/") ? h : "#/" + (h.split("/")[1] || ""));
-const SEITEN = { "#/": "Watchlist", "#/entdecken": "Entdecken", "#/investoren": "Investoren", "#/filter": "Filter", "#/alarme": "Preisalarme", "#/vergleich": "Vergleich", "#/lexikon": "Lexikon", "#/regeln": "Kaufregeln" };
+const SEITEN = { "#/": "Start", "#/watchlist": "Watchlist", "#/entdecken": "Ideen", "#/investoren": "Investoren", "#/filter": "Screener", "#/alarme": "Preisalarme",
+  "#/vergleich": "Vergleich", "#/lexikon": "Lexikon", "#/regeln": "Kaufregeln", "#/etf": "ETFs", "#/rechner": "Rechner" };
 function seitenName(h) {
-  if (!h.startsWith("#/wert/")) return SEITEN[seite(h)] || "Watchlist";
+  if (h.startsWith("#/rechner/")) { const r = rechnerNach(h.split("/")[2]); return r ? r.titel : "Rechner"; }
+  if (!h.startsWith("#/wert/")) return SEITEN[seite(h)] || "Start";
   const sym = decodeURIComponent(h.slice(7));
   const w = OV.werte.find((x) => x.symbol === sym) || (ENT && ENT.werte.find((x) => x.symbol === sym));
   return w ? w.name : sym;
 }
+// Hauptbereiche mit ihren Unterseiten. Hauptseiten zeigen das Untermenü, Detailseiten den Zurück-Link.
+const BEREICHE = {
+  aktien: [["watchlist", "Watchlist"], ["entdecken", "Ideen"], ["filter", "Screener"], ["investoren", "Große Investoren"], ["vergleich", "Vergleich"], ["alarme", "Alarme"]],
+  rechner: RECHNER_GRUPPEN.map(([id, name]) => ["rechner/" + id, name]),
+};
+const HAUPTSEITEN = ["#/", "#/watchlist", "#/entdecken", "#/filter", "#/investoren", "#/vergleich", "#/alarme", "#/etf", "#/rechner", "#/lexikon", "#/regeln"];
 function zurueckSetzen(h) {
   const p = seite(h), n = verlauf.length;
   if (n >= 2 && seite(verlauf[n - 2]) === p) verlauf.pop();
   else if (n && seite(verlauf[n - 1]) === p) verlauf[n - 1] = h;
   else verlauf.push(h);
   const nav = document.getElementById("zurueck");
-  nav.hidden = p === "#/";
+  // Gruppenseiten der Rechner zählen als Hauptseite, einzelne Rechner bekommen den Zurück-Link
+  const rechnerGruppe = h.startsWith("#/rechner/") && RECHNER_GRUPPEN.some(([id]) => id === h.split("/")[2]);
+  // Unterseiten von Vergleich und Lexikon zählen zu ihrer Hauptseite
+  nav.hidden = HAUPTSEITEN.includes(h === "#" ? "#/" : h) || HAUPTSEITEN.includes(p) && !h.startsWith("#/rechner/") || rechnerGruppe;
   if (nav.hidden) return;
-  // Direkt geöffnete Ideen führen zurück zu „Entdecken“, alles andere zur Übersicht
+  // Direkt geöffnete Ideen führen zurück zu „Ideen“, Rechner zur Rechner-Übersicht, alles andere zur Watchlist
   const sym = h.startsWith("#/wert/") ? decodeURIComponent(h.slice(7)) : null;
   const idee = sym && !OV.werte.some((x) => x.symbol === sym) && ENT && ENT.werte.some((x) => x.symbol === sym);
-  const ziel = verlauf[verlauf.length - 2] || (idee ? "#/entdecken" : "#/");
-  nav.innerHTML = `<a class="back" href="${esc(ziel)}">← ${esc(seitenName(ziel))}</a>${seite(ziel) !== "#/" ? ` <a class="back home" href="#/">Watchlist</a>` : ""}`;
+  const vorher = verlauf[verlauf.length - 2];
+  const ziel = vorher || (h.startsWith("#/rechner/") ? "#/rechner" : idee ? "#/entdecken" : "#/watchlist");
+  nav.innerHTML = `<a class="back" href="${esc(ziel)}">← ${esc(seitenName(ziel))}</a>${seite(ziel) !== "#/" ? ` <a class="back home" href="#/">Start</a>` : ""}`;
 }
-const GRUPPE_MEHR = ["vergleich", "lexikon", "regeln"];
+function bereichSetzen(h, bereich) {
+  const nav = document.getElementById("bereich");
+  const liste = BEREICHE[bereich];
+  const detail = h.startsWith("#/wert/") || (h.startsWith("#/rechner/") && !RECHNER_GRUPPEN.some(([id]) => id === h.split("/")[2]));
+  nav.hidden = !liste || detail;
+  if (nav.hidden) return;
+  const aktiv = (ziel) => (ziel === "rechner/" + (h.split("/")[2] || "") || (bereich === "aktien" && h.startsWith("#/" + ziel)));
+  nav.innerHTML = `<div class="bereich-chips">${bereich === "rechner" ? `<a class="chip ${h === "#/rechner" ? "on" : ""}" href="#/rechner">Alle</a>` : ""}${liste.map(([ziel, name]) =>
+    `<a class="chip ${aktiv(ziel) ? "on" : ""}" href="#/${ziel}">${esc(name)}</a>`).join("")}</div>`;
+  const on = nav.querySelector(".chip.on");
+  if (on) on.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+const GRUPPE_MEHR = ["lexikon", "regeln"];
+const TAB_BEREICH = { watchlist: "aktien", entdecken: "aktien", filter: "aktien", investoren: "aktien", vergleich: "aktien", alarme: "aktien", wert: "aktien", etf: "etf", rechner: "rechner", lexikon: "mehr", regeln: "mehr", start: "start" };
 
 function route() {
   destroyCharts(); priceChart = null; hideTerm();
   const h = location.hash || "#/";
-  // Position in der Übersicht merken, damit „zurück“ nicht wieder oben landet
+  // Position in der Watchlist merken, damit „zurück“ nicht wieder oben landet
   if (warUebersicht) ovScroll = scrollY;
   const zurueck = h.startsWith("#/wert/") ? false : ovScroll;
-  const tab = ["investoren", "filter", "regeln", "entdecken", "lexikon", "vergleich", "alarme"].find((t) => h.startsWith("#/" + t)) || "uebersicht";
-  document.querySelectorAll("#tabs a").forEach((a) => a.classList.toggle("active", a.dataset.tab === (["investoren", "filter"].includes(tab) ? "entdecken" : tab)));
+  const tab = ["watchlist", "investoren", "filter", "regeln", "entdecken", "lexikon", "vergleich", "alarme", "etf", "rechner", "wert"].find((t) => h.startsWith("#/" + t)) || "start";
+  let bereich = TAB_BEREICH[tab];
+  // ETFs aus der Watchlist gehören zum Bereich ETFs
+  if (tab === "wert") { const w = OV.werte.find((x) => x.symbol === decodeURIComponent(h.slice(7))); if (w && w.typ === "etf") bereich = "etf"; }
+  document.querySelectorAll("#tabs > a").forEach((a) => a.classList.toggle("active", a.dataset.tab === bereich));
+  document.querySelectorAll("#mehrMenu a").forEach((a) => a.classList.toggle("active", a.dataset.tab === tab));
   document.getElementById("mehrBtn").classList.toggle("active", GRUPPE_MEHR.includes(tab));
   document.getElementById("mehrMenu").hidden = true;
   const teile = h.split("/").map(decodeURIComponent);
   zurueckSetzen(h);
+  bereichSetzen(h, bereich);
   warUebersicht = false;
   window.scrollTo(0, 0);
-  if (h.startsWith("#/wert/")) return renderDetail(decodeURIComponent(h.slice(7)));
+  if (tab === "wert") return renderDetail(decodeURIComponent(h.slice(7)));
   if (tab === "investoren") return renderInvestors();
   if (tab === "filter") return renderFilter();
   if (tab === "regeln") return renderRules();
@@ -1332,6 +1359,9 @@ function route() {
   if (tab === "lexikon") return renderLexikon(teile[2]);
   if (tab === "vergleich") return renderVergleich(teile[2], teile[3]);
   if (tab === "alarme") return renderAlarme();
+  if (tab === "etf") return renderEtf();
+  if (tab === "rechner") return renderRechner(teile[2]);
+  if (tab === "start") return renderStart();
   renderOverview();
   warUebersicht = true;
   if (zurueck) window.scrollTo(0, zurueck);

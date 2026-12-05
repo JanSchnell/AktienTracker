@@ -1,6 +1,12 @@
-# Aktien-Tracker
+# Finanzen
 
-Dein persönlicher Analyst für die Watchlist. Mehrmals täglich werden automatisch geladen:
+Deine Finanzen auf einer Seite: **Aktien** (Watchlist, Ideen, Screener, Investoren, Vergleich, Alarme), **ETFs** und **Finanzrechner**.
+
+Menü: **Start** (Überblick) · **Aktien** · **ETFs** · **Rechner** · **Mehr** (Lexikon, Kaufregeln). Auf dem Handy steht es als Leiste unten.
+
+**Rechner** (laufen nur im Browser, Eingaben bleiben auf dem Gerät): Sparrechner, Entnahmeplan, finanzielle Unabhängigkeit (FIRE), Inflation, Rentenlücke, Dividenden, Abgeltungsteuer & Vorabpauschale, Baufinanzierung, Kaufnebenkosten, Mieten oder kaufen, Auto kaufen/finanzieren/leasen, Auto-Gesamtkosten.
+
+Für die Watchlist werden mehrmals täglich automatisch geladen:
 
 - **Kurse** und **Rückgang vom Allzeithoch** mit Einstufung nach deinen Kaufstufen (‑10 / ‑20 / ‑30 % …)
 - **Quartalszahlen**: Umsatz, Margen, Gewinn je Aktie, Free Cashflow, Wachstum, Trend-Ampel, Termin der nächsten Zahlen, Analysten-Kursziele
@@ -33,20 +39,22 @@ Das Tool **kauft und verkauft nichts** und ist keine Anlageberatung. Es zeigt Da
 | `scripts/update.py` | Lädt alle Daten und schickt Telegram-Nachrichten |
 | `scripts/analyse.py` | Gewinnlinie, F-Score, Prüfprofil, Dividenden, Indexvergleich, Rückblick |
 | `docs/` | Die Webseite (Dashboard) |
+| `docs/rechner.js` | Alle Finanzrechner |
+| `docs/start.js` | Startseite und ETF-Bereich |
 | `.github/workflows/update.yml` | Automatischer Lauf 4× pro Werktag |
 
 ## Einrichtung (einmalig, ca. 15 Minuten)
 
 ### 1. GitHub-Repository anlegen
 1. Auf [github.com](https://github.com) ein kostenloses Konto anlegen.
-2. Oben rechts **+ → New repository**, Name z. B. `aktien-tracker`, Sichtbarkeit **Public**, dann **Create repository**.
+2. Oben rechts **+ → New repository**, Name z. B. `finanzen`, Sichtbarkeit **Public**, dann **Create repository**.
    (Die Seite ist kostenlos nur mit öffentlichem Repository. Jeder mit dem Link kann dann deine Watchlist sehen, aber keine Depotdaten, denn die gibt es hier nicht.)
 3. Dateien hochladen, z. B. mit diesen Befehlen in diesem Ordner (Adresse anpassen):
    ```bash
    git init -b main
    git add .
-   git commit -m "Aktien-Tracker"
-   git remote add origin https://github.com/DEIN-NAME/aktien-tracker.git
+   git commit -m "Finanzen"
+   git remote add origin https://github.com/DEIN-NAME/finanzen.git
    git push -u origin main
    ```
 
@@ -64,7 +72,7 @@ Im Repository: **Settings → Pages → Source: „GitHub Actions“**.
 
 ### 4. Erster Lauf
 **Actions → „Daten aktualisieren“ → Run workflow.** Nach 2–4 Minuten ist die Seite erreichbar unter
-`https://DEIN-NAME.github.io/aktien-tracker/`. Auf dem Handy über „Zum Startbildschirm hinzufügen“ wie eine App nutzen.
+`https://DEIN-NAME.github.io/finanzen/`. Auf dem Handy über „Zum Startbildschirm hinzufügen“ wie eine App nutzen.
 
 Der erste Lauf merkt sich nur den Ausgangszustand und schickt keine Nachrichten. Ab dann meldet er nur **Neues**.
 

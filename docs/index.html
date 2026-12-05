@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Aktien-Tracker</title>
-  <meta name="description" content="Watchlist-Analyse: Rückgang vom Allzeithoch, Kaufstufen, Quartalszahlen, Insider- und Investoren-Bewegungen">
+  <title>Finanzen</title>
+  <meta name="description" content="Finanzen an einem Ort: Aktien- und ETF-Analyse, Watchlist mit Kaufstufen und Finanzrechner für Sparen, Altersvorsorge, Wohnen und Auto">
   <meta name="theme-color" content="#0f172a">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-180.png">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Aktien">
+  <meta name="apple-mobile-web-app-title" content="Finanzen">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="style.css?v=__VERSION__">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -21,16 +21,16 @@
     <div class="wrap top-inner">
       <a class="brand" href="#/">
         <img src="icon.svg" alt="" width="28" height="28">
-        <span>Aktien-Tracker</span>
+        <span>Finanzen</span>
       </a>
       <nav class="tabs" id="tabs">
-        <a href="#/" data-tab="uebersicht">Watchlist</a>
-        <a href="#/entdecken" data-tab="entdecken">Entdecken</a>
-        <a href="#/alarme" data-tab="alarme">Alarme</a>
+        <a href="#/" data-tab="start">Start</a>
+        <a href="#/watchlist" data-tab="aktien">Aktien</a>
+        <a href="#/etf" data-tab="etf">ETFs</a>
+        <a href="#/rechner" data-tab="rechner">Rechner</a>
         <div class="mehr">
           <button type="button" id="mehrBtn" aria-haspopup="true" aria-expanded="false">Mehr ▾</button>
           <div class="mehr-menu" id="mehrMenu" hidden>
-            <a href="#/vergleich" data-tab="vergleich">Aktien vergleichen</a>
             <a href="#/lexikon" data-tab="lexikon">Lexikon</a>
             <a href="#/regeln" data-tab="regeln">Kaufregeln & Beträge</a>
           </div>
@@ -43,6 +43,7 @@
     </div>
   </header>
 
+  <nav class="wrap bereich" id="bereich" aria-label="Unterbereiche" hidden></nav>
   <nav class="wrap zurueck" id="zurueck" aria-label="Zurück" hidden></nav>
   <main class="wrap" id="app">
     <p class="muted">Lade Daten …</p>
@@ -50,12 +51,14 @@
 
   <footer class="wrap foot muted">
     <span id="stand"></span>
-    <span>Daten: Yahoo Finance, SEC EDGAR. Keine Anlageberatung, alle Angaben ohne Gewähr.</span>
+    <span>Daten: Yahoo Finance, SEC EDGAR. Rechner sind Modellrechnungen. Keine Anlageberatung, alle Angaben ohne Gewähr.</span>
   </footer>
 
   <script src="lexikon.js?v=__VERSION__"></script>
   <script src="werkzeuge.js?v=__VERSION__"></script>
   <script src="analyse.js?v=__VERSION__"></script>
+  <script src="rechner.js?v=__VERSION__"></script>
+  <script src="start.js?v=__VERSION__"></script>
   <script src="app.js?v=__VERSION__"></script>
 </body>
 </html>

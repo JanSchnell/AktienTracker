@@ -1,6 +1,6 @@
-# Deinen eigenen Aktien-Tracker einrichten
+# Deine eigene Finanzen-Seite einrichten
 
-Diese Anleitung ist für dich, wenn du den Aktien-Tracker **für dich selbst** haben willst. Am Ende hast du:
+Diese Anleitung ist für dich, wenn du die Finanzen-Seite (Aktien, ETFs, Rechner) **für dich selbst** haben willst. Am Ende hast du:
 
 - eine eigene Webseite mit **deiner** Watchlist (auch auf dem Handy wie eine App)
 - automatische Updates mehrmals pro Werktag
@@ -23,7 +23,7 @@ Alles ist kostenlos und dauert etwa **20 Minuten**. Programmieren musst du nicht
 1. Den Link zur Vorlage öffnen, den du bekommen hast (`github.com/JanSchnell/AktienTracker`).
 2. Oben rechts auf den grünen Knopf **Use this template → Create a new repository** klicken.
 3. Einstellungen:
-   - **Repository name:** z. B. `aktien-tracker`
+   - **Repository name:** z. B. `finanzen`
    - Sichtbarkeit: **Public** (nur so ist die Webseite kostenlos)
 4. Auf **Create repository** klicken.
 
@@ -100,10 +100,10 @@ Den letzten Eintrag verlangt die US-Börsenaufsicht SEC, damit das Tool ihre Dat
 Deine Webseite ist dann erreichbar unter:
 
 ```
-https://DEIN-BENUTZERNAME.github.io/aktien-tracker/
+https://DEIN-BENUTZERNAME.github.io/finanzen/
 ```
 
-(Den Teil `aktien-tracker` ersetzen, falls du in Schritt 2 einen anderen Namen gewählt hast.)
+(Den Teil `finanzen` ersetzen, falls du in Schritt 2 einen anderen Namen gewählt hast.)
 
 Der erste Lauf merkt sich nur den Ausgangszustand und schickt noch keine Nachrichten. Ab dann meldet er nur **Neues**.
 
