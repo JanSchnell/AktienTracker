@@ -692,3 +692,8 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 .merk-tbl td:first-child, .merk-tbl th:first-child { text-align: left; }
 .merk-kachel { border-style: dashed; }
 .start-merk-tipp { margin: -10px 0 18px; }
+
+.r-zeile { display: grid; grid-template-columns: 1.3fr 1.1fr .8fr; gap: 8px; align-items: end; }
+.r-zeile label { min-width: 0; }
+.r-zeile .r-eingabe input { padding: 7px 8px; }
+.r-text { text-align: left !important; }

@@ -67,7 +67,7 @@ function renderStart() {
   const alarmeAktiv = alleAlarme().filter((a) => !a.ausgeloest).length;
   const name = (sym) => { const w = OV.werte.find((x) => x.symbol === sym); return w ? w.name : sym; };
   const zuletzt = store.get("zuletzt", []) || [];
-  const beliebt = ["sparplan", "entnahme", "fire", "rente", "kredit", "mietenkaufen"].map(rechnerNach).filter(Boolean);
+  const beliebt = ["sparplan", "rebalancing", "fire", "grente", "etfrv", "haus"].map(rechnerNach).filter(Boolean);
 
   // Was ansteht und was passiert ist, nach Datum
   const ereignisse = [];

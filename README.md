@@ -10,7 +10,7 @@ Menü: **Start** (Überblick) · **Aktien** · **ETFs** · **Rechner** · **Mehr
 
 **ETFs**: 21 bekannte ETFs (Welt, Schwellenländer, USA, Europa, Dividende, Anleihen, Geldmarkt, Gold) mit Kosten, Renditen, Schwankung und größtem Verlust. Dazu ein Vergleich von bis zu vier ETFs, ein Sparplan mit echten Kursen der Vergangenheit sowie Überschneidung und Mix zweier ETFs. Die Liste mit Kosten und Regionen steht in `config/etfs.json`.
 
-**Rechner** (laufen nur im Browser, Eingaben bleiben auf dem Gerät): Sparrechner, Entnahmeplan, finanzielle Unabhängigkeit (FIRE), Inflation, Rentenlücke, Dividenden, Abgeltungsteuer & Vorabpauschale, Baufinanzierung, Kaufnebenkosten, Mieten oder kaufen, Auto kaufen/finanzieren/leasen, Auto-Gesamtkosten. Jeder Rechner hat „Was möchtest du berechnen?“ (z. B. nötige Sparrate statt Endkapital), Schieberegler, erweiterte Einstellungen, eine Bandbreite, einen Ergebnissatz, Tabelle (Jahre/Monate, als CSV), „Als Vergleich merken“ und einen Link zum Teilen.
+**Rechner** (laufen nur im Browser, Eingaben bleiben auf dem Gerät): Sparrechner, Entnahmeplan, finanzielle Unabhängigkeit (FIRE), Inflation, Rentenlücke, Dividenden, Abgeltungsteuer & Vorabpauschale, Baufinanzierung, Kaufnebenkosten, Mieten oder kaufen, Auto kaufen/finanzieren/leasen, Auto-Gesamtkosten, dazu Rebalancing (nur kaufen, kaufen und verkaufen oder Sparrate aufteilen), Gesetzliche Rente (netto, mit Abschlägen und Besteuerungsanteil), ETF oder private Rentenversicherung (inklusive Kombination mit Sofortrente), Wie viel Haus kann ich mir leisten? und Firmenwagen (1-%-Regel für Verbrenner, Hybrid, Elektro). Der Sparrechner dient mit Sparrate 0 auch als Zins- und Renditerechner. Jeder Rechner hat „Was möchtest du berechnen?“ (z. B. nötige Sparrate statt Endkapital), Schieberegler, erweiterte Einstellungen, eine Bandbreite, einen Ergebnissatz, Tabelle (Jahre/Monate, als CSV), „Als Vergleich merken“ und einen Link zum Teilen.
 
 **Merkliste auf diesem Gerät**: Über „＋ Wert hinzufügen“, den Stern ☆ im Filter oder „☆ Merken“ in der Kurzansicht lässt sich jede der rund 690 Index-Aktien und jede Idee mit einem Klick merken, ohne GitHub. Gemerkte Werte stehen unter der Watchlist-Tabelle und auf der Startseite, mit der Veränderung seit dem Merken. Für Telegram-Alarme und die volle Analyse bleibt die dauerhafte Aufnahme über GitHub.
 
@@ -52,6 +52,7 @@ Das Tool **kauft und verkauft nichts** und ist keine Anlageberatung. Es zeigt Da
 | `scripts/analyse.py` | Gewinnlinie, F-Score, Prüfprofil, Dividenden, Indexvergleich, Rückblick |
 | `docs/` | Die Webseite (Dashboard) |
 | `docs/rechner.js` | Alle Finanzrechner |
+| `docs/rechner-mehr.js` | Rebalancing, Gesetzliche Rente, ETF oder Rentenversicherung, Haus leisten, Firmenwagen |
 | `docs/rechner-kern.js` | Gemeinsamer Rechner-Aufbau: Formular, Ergebnis, Diagramm, Steuer- und Sparplan-Berechnung |
 | `docs/merkliste.js` | Merkliste auf diesem Gerät (Index-Aktien und Ideen mit einem Klick merken) |
 | `docs/diagramm.js` | Markieren, Auswerten und Zoomen in Diagrammen |

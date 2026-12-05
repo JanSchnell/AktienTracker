@@ -32,7 +32,7 @@ const RECHNER = [
   // ---------------------------------------------------------------- Sparen & Vermögen
   {
     id: "sparplan", gruppe: "sparen", titel: "Sparrechner", icon: "📈",
-    kurz: "Endkapital, nötige Sparrate, Laufzeit, Rendite oder Startkapital: Sparplan mit Zinseszins, Kosten und Steuern.",
+    kurz: "Endkapital, nötige Sparrate, Laufzeit, Rendite oder Startkapital: Sparplan mit Zinseszins, Kosten und Steuern. Mit Sparrate 0 auch Zins- und Renditerechner für Einmalanlagen.",
     felder: [
       wahl("ziel", "Was möchtest du berechnen?", "endwert", [["endwert", "Endkapital"], ["rate", "Nötige Sparrate"], ["jahre", "Nötige Anlagedauer"], ["rendite", "Nötige Rendite"], ["start", "Nötiges Startkapital"]]),
       feld("zielwert", "Wunsch-Endkapital", 100000, "€", { wenn: zielNicht("endwert"), regler: [0, 2000000, 5000], hilfe: "Vor Steuer beim Verkauf" }),
@@ -197,6 +197,7 @@ const RECHNER = [
       };
     },
     erklaerung: `<p>Das Vermögen wird jeden Monat verzinst, im gewählten Intervall wird die Entnahme abgezogen. Die Entnahme steigt einmal im Jahr, damit die Kaufkraft gleich bleibt.</p>
+      <p>Genauer rechnet der Rechner <a href="#/rechner/grente">Gesetzliche Rente</a>: mit Abschlägen, Besteuerungsanteil und Steuertarif.</p>
       <p><strong>Kapital:</strong> „Aufbrauchen“ heißt, nach der gewünschten Dauer ist das Geld weg. „Betrag erhalten“ entnimmt nur so viel, dass am Ende noch das Startvermögen da ist. „Kaufkraft erhalten“ verlangt zusätzlich, dass das Vermögen mit der Inflation wächst.</p>
       <p><strong>Steuer:</strong> Jede Entnahme besteht anteilig aus eingezahltem Geld und Gewinn. Nur der Gewinnanteil ist steuerpflichtig, nach Teilfreistellung und Sparer-Pauschbetrag.</p>
       <p>Mit einer festen Rendite verläuft die Rechnung glatt. In Wirklichkeit schwanken die Kurse. Fallen sie gleich zu Beginn der Entnahme stark, reicht das Geld kürzer (Reihenfolge-Risiko). Die Bandbreite zeigt, wie empfindlich das Ergebnis ist.</p>`,

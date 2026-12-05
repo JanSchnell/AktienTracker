@@ -118,12 +118,31 @@ function sparSim(p) {
   return { jahre, monate, wert, ein, steuerLaufend: steuerSumme, steuerEnde, netto: wert - steuerEnde, gebuehren };
 }
 
+// Einkommensteuer nach § 32a EStG, Tarif 2026. splitting = Ehepaar (Zusammenveranlagung)
+function einkommensteuer(zve, splitting) {
+  if (splitting) return 2 * einkommensteuer(zve / 2, false);
+  const x = Math.floor(Math.max(0, zve));
+  if (x <= 12348) return 0;
+  if (x <= 17799) { const y = (x - 12348) / 1e4; return Math.floor((914.51 * y + 1400) * y); }
+  if (x <= 69878) { const z = (x - 17799) / 1e4; return Math.floor((173.10 * z + 2397) * z + 1034.87); }
+  if (x <= 277825) return Math.floor(0.42 * x - 11135.63);
+  return Math.floor(0.45 * x - 19470.38);
+}
+// Solidaritätszuschlag mit Freigrenze 2026 (20.350 €, Ehepaare doppelt) und Milderungszone
+function soli(est, splitting) {
+  const frei = splitting ? 40700 : 20350;
+  return est <= frei ? 0 : Math.min(est * 0.055, (est - frei) * 0.119);
+}
+// Einkommensteuer + Soli + Kirchensteuer (Prozent der Einkommensteuer)
+const steuerGesamt = (zve, splitting, kirche) => { const e = einkommensteuer(zve, splitting); return e + soli(e, splitting) + e * (+kirche || 0) / 100; };
+
 // ------------------------------------------------------------ Felder
 // extra: hilfe, regler [min, max, schritt], erweitert (unter „Erweiterte Einstellungen“), wenn (v) => sichtbar?
 
 const feld = (id, label, wert, einheit, extra = {}) => ({ id, label, wert, einheit, ...extra });
 const wahl = (id, label, wert, optionen, extra = {}) => ({ id, label, wert, optionen, typ: "wahl", ...extra });
 const haken = (id, label, wert, extra = {}) => ({ id, label, wert, typ: "haken", ...extra });
+const textFeld = (id, label, wert, extra = {}) => ({ id, label, wert, typ: "text", ...extra });
 const spanneFeld = (std = 2) => feld("spanne", "Bandbreite: Rendite niedriger und höher um", std, "Prozentpunkte", { erweitert: true, regler: [0, 5, 0.5], hilfe: "Zeigt im Diagramm, wie das Ergebnis bei weniger oder mehr Rendite aussieht. 0 schaltet es ab" });
 const steuerFelder = (wenn, fonds = "aktien") => [
   wahl("fonds", "Art der Geldanlage", fonds, TEILFREI.map(([k, n]) => [k, n]), { erweitert: true, wenn }),
@@ -158,6 +177,7 @@ function rechnerWerte(r) {
     const g = gespeichert[f.id];
     if (f.typ === "haken") { roh[f.id] = werte[f.id] = typeof g === "boolean" ? g : f.wert; return; }
     if (f.typ === "wahl") { roh[f.id] = werte[f.id] = f.optionen.some(([v]) => v === g) ? g : f.wert; return; }
+    if (f.typ === "text") { roh[f.id] = werte[f.id] = typeof g === "string" ? g.slice(0, 40) : f.wert; return; }
     roh[f.id] = g != null ? g : zahlText(f.wert);
     const z = zahlDe(roh[f.id]);
     werte[f.id] = z == null ? f.wert : z;
@@ -180,6 +200,7 @@ function renderEinRechner(r, param) {
     if (f.typ === "haken") return `<label class="r-haken" ${kopf}><input type="checkbox" data-r="${f.id}" ${roh[f.id] ? "checked" : ""}> ${esc(f.label)}</label>`;
     if (f.typ === "wahl") return `<label ${kopf} class="${f.id === "ziel" ? "r-ziel" : ""}">${esc(f.label)}<select data-r="${f.id}">${f.optionen.map(([v, l]) => `<option value="${esc(v)}" ${v === roh[f.id] ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>
       ${f.hilfe ? `<span class="r-hilfe">${esc(f.hilfe)}</span>` : ""}</label>`;
+    if (f.typ === "text") return `<label ${kopf}>${esc(f.label)}<span class="r-eingabe"><input type="text" class="r-text" data-r="${f.id}" value="${esc(roh[f.id])}" maxlength="40" autocomplete="off" placeholder="${esc(f.platzhalter || "")}"></span></label>`;
     const z = zahlDe(roh[f.id]);
     return `<label ${kopf}>${esc(f.label)}<span class="r-eingabe"><input type="text" inputmode="decimal" data-r="${f.id}" value="${esc(roh[f.id])}" autocomplete="off"><span class="r-einheit">${esc(f.einheit)}</span></span>
       ${f.regler ? `<input type="range" class="r-regler" data-regler="${f.id}" min="${f.regler[0]}" max="${f.regler[1]}" step="${f.regler[2]}" value="${z == null ? f.wert : Math.min(Math.max(z, f.regler[0]), f.regler[1])}" aria-label="${esc(f.label)}">` : ""}
@@ -192,7 +213,7 @@ function renderEinRechner(r, param) {
     <p class="muted prose">${esc(r.kurz)}</p>
     <div class="rechner">
       <form class="card r-form" id="rForm" onsubmit="return false">
-        ${haupt.map(feldHtml).join("")}
+        ${gruppiert(haupt, feldHtml)}
         ${erw.length ? `<details class="r-erweitert" id="rErw" ${erwOffen ? "open" : ""}><summary>Erweiterte Einstellungen</summary><div class="r-erw-felder">${erw.map(feldHtml).join("")}</div></details>` : ""}
         <div class="r-form-fuss"><button type="button" class="linkbtn" id="rReset">Eingaben zurücksetzen</button></div>
       </form>
@@ -224,6 +245,19 @@ function renderEinRechner(r, param) {
   rechnerAusgabe(r);
 }
 
+// Felder mit gleicher „zeile“ nebeneinander (z. B. Name, Wert, Zielanteil einer Depotposition)
+function gruppiert(felder, html) {
+  let out = "", i = 0;
+  while (i < felder.length) {
+    const z = felder[i].zeile;
+    if (!z) { out += html(felder[i++]); continue; }
+    let teil = "";
+    while (i < felder.length && felder[i].zeile === z) teil += html(felder[i++]);
+    out += `<div class="r-zeile">${teil}</div>`;
+  }
+  return out;
+}
+
 // Felder ein- und ausblenden, je nach „Was möchtest du berechnen?“ und anderen Auswahlen
 function sichtbarkeit(r) {
   const { sichtbar } = rechnerWerte(r);
@@ -243,7 +277,7 @@ function rechnerAusgabe(r) {
   const box = document.getElementById("rErgebnis");
   if (!box) return;
   const { werte, fehlt } = rechnerWerte(r);
-  document.querySelectorAll("#rForm input[type=text]").forEach((i) => i.classList.toggle("ungueltig", zahlDe(i.value) == null));
+  document.querySelectorAll("#rForm input[type=text]:not(.r-text)").forEach((i) => i.classList.toggle("ungueltig", zahlDe(i.value) == null));
   if (rechnerChart) { rechnerChart.destroy(); charts = charts.filter((c) => c !== rechnerChart); rechnerChart = null; }
   if (fehlt.length) { box.innerHTML = `<div class="card muted">Bitte eine Zahl eintragen bei: ${fehlt.map(esc).join(", ")}</div>`; return; }
   let e;
