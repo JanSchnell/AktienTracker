@@ -11,6 +11,12 @@ Dein persönlicher Analyst für die Watchlist. Mehrmals täglich werden automati
 - **Jahreszahlen** (ca. 4 Jahre) und **Management** (live)
 - **Politiker-Trades** (US-Kongress, STOCK Act) über die freie Bargo-API
 - **Überhitzungs-Hinweise** 🔥, wenn ein Wert weit über der 200-Tage-Linie liegt (Anlass zum Prüfen, kein Verkaufssignal)
+- **Rückblick auf die Kaufstufen**: Was hätte Kaufen bei jeder Stufe in den letzten 20 Jahren gebracht, nach 1, 3, 6 und 12 Monaten, verglichen mit dem Index und mit „an irgendeinem Tag gekauft“
+- **Vergleich mit dem Index** (S&P 500 bzw. MSCI World, inkl. Dividenden): Zeiträume, Kalenderjahre, Rückgänge
+- **Kurs und Gewinn**: Kurs gegen Gewinn je Aktie × eigenes Median-KGV (US-Werte über die SEC mit 15+ Jahren)
+- **Prüfprofil**: sechs Bereiche mit je bis zu sechs Ja/Nein-Prüfungen als Netzdiagramm, dazu der **Piotroski F-Score**
+- **Dividende**: Zahlungen je Jahr, Wachstum, Jahre ohne Kürzung, Ausschüttungsquote
+- **Konkurrenzvergleich** und ein **Filter** (Screener) über Watchlist und Ideen
 - **Werte selbst hinzufügen/entfernen** über die Webseite (öffnet ein vorausgefülltes GitHub-Issue, das automatisch verarbeitet wird)
 - **Telegram**: sofort nur bei selbst gesetzten Preisalarmen, alles andere (neue Kaufstufen, überkaufte Werte, Insider, Politiker, 13F, Quartalszahlen, neue Ideen) gesammelt im Wochenbericht am Sonntag
 
@@ -25,6 +31,7 @@ Das Tool **kauft und verkauft nichts** und ist keine Anlageberatung. Es zeigt Da
 | `config/berichte.json` | Berichtsrhythmus und nächster Termin, wenn Yahoo kein künftiges Datum kennt |
 | `config/investors.json` | Beobachtete Investoren (SEC-CIK-Nummer) |
 | `scripts/update.py` | Lädt alle Daten und schickt Telegram-Nachrichten |
+| `scripts/analyse.py` | Gewinnlinie, F-Score, Prüfprofil, Dividenden, Indexvergleich, Rückblick |
 | `docs/` | Die Webseite (Dashboard) |
 | `.github/workflows/update.yml` | Automatischer Lauf 4× pro Werktag |
 

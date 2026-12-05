@@ -425,10 +425,17 @@ async function renderDetail(sym) {
   const idee = !!w.idee && !OV.werte.some((x) => x.symbol === w.symbol);
   w.zusatzkauf = betragFuer(w);
 
+  const x = d.extra || {};
   const sections = [
     ["kurs", "Kurs", "Kursverlauf & Kaufstufe", priceSection(w, d)],
+    ["signale", "Rückblick", "Rückblick: Was brachten deine Kaufstufen?", signaleSection(x)],
+    ["index", "Index", "Im Vergleich zum Index", indexSection(x)],
+    f && ["linie", "Gewinnlinie", "Kurs und Gewinn", gewinnlinieSection(x, cur)],
     f && ["kennzahlen", "Bewertung", "Bewertung & Kennzahlen", valuationSection(w, f, cur)],
+    f && ["profil", "Prüfprofil", "Prüfprofil", profilSection(x)],
     f && ["zahlen", "Geschäftszahlen", "Geschäftszahlen", businessSection(f, cur)],
+    f && ["dividende", "Dividende", "Dividende", dividendeSection(x)],
+    f && ["konkurrenz", "Konkurrenz", "Vergleich mit der Konkurrenz", konkurrenzSection(w, f)],
     w.screen && w.screen.score != null && ["urteil", "Score", "Daten-Score", urteilSection(w, f)],
     d.profil && ["firma", "Unternehmen", w.typ === "etf" ? "Was steckt drin?" : "Das Unternehmen verstehen", profileSection(d.profil, w)],
     !d.profil && w.typ !== "etf" && ["firma", "Unternehmen", "Das Unternehmen verstehen", idee && d.idee ? ideeSection(d.idee) : profileSection(null, w)],
@@ -477,6 +484,7 @@ async function renderDetail(sym) {
     drawPrice(d, b.dataset.r);
   }));
   if (f && f.quartale && f.quartale.length) drawQuarters(f.quartale, cur);
+  drawExtras(d);
 }
 
 // ------------------------------------------------------------ Detail-Bausteine
@@ -948,6 +956,7 @@ function drawQuarters(q, cur) {
 // „Entdecken“ hat zwei Reiter: Ideen und große Investoren
 const entdeckenTabs = (aktiv) => `<h1>Entdecken</h1><nav class="toolbar subtabs">
   <a class="chip ${aktiv === "ideen" ? "on" : ""}" href="#/entdecken">Ideen</a>
+  <a class="chip ${aktiv === "filter" ? "on" : ""}" href="#/filter">Filter</a>
   <a class="chip ${aktiv === "investoren" ? "on" : ""}" href="#/investoren">Große Investoren</a></nav>`;
 
 // Grober Abgleich Watchlist <-> Emittentenname im 13F (dort stehen keine Ticker)
@@ -1278,7 +1287,7 @@ let warUebersicht = false, ovScroll = 0;
 // Unterseiten von Vergleich und Lexikon zählen als eine Seite.
 const verlauf = [];
 const seite = (h) => (h.startsWith("#/wert/") ? h : "#/" + (h.split("/")[1] || ""));
-const SEITEN = { "#/": "Watchlist", "#/entdecken": "Entdecken", "#/investoren": "Investoren", "#/alarme": "Preisalarme", "#/vergleich": "Vergleich", "#/lexikon": "Lexikon", "#/regeln": "Kaufregeln" };
+const SEITEN = { "#/": "Watchlist", "#/entdecken": "Entdecken", "#/investoren": "Investoren", "#/filter": "Filter", "#/alarme": "Preisalarme", "#/vergleich": "Vergleich", "#/lexikon": "Lexikon", "#/regeln": "Kaufregeln" };
 function seitenName(h) {
   if (!h.startsWith("#/wert/")) return SEITEN[seite(h)] || "Watchlist";
   const sym = decodeURIComponent(h.slice(7));
@@ -1307,8 +1316,8 @@ function route() {
   // Position in der Übersicht merken, damit „zurück“ nicht wieder oben landet
   if (warUebersicht) ovScroll = scrollY;
   const zurueck = h.startsWith("#/wert/") ? false : ovScroll;
-  const tab = ["investoren", "regeln", "entdecken", "lexikon", "vergleich", "alarme"].find((t) => h.startsWith("#/" + t)) || "uebersicht";
-  document.querySelectorAll("#tabs a").forEach((a) => a.classList.toggle("active", a.dataset.tab === (tab === "investoren" ? "entdecken" : tab)));
+  const tab = ["investoren", "filter", "regeln", "entdecken", "lexikon", "vergleich", "alarme"].find((t) => h.startsWith("#/" + t)) || "uebersicht";
+  document.querySelectorAll("#tabs a").forEach((a) => a.classList.toggle("active", a.dataset.tab === (["investoren", "filter"].includes(tab) ? "entdecken" : tab)));
   document.getElementById("mehrBtn").classList.toggle("active", GRUPPE_MEHR.includes(tab));
   document.getElementById("mehrMenu").hidden = true;
   const teile = h.split("/").map(decodeURIComponent);
@@ -1317,6 +1326,7 @@ function route() {
   window.scrollTo(0, 0);
   if (h.startsWith("#/wert/")) return renderDetail(decodeURIComponent(h.slice(7)));
   if (tab === "investoren") return renderInvestors();
+  if (tab === "filter") return renderFilter();
   if (tab === "regeln") return renderRules();
   if (tab === "entdecken") return renderEntdecken();
   if (tab === "lexikon") return renderLexikon(teile[2]);

@@ -21,6 +21,8 @@ import pandas as pd
 import requests
 import yfinance as yf
 
+import analyse
+
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "config"
 OUT = ROOT / "docs" / "data"
@@ -358,6 +360,11 @@ def annual(t):
         "ebit": by_year(inc, ["EBIT", "Operating Income"]),
         "steuerquote": by_year(inc, ["Tax Rate For Calcs"]),
         "investiertes_kapital": by_year(bs, ["Invested Capital"]),
+        "summe_aktiva": by_year(bs, ["Total Assets"]),
+        "umlaufvermoegen": by_year(bs, ["Current Assets"]),
+        "kurzfr_verbindl": by_year(bs, ["Current Liabilities"]),
+        "langfr_schulden": by_year(bs, ["Long Term Debt", "Long Term Debt And Capital Lease Obligation"]),
+        "zinsaufwand": by_year(inc, ["Interest Expense", "Interest Expense Non Operating"]),
     }
     stichtage = {c.year: c.strftime("%Y-%m-%d") for c in inc.columns}
     jahre = sorted({y for v in f.values() for y in v})
@@ -968,7 +975,7 @@ def screen(info, p, f=None):
 
 def entdecken_eintrag(entry, p, s, waehrung, in_watchlist, heiss):
     keys = ("kurs", "tag_pct", "rueckgang_ath", "rueckgang_52w", "rueckgang_kurz", "abstand_sma200", "rsi", "perf_1m", "perf_6m", "perf_1j")
-    return {k: entry.get(k) for k in ("symbol", "name", "kategorie", "thema", "bekannt", "kurz", "these", "risiko")} | \
+    return {k: entry.get(k) for k in ("symbol", "name", "kategorie", "thema", "bekannt", "kurz", "these", "risiko") + KURZ_KEYS} | \
         {k: p.get(k) for k in keys} | s | {"waehrung": waehrung, "in_watchlist": in_watchlist, "heiss": heiss}
 
 
@@ -1038,16 +1045,16 @@ def idee_kennzahlen(e, t, hist, info):
         return None
 
 
-def idee_detail(e, hist, info, p, f, s, heiss, rules):
+def idee_detail(e, hist, info, p, f, s, heiss, rules, extra):
     """Analyse-Seite für eine Idee, damit sie sich vor der Aufnahme in die Watchlist ansehen lässt."""
     entry = {k: e[k] for k in ("symbol", "name", "kategorie") if k in e} | {"typ": "aktie"}
-    item = kern_item(entry, info, p, f, heiss, rules) | {"screen": s, "idee": True}
+    item = kern_item(entry, info, p, f, heiss, rules) | analyse.kurzwerte(extra) | {"screen": s, "idee": True}
     save_json(OUT / "werte" / f"{safe_name(e['symbol'])}.json", {
         "item": item, "historie": history_series(hist), "fundamentaldaten": f, "insider": [], "insider_bestand": [],
-        "politiker": None, "profil": None, "idee": {k: e.get(k) for k in ("kurz", "these", "risiko", "thema")}})
+        "politiker": None, "profil": None, "idee": {k: e.get(k) for k in ("kurz", "these", "risiko", "thema")}, "extra": extra})
 
 
-def scan_universe(watch, rules, profiles, items):
+def scan_universe(watch, rules, profiles, items, state):
     """Daten-Score für die Watchlist und die zusätzlichen Ideen aus config/universe.json."""
     out = []
     for w in items:
@@ -1067,12 +1074,95 @@ def scan_universe(watch, rules, profiles, items):
             info = t.info or {}
             f = idee_kennzahlen(e, t, hist, info)
             sc, heiss = screen(info, p, f), overheat_level(p, "aktie", rules)
-            idee_detail(e, hist, info, p, f, sc, heiss, rules)
-            out.append(entdecken_eintrag(e, p, sc, info.get("currency"), False, heiss))
+            extra = zusatz({**e, "typ": "aktie"}, hist, info, f, rules, state)
+            idee_detail(e, hist, info, p, f, sc, heiss, rules, extra)
+            out.append(entdecken_eintrag({**e, **analyse.kurzwerte(extra)}, p, sc, info.get("currency"), False, heiss))
             print("ok    Idee", e["symbol"])
         except Exception as ex:
             print("FEHLER Idee", e["symbol"], scrub(ex))
     return sorted(out, key=lambda x: -(x["score"] or 0))
+
+
+SEC_TICKER = {}
+BENCH = {}
+KURZ_KEYS = ("fscore", "fscore_n", "profil", "div_cagr5", "div_ohne_kuerzung", "div_quote", "rel_1j", "rel_3j", "rel_5j", "abstand_linie")
+
+
+def sec_cik(sym):
+    """CIK-Nummer der SEC zu einem US-Ticker (Liste einmal pro Lauf laden)."""
+    if not SEC_TICKER:
+        try:
+            for x in sec_get("https://www.sec.gov/files/company_tickers.json").values():
+                SEC_TICKER[x["ticker"].upper()] = int(x["cik_str"])
+        except Exception as ex:
+            print("FEHLER SEC-Tickerliste", scrub(ex))
+            SEC_TICKER["_fehler"] = True
+    return SEC_TICKER.get(sym.upper().replace(".", "-"))
+
+
+def sec_eps_holen(sym, state):
+    """Gewinn je Aktie aller Geschäftsjahre von der SEC (nur US-Werte), eine Woche zwischengespeichert."""
+    if "." in sym or sym.startswith("^"):
+        return None
+    cache = state.setdefault("eps_sec", {})
+    alt = cache.get(sym)
+    heute = datetime.now().strftime("%Y-%m-%d")
+    if alt and alt.get("stand", "") >= (datetime.now() - timedelta(days=7)).strftime("%Y-%m-%d"):
+        return alt.get("punkte")
+    cik = sec_cik(sym)
+    punkte = []
+    if cik:
+        for konzept in ("EarningsPerShareDiluted", "EarningsPerShareBasic"):
+            try:
+                punkte = analyse.sec_eps(sec_get(f"https://data.sec.gov/api/xbrl/companyconcept/CIK{cik:010d}/us-gaap/{konzept}.json"))
+            except Exception:
+                punkte = []
+            if len(punkte) >= 3:
+                break
+    cache[sym] = {"stand": heute, "punkte": punkte}
+    return punkte
+
+
+def benchmarks_laden():
+    for b in analyse.BENCHMARKS:
+        try:
+            h = lade_historie(yf.Ticker(b))
+            BENCH[b] = analyse.tages_reihe(h["Close"])
+            print("ok    Index", b)
+        except Exception as ex:
+            print("FEHLER Index", b, scrub(ex))
+
+
+def zusatz(entry, hist, info, f, rules, state, insider=None):
+    """Gewinnlinie, F-Score, Dividenden, Prüfprofil, Indexvergleich und Rückblick auf die Kaufstufen."""
+    sym, typ = entry["symbol"], entry.get("typ")
+    out = {}
+    tr, _ = gesamtrendite_reihe(hist)
+    b = analyse.benchmark_fuer(sym, info.get("currency"))
+    teile = [
+        ("index", lambda: analyse.index_vergleich(tr, BENCH.get(b), b)),
+        ("signale", lambda: analyse.signal_rueckblick(hist["Close"], tr, BENCH.get(b), typ, rules["stufen"])),
+    ]
+    if f:
+        teile += [
+            ("gewinnlinie", lambda: analyse.gewinnlinie(f.get("jahre") or [], hist, info, sec_eps_holen(sym, state))),
+            ("fscore", lambda: analyse.piotroski(f.get("jahre") or [], f.get("sektor"))),
+            ("dividende", lambda: analyse.dividenden(hist, f.get("jahre") or [], info)),
+        ]
+    for name, fn in teile:
+        try:
+            out[name] = fn()
+        except Exception as ex:
+            print("FEHLER", name, sym, scrub(ex))
+            traceback.print_exc()
+            out[name] = None
+    if f:
+        try:
+            out["profil"] = analyse.pruefprofil(f, info, out.get("dividende"), out.get("fscore"), out.get("gewinnlinie"), insider)
+        except Exception as ex:
+            print("FEHLER Profil", sym, scrub(ex))
+            traceback.print_exc()
+    return out
 
 
 def process_ticker(entry, rules, state, meldungen, profiles, politik):
@@ -1103,13 +1193,14 @@ def process_ticker(entry, rules, state, meldungen, profiles, politik):
     politik.extend(pol_90)
     heiss = overheat_level(p, entry.get("typ"), rules)
 
-    item = kern_item(entry, info, p, f, heiss, rules) | {
+    extra = zusatz(entry, hist, info, f, rules, state, ins)
+    item = kern_item(entry, info, p, f, heiss, rules) | analyse.kurzwerte(extra) | {
         "insider_kaeufe_90t": len(ins_kaeufe_90),
         "politiker_90t": len(pol_90),
         "screen": None if is_etf else screen(info, p, f),
     }
     detail = {"item": item, "historie": history_series(hist), "fundamentaldaten": f, "insider": ins, "insider_bestand": bestand,
-              "politiker": pol, "profil": profiles.get(sym)}
+              "politiker": pol, "profil": profiles.get(sym), "extra": extra}
     save_json(OUT / "werte" / f"{safe_name(sym)}.json", detail)
 
     # Bewegungen landen gesammelt im Wochenbericht, sofort kommen nur eigene Preisalarme
@@ -1480,6 +1571,7 @@ def main():
         state.pop("woche_stufen", None)
         state["stufen_basis"] = "etf_ath_aktie_52w"
 
+    benchmarks_laden()
     for e in watch:
         try:
             items.append(process_ticker(e, rules, state, meldungen, profiles, politik))
@@ -1499,7 +1591,7 @@ def main():
             fehler.append({"symbol": f"13F {inv['name']}", "fehler": scrub(ex)})
             print("FEHLER 13F", inv["name"], scrub(ex))
 
-    entdecken = scan_universe(watch, rules, profiles, items)
+    entdecken = scan_universe(watch, rules, profiles, items, state)
     state["branchen_kgv"] = branchen_kgv(entdecken)
     alarme = alarme_pruefen(items, datetime.now(timezone.utc))
     telegram_pruefen()

@@ -126,4 +126,17 @@ const LEXIKON = [
     { id: "hedgefonds", name: "Hedgefonds", kurz: "Fonds für reiche Anleger, die fast alles dürfen: auch Wetten auf fallende Kurse und Kredithebel.", text: "Die 13F zeigt nur einen Teil, Absicherungen und Leerverkäufe sind oft nicht sichtbar. Eine Position kann also Teil einer komplizierteren Wette sein." },
     { id: "politiker", name: "Politiker-Trades (STOCK Act)", kurz: "US-Kongressmitglieder müssen eigene Aktiengeschäfte innerhalb von 45 Tagen melden.", text: "Beträge werden nur als Spanne angegeben, auch Geschäfte von Ehepartnern zählen dazu. Auffälliges Timing beweist nichts und ist kein Kaufsignal. Studien finden für den Kongress seit dem STOCK Act (2012) im Schnitt keinen verlässlichen Vorsprung, deshalb geringe Aussagekraft." },
   ]},
+  { gruppe: "Auswertungen auf der Aktienseite", eintraege: [
+    { id: "gewinnlinie", name: "Gewinnlinie", kurz: "Gewinn je Aktie × das mittlere KGV der Aktie in den vergangenen Jahren. Zum Vergleich mit dem Kurs.",
+      text: "Langfristig folgt der Kurs meist dem Gewinn. Die Linie zeigt, wo der Kurs stünde, wenn die Börse den Gewinn so bewerten würde wie im Median der vergangenen Jahre. Liegt der Kurs weit darüber, erwartet die Börse mehr Wachstum als früher üblich, liegt er darunter, weniger. Der Abstand ist ein Anlass zum Nachsehen, kein Signal.",
+      faust: "Bei Firmen, deren Geschäft sich stark verändert hat, passt das alte KGV oft nicht mehr. Bei schwankenden Gewinnen (Zykliker, Sondereffekte) springt die Linie." },
+    { id: "fscore", name: "Piotroski F-Score", kurz: "Neun Ja/Nein-Prüfungen zu Gewinn, Cashflow, Schulden und Effizienz aus den letzten zwei Geschäftsjahren. 0 bis 9 Punkte.",
+      text: "Vom Professor Joseph Piotroski (2000) entwickelt, um unter niedrig bewerteten Aktien die mit gesunder Entwicklung zu finden. Gezählt wird, ob sich etwas gegenüber dem Vorjahr verbessert hat, nicht wie gut es absolut ist. Bei Banken und Versicherungen fehlen einige Prüfungen.",
+      faust: "8–9 Punkte gelten als starke, 0–2 als schwache Entwicklung im letzten Jahr." },
+    { id: "ausschuettung", name: "Ausschüttungsquote", kurz: "Welcher Teil des Nettogewinns als Dividende ausgezahlt wird.",
+      text: "Gerechnet aus dem Cashflow: gezahlte Dividenden ÷ Nettogewinn des Geschäftsjahres. Über 100 % zahlt das Unternehmen mehr aus, als es verdient, das geht nur aus Reserven oder Schulden.",
+      faust: "Bis etwa 60 % bleibt meist Spielraum für Erhöhungen. Bei Immobilien-REITs sind 90 % üblich, weil das Gesetz es verlangt." },
+    { id: "kaufstufe", name: "Kaufstufen", kurz: "Deine Regel: ab welchem Rückgang du nachkaufen willst, z. B. Stufe 1 ab −10 %.",
+      text: "Aktien messen den Rückgang vom 52-Wochen-Hoch, ETFs vom Allzeithoch. Die Stufen und Beträge stellst du unter „Kaufregeln“ ein. Der Rückblick auf der Aktienseite prüft, wie sich die Regel in der Vergangenheit bei genau diesem Wert ausgewirkt hätte." },
+  ]},
 ];

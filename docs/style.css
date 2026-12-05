@@ -411,3 +411,27 @@ a.chip.on { color: var(--bg); }
   .mehr-menu { top: auto; bottom: calc(100% + 8px); right: 0; }
   body { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
 }
+
+/* Zusätzliche Auswertungen (analyse.js) */
+.jn { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; font-size: .75rem; font-weight: 700; flex: none; }
+.jn.ja { background: color-mix(in srgb, var(--green) 18%, transparent); color: var(--pos); }
+.jn.nein { background: color-mix(in srgb, var(--red) 14%, transparent); color: var(--neg); }
+.profil-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 12px; align-items: start; }
+.profil-liste { display: grid; gap: 8px; }
+.profil-bereich { padding: 10px 14px; }
+details.card > summary { cursor: pointer; list-style-position: outside; }
+.profil-bereich summary { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.profil-bereich summary .meter { flex: 1 1 80px; min-width: 60px; max-width: 160px; margin-left: auto; }
+.pruef-liste { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; }
+.pruef-liste li { display: flex; gap: 10px; align-items: flex-start; }
+.pruef-liste .q { font-size: .9rem; font-weight: 600; }
+tr.eigen td { background: color-mix(in srgb, var(--accent) 8%, transparent); font-weight: 600; }
+.peer-tbl td:first-child, .index-tbl td:first-child, .filter-tbl td:first-child { text-align: left; white-space: normal; }
+.filter-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 8px 16px; }
+.filter-feld { display: flex; align-items: center; gap: 6px; font-size: .88rem; }
+.filter-feld span { flex: 1; }
+.filter-feld input { width: 70px; padding: 5px 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--text); }
+@media (max-width: 760px) { .profil-grid { grid-template-columns: 1fr; } }
+.stufen-punkt { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: 0; }
+.profil-box { height: 300px; }
+.sig-tbl td:first-child { text-align: left; } .badge .stufen-punkt { margin-right: 4px; } .tier-1, .tier-2, .tier-3, .tier-4, .tier-5 { white-space: nowrap; }
