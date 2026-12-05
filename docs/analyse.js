@@ -475,7 +475,7 @@ function filterListe() {
   rows.sort((a, b) => { const va = sortF.get(a), vb = sortF.get(b); if (va == null) return 1; if (vb == null) return -1; return filterState.ab ? va - vb : vb - va; });
   document.getElementById("fInfo").textContent = `${rows.length} Treffer${aktiv.length ? ` mit ${aktiv.length} Filter${aktiv.length > 1 ? "n" : ""}` : ""}${rows.length > 150 ? ", die ersten 150 werden angezeigt" : ""}. Spaltenkopf antippen sortiert.`;
   document.getElementById("fErgebnis").innerHTML = `<table class="filter-tbl"><thead><tr><th>Unternehmen</th>${spalten.map((s) => `<th data-sort="${s.id}">${s.label.replace(/ (mind\.|höchstens)$/, "")}${s.id === sortF.id ? (filterState.ab ? " ▲" : " ▼") : ""}</th>`).join("")}</tr></thead>
-    <tbody>${rows.slice(0, 150).map((x) => `<tr><td><a href="${filterLink(x)}">${esc(x.name)}</a> ${x.in_watchlist ? `<span class="badge watch">Watchlist</span>` : x.breit ? "" : `<span class="badge">Idee</span>`}<div class="sym">${esc(x.symbol)} · ${esc(x.kategorie || "")}${x.breit ? " · " + esc((x.indizes || []).join(", ")) : ""}</div></td>
+    <tbody>${rows.slice(0, 150).map((x) => `<tr><td>${x.in_watchlist ? "" : merkKnopf(x.symbol, true)}<a href="${filterLink(x)}">${esc(x.name)}</a> ${x.in_watchlist ? `<span class="badge watch">Watchlist</span>` : x.breit ? "" : `<span class="badge">Idee</span>`}<div class="sym">${esc(x.symbol)} · ${esc(x.kategorie || "")}${x.breit ? " · " + esc((x.indizes || []).join(", ")) : ""}</div></td>
       ${spalten.map((s) => { const v = s.get(x); return `<td>${v == null ? "–" : s.zeige(v, x)}</td>`; }).join("")}</tr>`).join("") || `<tr><td colspan="${spalten.length + 1}" class="muted">Keine Treffer. Lockere die Grenzen.</td></tr>`}</tbody></table>`;
   document.querySelectorAll("#fErgebnis [data-sort]").forEach((th) => th.addEventListener("click", () => {
     if (filterState.sort === th.dataset.sort) filterState.ab = !filterState.ab; else { filterState.sort = th.dataset.sort; filterState.ab = ["kgv", "peg", "linie"].includes(th.dataset.sort); }
@@ -522,7 +522,8 @@ async function renderKurz(sym) {
         <strong>Dagegen spricht</strong><ul>${(x.minus || []).map((t) => `<li>${esc(t)}</li>`).join("") || "<li class='muted'>–</li>"}</ul></div></div>
     </div>
     <div class="toolbar" style="margin-top:16px">
-      <a class="chip on" target="_blank" rel="noopener" href="${addUrl}">Zur Watchlist hinzufügen</a>
+      ${merkKnopf(x.symbol)}
+      <a class="chip" target="_blank" rel="noopener" href="${addUrl}">＋ Dauerhaft in die Watchlist (GitHub)</a>
       <a class="chip" target="_blank" rel="noopener" href="https://finance.yahoo.com/quote/${encodeURIComponent(x.symbol)}">Bei Yahoo Finance ansehen</a>
     </div>
     <p class="muted small">Kurzansicht mit Daten von Yahoo Finance, Stand ${date(x.stand)}. Nach der Aufnahme in die Watchlist gibt es die volle Analyse mit Quartalszahlen, Gewinnlinie, Dividende und Kaufstufen. Keine Kaufempfehlung.</p>`;

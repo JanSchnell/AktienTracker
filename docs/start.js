@@ -93,6 +93,13 @@ function renderStart() {
       <div class="wl-fuss small muted"><span class="wl-3m">3 Mon. <span class="${cls(w.perf_3m)}">${fmtPct(w.perf_3m, 0)}</span></span><span>1 J. <span class="${cls(w.perf_1j)}">${fmtPct(w.perf_1j, 0)}</span></span><span class="wl-hoch">vom Hoch ${fmtPct(-w.rueckgang_52w, 0)}</span></div>
     </a>`;
 
+  const gemerkt = typeof BREIT !== "undefined" && BREIT ? gemerkte() : [];
+  if (merkliste().length && !BREIT) breitDaten().then(() => { if ((location.hash || "#/") === "#/" || location.hash === "#") { const y = scrollY; renderStart(); scrollTo(0, y); } });
+  const merkKachel = (w) => `<a class="card wl-kachel merk-kachel" href="${w.link}">
+      <div class="wl-kopf"><span class="wl-name">${esc(w.name)}</span>${merkKnopf(w.symbol, true)}</div>
+      <div class="wl-kurs"><strong>${fmt(w.kurs)} <span class="small muted">${esc(w.waehrung || "")}</span></strong><span class="${cls(w.tag_pct)}">${fmtPct(w.tag_pct)}</span></div>
+      <div class="wl-fuss small muted"><span>1 J. <span class="${cls(w.perf_1j)}">${fmtPct(w.perf_1j, 0)}</span></span><span>seit gemerkt <span class="${cls(w.seit_pct)}">${fmtPct(w.seit_pct, 1)}</span></span></div>
+    </a>`;
   const sortierung = store.get("start_sort", "tag");
   const SORT = {
     tag: ["Heute bewegt", (a, b) => Math.abs(b.tag_pct || 0) - Math.abs(a.tag_pct || 0)],
@@ -134,6 +141,11 @@ function renderStart() {
       ${werte.length ? `<div class="wl-kacheln">${sortiert.map(kachel).join("")}</div>` : `<p class="muted">Noch keine Werte. <a href="#/filter">Im Filter Aktien finden</a></p>`}
       <p class="small" style="margin-top:8px"><a href="#/watchlist">Als Tabelle mit allen Kennzahlen →</a></p>
     </section>
+
+    ${gemerkt.length ? `<section class="start-block">
+      <div class="start-titel"><h2>Gemerkt auf diesem Gerät</h2><a class="small" href="#/watchlist">Verwalten →</a></div>
+      <div class="wl-kacheln">${gemerkt.map(merkKachel).join("")}</div>
+    </section>` : `<p class="muted small start-merk-tipp">Tipp: Über <a href="#/watchlist">„＋ Wert hinzufügen“</a> oder den Stern ☆ im <a href="#/filter">Filter</a> kannst du jede der rund 690 Index-Aktien mit einem Klick auf diesem Gerät merken.</p>`}
 
     <div class="start-grid">
       <section class="card">

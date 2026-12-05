@@ -267,12 +267,15 @@ function renderOverview() {
       <button class="chip add" id="addBtn">＋ Wert hinzufügen</button>
     </div>
     <div class="card" id="addForm" hidden style="margin-bottom:12px">
-      <h3>Wert zur Watchlist hinzufügen</h3>
+      <h3>Aktie merken</h3>
+      <label class="merk-such">Name oder Ticker<input id="fQ" type="search" placeholder="z. B. Coca-Cola, KO, Rheinmetall, RHM.DE" autocomplete="off"></label>
+      <div id="fVorschlag" class="merk-vorschlag"></div>
+      <p class="muted small" style="margin:6px 0 14px">☆ Merken legt die Aktie mit einem Klick auf diesem Gerät ab, ohne Anmeldung. Sie erscheint dann unter der Tabelle und auf der Startseite. Zur Auswahl stehen rund 690 Index-Aktien (S&amp;P 500, DAX, Euro Stoxx 50, SMI, FTSE 100) und die Ideen.</p>
+      <h3>Dauerhaft in die Watchlist (mit Telegram-Alarmen)</h3>
       <div class="form">
-        <label>Name oder Ticker<input id="fQ" placeholder="z. B. Coca-Cola, KO, Rheinmetall, RHM.DE"></label>
         <label>Kategorie<select id="fKat">${[...kats.slice(1), "Eigene Auswahl"].filter((v, i, a) => a.indexOf(v) === i).map((k) => `<option ${k === "Eigene Auswahl" ? "selected" : ""}>${esc(k)}</option>`).join("")}</select></label>
         <label>Typ<select id="fTyp"><option value="">automatisch</option><option value="aktie">Aktie</option><option value="etf">ETF</option></select></label>
-        <button class="chip on" id="fGo">Weiter zu GitHub →</button>
+        <button class="chip" id="fGo">Mit dem Suchbegriff weiter zu GitHub →</button>
       </div>
       <p class="muted small" style="margin:10px 0 0">Es öffnet sich GitHub mit einer vorausgefüllten Anfrage. Dort nur noch auf <strong>„Create“</strong> tippen (du musst bei GitHub angemeldet sein).
         Der Ticker wird automatisch gesucht, nach ca. 3–5 Minuten erscheint der Wert hier. Bei Unklarheiten den genauen Yahoo-Ticker angeben (z. B. <code>RHM.DE</code>).</p>
@@ -283,7 +286,9 @@ function renderOverview() {
       „Mein Betrag“ = dein Betrag für diese Stufe, einstellbar unter <a href="#/regeln">Kaufregeln</a>.
       Klick auf eine Zeile öffnet die Analyse, ✕ entfernt den Wert.
       ${weg ? `<button class="linkbtn" id="showAll">${weg} ausgeblendet, wieder einblenden</button>` : ""}</p>
+    <div id="merkBox">${merkTabelle()}</div>
     ${ideenTeaser()}`;
+  if (merkliste().length && !BREIT) breitDaten().then(() => { const b = document.getElementById("merkBox"); if (b) b.innerHTML = merkTabelle(); });
 
   document.getElementById("katWahl").addEventListener("change", (ev) => { state.kat = ev.target.value; store.set("kat", state.kat); renderOverview(); });
   $app.querySelectorAll("[data-fokus]").forEach((b) => b.addEventListener("click", () => {
@@ -311,7 +316,8 @@ function renderOverview() {
   const q = document.getElementById("q");
   q.addEventListener("input", () => { state.q = q.value; renderRows(); });
   const form = document.getElementById("addForm");
-  document.getElementById("addBtn").addEventListener("click", () => { form.hidden = !form.hidden; if (!form.hidden) document.getElementById("fQ").focus(); });
+  document.getElementById("addBtn").addEventListener("click", () => { form.hidden = !form.hidden; if (!form.hidden) { document.getElementById("fQ").focus(); breitDaten(); } });
+  document.getElementById("fQ").addEventListener("input", async (ev) => { await breitDaten(); merkSuche(ev.target.value); });
   document.getElementById("fGo").addEventListener("click", () => {
     const v = document.getElementById("fQ").value.trim();
     if (!v) return document.getElementById("fQ").focus();
@@ -457,7 +463,7 @@ async function renderDetail(sym) {
       </div>
     </div>
     ${idee ? `<div class="note small idee-hinweis"><span><strong>Idee aus „Entdecken“, noch nicht in deiner Watchlist.</strong> Preisalarme, Insider- und Politiker-Daten gibt es erst nach der Aufnahme.</span>
-      <a class="chip on" href="${ideeAddUrl(w)}" target="_blank" rel="noopener">＋ Zur Watchlist</a></div>`
+      <span class="chips">${merkKnopf(w.symbol)}<a class="chip" href="${ideeAddUrl(w)}" target="_blank" rel="noopener">＋ Dauerhaft (GitHub)</a></span></div>`
     : `<div class="head-aktionen small"><a href="#/vergleich/${encodeURIComponent(w.symbol)}/">Vergleichen</a> · <button class="linkbtn" id="alarmBtn">Preisalarm setzen</button>${aktiveAlarme(w.symbol).length ? ` · <a href="#/alarme">🔔 ${aktiveAlarme(w.symbol).length} aktiv</a>` : ""}</div>`}
     ${glance(w, f, d.profil)}
     ${w.heiss ? `<div class="note hotnote">${heatBadge(w)} Kurs ${fmtPct(w.abstand_sma200, 0)} zur ${term("sma200", "200-Tage-Linie")}, für diesen Wert ungewöhnlich ab +${fmt(w.ueberkauft_grenze, 0)} %. ${term("rsi", "RSI")} (14) ${fmt(w.rsi, 0)}.

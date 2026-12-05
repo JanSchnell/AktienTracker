@@ -12,6 +12,8 @@ Menü: **Start** (Überblick) · **Aktien** · **ETFs** · **Rechner** · **Mehr
 
 **Rechner** (laufen nur im Browser, Eingaben bleiben auf dem Gerät): Sparrechner, Entnahmeplan, finanzielle Unabhängigkeit (FIRE), Inflation, Rentenlücke, Dividenden, Abgeltungsteuer & Vorabpauschale, Baufinanzierung, Kaufnebenkosten, Mieten oder kaufen, Auto kaufen/finanzieren/leasen, Auto-Gesamtkosten. Jeder Rechner hat „Was möchtest du berechnen?“ (z. B. nötige Sparrate statt Endkapital), Schieberegler, erweiterte Einstellungen, eine Bandbreite, einen Ergebnissatz, Tabelle (Jahre/Monate, als CSV), „Als Vergleich merken“ und einen Link zum Teilen.
 
+**Merkliste auf diesem Gerät**: Über „＋ Wert hinzufügen“, den Stern ☆ im Filter oder „☆ Merken“ in der Kurzansicht lässt sich jede der rund 690 Index-Aktien und jede Idee mit einem Klick merken, ohne GitHub. Gemerkte Werte stehen unter der Watchlist-Tabelle und auf der Startseite, mit der Veränderung seit dem Merken. Für Telegram-Alarme und die volle Analyse bleibt die dauerhafte Aufnahme über GitHub.
+
 **Interaktive Diagramme**: In Kurs-, Index-, Vergleichs- und Rechner-Diagrammen kann man einen Zeitraum mit der Maus oder dem Finger markieren. Dann erscheinen Veränderung in % und €, Rendite pro Jahr und größter Rückgang. Mit „Hineinzoomen“ wird nur dieser Zeitraum gezeigt, Doppelklick setzt zurück.
 
 Für die Watchlist werden mehrmals täglich automatisch geladen:
@@ -51,6 +53,7 @@ Das Tool **kauft und verkauft nichts** und ist keine Anlageberatung. Es zeigt Da
 | `docs/` | Die Webseite (Dashboard) |
 | `docs/rechner.js` | Alle Finanzrechner |
 | `docs/rechner-kern.js` | Gemeinsamer Rechner-Aufbau: Formular, Ergebnis, Diagramm, Steuer- und Sparplan-Berechnung |
+| `docs/merkliste.js` | Merkliste auf diesem Gerät (Index-Aktien und Ideen mit einem Klick merken) |
 | `docs/diagramm.js` | Markieren, Auswerten und Zoomen in Diagrammen |
 | `docs/start.js` | Startseite |
 | `docs/etf.js` | ETF-Bereich |
