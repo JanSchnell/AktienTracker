@@ -953,8 +953,8 @@ function drawQuarters(q, cur) {
 
 // ------------------------------------------------------------ Investoren (13F)
 
-// Die Reiter (Ideen, Screener, Investoren) stehen jetzt im Untermenü „Aktien“, hier bleibt nur die Überschrift
-const entdeckenTabs = (aktiv) => `<h1>${{ ideen: "Ideen", filter: "Screener", investoren: "Große Investoren" }[aktiv]}</h1>`;
+// Die Reiter (Ideen, Filter, Investoren) stehen jetzt im Untermenü „Aktien“, hier bleibt nur die Überschrift
+const entdeckenTabs = (aktiv) => `<h1>${{ ideen: "Ideen", filter: "Filter", investoren: "Große Investoren" }[aktiv]}</h1>`;
 
 // Grober Abgleich Watchlist <-> Emittentenname im 13F (dort stehen keine Ticker)
 const ALIAS = { TSM: "TAIWAN SEMICONDUCTOR", GOOGL: "ALPHABET", META: "META PLATFORMS", V: "VISA INC", JPM: "JPMORGAN", NEE: "NEXTERA", AVGO: "BROADCOM", CRM: "SALESFORCE", NOW: "SERVICENOW", "ASML.AS": "ASML", "NOVO-B.CO": "NOVO-NORDISK",
@@ -1283,11 +1283,13 @@ let warUebersicht = false, ovScroll = 0;
 // Eigener Verlauf, damit „Zurück“ zur vorherigen Seite führt und nicht immer zur Übersicht.
 // Unterseiten von Vergleich und Lexikon zählen als eine Seite.
 const verlauf = [];
-const seite = (h) => (h.startsWith("#/wert/") ? h : "#/" + (h.split("/")[1] || ""));
-const SEITEN = { "#/": "Start", "#/watchlist": "Watchlist", "#/entdecken": "Ideen", "#/investoren": "Investoren", "#/filter": "Screener", "#/alarme": "Preisalarme",
+const seite = (h) => (h.startsWith("#/wert/") || h.startsWith("#/etf/x/") ? h : h.startsWith("#/etf/") ? "#/etf/" + h.split("/")[2] : "#/" + (h.split("/")[1] || ""));
+const SEITEN = { "#/": "Start", "#/watchlist": "Watchlist", "#/entdecken": "Ideen", "#/investoren": "Investoren", "#/filter": "Filter", "#/alarme": "Preisalarme",
   "#/vergleich": "Vergleich", "#/lexikon": "Lexikon", "#/regeln": "Kaufregeln", "#/etf": "ETFs", "#/rechner": "Rechner" };
 function seitenName(h) {
   if (h.startsWith("#/rechner/")) { const r = rechnerNach(h.split("/")[2]); return r ? r.titel : "Rechner"; }
+  if (h.startsWith("#/etf/x/")) { const e = etfNach(decodeURIComponent(h.split("/")[3])); return e ? e.name : "ETF"; }
+  if (h.startsWith("#/etf/")) { const s = ETF_SEITEN.find(([z]) => "#/" + z === seite(h)); return s ? s[1] : "ETFs"; }
   if (!h.startsWith("#/wert/")) return SEITEN[seite(h)] || "Start";
   const sym = decodeURIComponent(h.slice(7));
   const w = OV.werte.find((x) => x.symbol === sym) || (ENT && ENT.werte.find((x) => x.symbol === sym));
@@ -1295,10 +1297,11 @@ function seitenName(h) {
 }
 // Hauptbereiche mit ihren Unterseiten. Hauptseiten zeigen das Untermenü, Detailseiten den Zurück-Link.
 const BEREICHE = {
-  aktien: [["watchlist", "Watchlist"], ["entdecken", "Ideen"], ["filter", "Screener"], ["investoren", "Große Investoren"], ["vergleich", "Vergleich"], ["alarme", "Alarme"]],
+  aktien: [["watchlist", "Watchlist"], ["entdecken", "Ideen"], ["filter", "Filter"], ["investoren", "Große Investoren"], ["vergleich", "Vergleich"], ["alarme", "Alarme"]],
   rechner: RECHNER_GRUPPEN.map(([id, name]) => ["rechner/" + id, name]),
+  etf: ETF_SEITEN,
 };
-const HAUPTSEITEN = ["#/", "#/watchlist", "#/entdecken", "#/filter", "#/investoren", "#/vergleich", "#/alarme", "#/etf", "#/rechner", "#/lexikon", "#/regeln"];
+const HAUPTSEITEN = ["#/", "#/watchlist", "#/entdecken", "#/filter", "#/investoren", "#/vergleich", "#/alarme", "#/etf", "#/etf/vergleich", "#/etf/sparplan", "#/etf/mix", "#/rechner", "#/lexikon", "#/regeln"];
 function zurueckSetzen(h) {
   const p = seite(h), n = verlauf.length;
   if (n >= 2 && seite(verlauf[n - 2]) === p) verlauf.pop();
@@ -1308,22 +1311,25 @@ function zurueckSetzen(h) {
   // Gruppenseiten der Rechner zählen als Hauptseite, einzelne Rechner bekommen den Zurück-Link
   const rechnerGruppe = h.startsWith("#/rechner/") && RECHNER_GRUPPEN.some(([id]) => id === h.split("/")[2]);
   // Unterseiten von Vergleich und Lexikon zählen zu ihrer Hauptseite
-  nav.hidden = HAUPTSEITEN.includes(h === "#" ? "#/" : h) || HAUPTSEITEN.includes(p) && !h.startsWith("#/rechner/") || rechnerGruppe;
+  nav.hidden = HAUPTSEITEN.includes(h === "#" ? "#/" : h) || HAUPTSEITEN.includes(p) && !h.startsWith("#/rechner/") && !h.startsWith("#/etf/x/") || rechnerGruppe;
   if (nav.hidden) return;
   // Direkt geöffnete Ideen führen zurück zu „Ideen“, Rechner zur Rechner-Übersicht, alles andere zur Watchlist
   const sym = h.startsWith("#/wert/") ? decodeURIComponent(h.slice(7)) : null;
   const idee = sym && !OV.werte.some((x) => x.symbol === sym) && ENT && ENT.werte.some((x) => x.symbol === sym);
   const vorher = verlauf[verlauf.length - 2];
-  const ziel = vorher || (h.startsWith("#/rechner/") ? "#/rechner" : idee ? "#/entdecken" : "#/watchlist");
+  const ziel = vorher || (h.startsWith("#/rechner/") ? "#/rechner" : h.startsWith("#/etf/x/") ? "#/etf" : idee ? "#/entdecken" : "#/watchlist");
   nav.innerHTML = `<a class="back" href="${esc(ziel)}">← ${esc(seitenName(ziel))}</a>${seite(ziel) !== "#/" ? ` <a class="back home" href="#/">Start</a>` : ""}`;
 }
 function bereichSetzen(h, bereich) {
   const nav = document.getElementById("bereich");
   const liste = BEREICHE[bereich];
-  const detail = h.startsWith("#/wert/") || (h.startsWith("#/rechner/") && !RECHNER_GRUPPEN.some(([id]) => id === h.split("/")[2]));
+  const detail = h.startsWith("#/wert/") || h.startsWith("#/etf/x/") || (h.startsWith("#/rechner/") && !RECHNER_GRUPPEN.some(([id]) => id === h.split("/")[2]));
   nav.hidden = !liste || detail;
   if (nav.hidden) return;
-  const aktiv = (ziel) => (ziel === "rechner/" + (h.split("/")[2] || "") || (bereich === "aktien" && h.startsWith("#/" + ziel)));
+  // Aktiv ist der Eintrag mit der längsten passenden Adresse (z. B. „etf/vergleich“ vor „etf“)
+  const passt = (z) => h === "#/" + z || h.startsWith("#/" + z + "/");
+  const bester = liste.map(([z]) => z).filter(passt).sort((x, y) => y.length - x.length)[0];
+  const aktiv = (ziel) => ziel === bester;
   nav.innerHTML = `<div class="bereich-chips">${bereich === "rechner" ? `<a class="chip ${h === "#/rechner" ? "on" : ""}" href="#/rechner">Alle</a>` : ""}${liste.map(([ziel, name]) =>
     `<a class="chip ${aktiv(ziel) ? "on" : ""}" href="#/${ziel}">${esc(name)}</a>`).join("")}</div>`;
   const on = nav.querySelector(".chip.on");
@@ -1359,7 +1365,7 @@ function route() {
   if (tab === "lexikon") return renderLexikon(teile[2]);
   if (tab === "vergleich") return renderVergleich(teile[2], teile[3]);
   if (tab === "alarme") return renderAlarme();
-  if (tab === "etf") return renderEtf();
+  if (tab === "etf") return renderEtfBereich(teile);
   if (tab === "rechner") return renderRechner(teile[2]);
   if (tab === "start") return renderStart();
   renderOverview();

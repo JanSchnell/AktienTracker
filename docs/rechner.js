@@ -342,7 +342,7 @@ const RECHNER = [
       feld("etf", "Erträge aus Aktien-ETFs", 1500, "€ / Jahr", { hilfe: "Ausschüttungen und Verkaufsgewinne. 30 % davon sind steuerfrei" }),
       feld("thesWert", "Thesaurierende Aktien-ETFs: Wert am Jahresanfang", 20000, "€", { hilfe: "Für die Vorabpauschale" }),
       feld("thesPlus", "Wertzuwachs dieser ETFs im Jahr", 1500, "€"),
-      feld("basis", "Basiszins für die Vorabpauschale", 2.53, "%", { hilfe: "Legt das Finanzministerium jedes Jahr im Januar fest. 2,53 % galt für 2025, bitte den aktuellen Wert prüfen" }),
+      feld("basis", "Basiszins für die Vorabpauschale", 3.2, "%", { hilfe: "Legt das Finanzministerium jedes Jahr im Januar fest: 3,20 % für 2026 (BMF-Schreiben vom 13.01.2026), 2,53 % für 2025, 2,29 % für 2024" }),
       wahl("pausch", "Sparer-Pauschbetrag", "1000", [["1000", "1.000 € (ledig)"], ["2000", "2.000 € (verheiratet)"], ["0", "schon ausgeschöpft"]]),
       wahl("kirche", "Kirchensteuer", "0", [["0", "keine"], ["8", "8 % (Bayern, Baden-Württemberg)"], ["9", "9 % (übrige Länder)"]]),
     ],

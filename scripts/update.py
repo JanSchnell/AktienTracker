@@ -22,6 +22,7 @@ import requests
 import yfinance as yf
 
 import analyse
+import etfs
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "config"
@@ -1550,6 +1551,15 @@ def branchen_kgv(entdecken):
     return out
 
 
+def etf_daten(now):
+    """ETF-Bereich der Webseite: Kennzahlen und Monatskurse der ETF-Liste (config/etfs.json)."""
+    liste = (load_json(CONFIG / "etfs.json", {}) or {}).get("etfs", [])
+    if not liste:
+        return
+    werte, fehler = etfs.erzeugen(liste, lambda sym: gesamtrendite_reihe(lade_historie(yf.Ticker(sym))))
+    save_json(OUT / "etfs.json", {"aktualisiert": now, "etfs": werte, "fehler": fehler})
+
+
 def main():
     watch = load_json(CONFIG / "watchlist.json")["werte"]
     rules = load_json(CONFIG / "rules.json")
@@ -1604,6 +1614,7 @@ def main():
                                       "repo": os.environ.get("GITHUB_REPOSITORY") or "JanSchnell/AktienTracker"})
     save_json(OUT / "investoren.json", {"aktualisiert": now, "investoren": inv_out, "politiker": politik})
     save_json(OUT / "entdecken.json", {"aktualisiert": now, "werte": entdecken})
+    etf_daten(now)
 
     if state.get("initialisiert"):
         state["woche_log"] = (state.get("woche_log", []) + meldungen)[-200:]

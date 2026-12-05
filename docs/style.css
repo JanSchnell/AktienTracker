@@ -501,3 +501,19 @@ tr.eigen td { background: color-mix(in srgb, var(--accent) 8%, transparent); fon
 /* Handy: Ergebnis zuerst, die Eingaben darunter */
 @media (max-width: 860px) { .r-ergebnis { order: -1; } .r-form::before { content: "Deine Angaben"; font-weight: 650; color: var(--text); } }
 @media (max-width: 560px) { .r-kacheln { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .r-kacheln .card { padding: 10px 12px; } .r-kacheln .v { font-size: 1.05rem; } }
+
+/* ETF-Bereich */
+.vergleich-etfs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+@media (max-width: 760px) { .vergleich-etfs { grid-template-columns: 1fr 1fr; } }
+.vergleich-etfs select, .mix-wahl select { width: 100%; min-width: 0; }
+.vg-tbl td, .vg-tbl th { white-space: normal; }
+.vg-tbl tbody tr { cursor: default; }
+.vg-tbl th { min-width: 110px; }
+.region-zeile { display: grid; grid-template-columns: minmax(120px, 200px) 1fr 50px; gap: 10px; align-items: center; padding: 4px 0; font-size: .9rem; }
+.region-zeile .meter { height: 8px; }
+.region-zeile span:last-child { text-align: right; }
+.mix-wahl { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; align-items: end; margin-bottom: 12px; }
+@media (max-width: 760px) { .mix-wahl { grid-template-columns: 1fr; } }
+.mix-wahl label { display: flex; flex-direction: column; gap: 4px; font-size: .82rem; color: var(--muted); }
+.mix-regler input { width: 100%; accent-color: var(--accent); }
+.r-form input[type="month"] { border: 1px solid var(--line); background: var(--card); color: var(--text); padding: 7px 10px; border-radius: 8px; font: inherit; }

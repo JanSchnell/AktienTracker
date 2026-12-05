@@ -1,8 +1,10 @@
 # Finanzen
 
-Deine Finanzen auf einer Seite: **Aktien** (Watchlist, Ideen, Screener, Investoren, Vergleich, Alarme), **ETFs** und **Finanzrechner**.
+Deine Finanzen auf einer Seite: **Aktien** (Watchlist, Ideen, Filter, Investoren, Vergleich, Alarme), **ETFs** und **Finanzrechner**.
 
 Menü: **Start** (Überblick) · **Aktien** · **ETFs** · **Rechner** · **Mehr** (Lexikon, Kaufregeln). Auf dem Handy steht es als Leiste unten.
+
+**ETFs**: 21 bekannte ETFs (Welt, Schwellenländer, USA, Europa, Dividende, Anleihen, Geldmarkt, Gold) mit Kosten, Renditen, Schwankung und größtem Verlust. Dazu ein Vergleich von bis zu vier ETFs, ein Sparplan mit echten Kursen der Vergangenheit sowie Überschneidung und Mix zweier ETFs. Die Liste mit Kosten und Regionen steht in `config/etfs.json`.
 
 **Rechner** (laufen nur im Browser, Eingaben bleiben auf dem Gerät): Sparrechner, Entnahmeplan, finanzielle Unabhängigkeit (FIRE), Inflation, Rentenlücke, Dividenden, Abgeltungsteuer & Vorabpauschale, Baufinanzierung, Kaufnebenkosten, Mieten oder kaufen, Auto kaufen/finanzieren/leasen, Auto-Gesamtkosten.
 
@@ -35,12 +37,15 @@ Das Tool **kauft und verkauft nichts** und ist keine Anlageberatung. Es zeigt Da
 | `config/watchlist.json` | Deine Werte (Yahoo-Ticker, Name, Typ, Kategorie) |
 | `config/rules.json` | Kaufstufen und Grundbeträge |
 | `config/berichte.json` | Berichtsrhythmus und nächster Termin, wenn Yahoo kein künftiges Datum kennt |
+| `config/etfs.json` | ETF-Liste mit Kosten (TER), Ertragsverwendung und ungefähren Regionen |
 | `config/investors.json` | Beobachtete Investoren (SEC-CIK-Nummer) |
 | `scripts/update.py` | Lädt alle Daten und schickt Telegram-Nachrichten |
 | `scripts/analyse.py` | Gewinnlinie, F-Score, Prüfprofil, Dividenden, Indexvergleich, Rückblick |
 | `docs/` | Die Webseite (Dashboard) |
 | `docs/rechner.js` | Alle Finanzrechner |
-| `docs/start.js` | Startseite und ETF-Bereich |
+| `docs/start.js` | Startseite |
+| `docs/etf.js` | ETF-Bereich |
+| `scripts/etfs.py` | Kennzahlen und Monatskurse der ETFs |
 | `.github/workflows/update.yml` | Automatischer Lauf 4× pro Werktag |
 
 ## Einrichtung (einmalig, ca. 15 Minuten)
