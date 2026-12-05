@@ -341,7 +341,7 @@ function sparplanAusgabe(g) {
     type: "line",
     data: { labels: r.verlauf.map((p) => p.m), datasets: ds },
     options: { maintainAspectRatio: false, animation: false, interaction: { mode: "index", intersect: false },
-      plugins: { legend: { position: "bottom", labels: { boxWidth: 12, boxHeight: 2 } }, tooltip: { callbacks: { title: (it) => monatName(it[0].label), label: (it) => `${it.dataset.label}: ${eur(it.parsed.y)}` } } },
+      plugins: { legend: { position: "bottom", labels: { boxWidth: 12, boxHeight: 2 } }, markierung: { art: "eur" }, tooltip: { callbacks: { title: (it) => monatName(it[0].label), label: (it) => `${it.dataset.label}: ${eur(it.parsed.y)}` } } },
       scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 8, callback(v) { return this.getLabelForValue(v).slice(0, 4); } } },
         y: { beginAtZero: true, ticks: { callback: (v) => (v >= 1e6 ? fmt(v / 1e6, 1) + " Mio." : v >= 1e4 ? fmt(v / 1e3, 0) + " Tsd." : fmt(v, 0)) } } } },
   });

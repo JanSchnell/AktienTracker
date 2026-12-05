@@ -8,7 +8,9 @@ Menü: **Start** (Überblick) · **Aktien** · **ETFs** · **Rechner** · **Mehr
 
 **ETFs**: 21 bekannte ETFs (Welt, Schwellenländer, USA, Europa, Dividende, Anleihen, Geldmarkt, Gold) mit Kosten, Renditen, Schwankung und größtem Verlust. Dazu ein Vergleich von bis zu vier ETFs, ein Sparplan mit echten Kursen der Vergangenheit sowie Überschneidung und Mix zweier ETFs. Die Liste mit Kosten und Regionen steht in `config/etfs.json`.
 
-**Rechner** (laufen nur im Browser, Eingaben bleiben auf dem Gerät): Sparrechner, Entnahmeplan, finanzielle Unabhängigkeit (FIRE), Inflation, Rentenlücke, Dividenden, Abgeltungsteuer & Vorabpauschale, Baufinanzierung, Kaufnebenkosten, Mieten oder kaufen, Auto kaufen/finanzieren/leasen, Auto-Gesamtkosten.
+**Rechner** (laufen nur im Browser, Eingaben bleiben auf dem Gerät): Sparrechner, Entnahmeplan, finanzielle Unabhängigkeit (FIRE), Inflation, Rentenlücke, Dividenden, Abgeltungsteuer & Vorabpauschale, Baufinanzierung, Kaufnebenkosten, Mieten oder kaufen, Auto kaufen/finanzieren/leasen, Auto-Gesamtkosten. Jeder Rechner hat „Was möchtest du berechnen?“ (z. B. nötige Sparrate statt Endkapital), Schieberegler, erweiterte Einstellungen, eine Bandbreite, einen Ergebnissatz, Tabelle (Jahre/Monate, als CSV), „Als Vergleich merken“ und einen Link zum Teilen.
+
+**Interaktive Diagramme**: In Kurs-, Index-, Vergleichs- und Rechner-Diagrammen kann man einen Zeitraum mit der Maus oder dem Finger markieren. Dann erscheinen Veränderung in % und €, Rendite pro Jahr und größter Rückgang. Mit „Hineinzoomen“ wird nur dieser Zeitraum gezeigt, Doppelklick setzt zurück.
 
 Für die Watchlist werden mehrmals täglich automatisch geladen:
 
@@ -46,6 +48,8 @@ Das Tool **kauft und verkauft nichts** und ist keine Anlageberatung. Es zeigt Da
 | `scripts/analyse.py` | Gewinnlinie, F-Score, Prüfprofil, Dividenden, Indexvergleich, Rückblick |
 | `docs/` | Die Webseite (Dashboard) |
 | `docs/rechner.js` | Alle Finanzrechner |
+| `docs/rechner-kern.js` | Gemeinsamer Rechner-Aufbau: Formular, Ergebnis, Diagramm, Steuer- und Sparplan-Berechnung |
+| `docs/diagramm.js` | Markieren, Auswerten und Zoomen in Diagrammen |
 | `docs/start.js` | Startseite |
 | `docs/etf.js` | ETF-Bereich |
 | `docs/darstellung.js` | Einstellungen: Hell/Dunkel, Akzentfarbe, Schrift, Dichte, Startseite |

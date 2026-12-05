@@ -149,7 +149,7 @@ function zeichneVergleich(a, b, range) {
     ] },
     options: {
       maintainAspectRatio: false, animation: false, interaction: { mode: "index", intersect: false },
-      plugins: { legend: { position: "bottom", labels: { boxWidth: 18, boxHeight: 2 } },
+      plugins: { legend: { position: "bottom", labels: { boxWidth: 18, boxHeight: 2 } }, markierung: { art: "prozent" },
         tooltip: { callbacks: { title: (it) => date(it[0].label), label: (it) => `${it.dataset.label}: ${fmtPct(it.parsed.y)}` } } },
       scales: {
         x: { ticks: { maxTicksLimit: 7, callback(v) { const l = this.getLabelForValue(v); return kurz ? l.slice(8, 10) + "." + l.slice(5, 7) + "." : range === "1J" || range === "5J" ? l.slice(5, 7) + "/" + l.slice(2, 4) : l.slice(0, 4); } }, grid: { display: false } },

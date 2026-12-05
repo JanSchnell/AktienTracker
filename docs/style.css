@@ -523,7 +523,7 @@ tr.eigen td { background: color-mix(in srgb, var(--accent) 8%, transparent); fon
 .r-kacheln .k { color: var(--muted); font-size: .78rem; }
 .r-kacheln .v { font-size: 1.25rem; font-weight: 650; margin-top: 2px; }
 .r-kacheln .s { color: var(--muted); font-size: .76rem; margin-top: 2px; }
-.r-chart { height: 320px; }
+.r-chart { height: 320px; position: relative; }
 .r-chart-quer { height: 260px; }
 @media (max-width: 760px) { .r-chart { height: 260px; } }
 .r-tabelle summary, .r-erklaerung summary { cursor: pointer; }
@@ -587,3 +587,41 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 .farbe-name { font-size: .8rem; color: var(--muted); margin-top: 8px; }
 .einst select { min-width: 200px; padding: 7px 10px; }
 @media (max-width: 560px) { .design-wahl { gap: 6px; } .mini-vorschau { height: 56px; } .einst select { width: 100%; } }
+
+/* Rechner: Ziel, Regler, erweiterte Einstellungen, Ergebnis */
+.r-ziel { padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.r-ziel select { font-weight: 650; color: var(--text); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.r-regler { width: 100%; margin: 2px 0 0; height: 18px; cursor: pointer; }
+.r-form label[hidden] { display: none !important; }
+.r-erweitert { border-top: 1px solid var(--line); padding-top: 10px; }
+.r-erweitert summary { color: var(--accent); font-size: .88rem; }
+.r-erweitert[hidden] { display: none; }
+.r-erw-felder { display: grid; gap: 12px; margin-top: 12px; }
+.nur-mobil { display: none; }
+@media (max-width: 860px) { .nur-mobil { display: inline-flex; } .r-form { scroll-margin-top: 64px; } }
+.r-form-fuss { display: flex; justify-content: flex-end; }
+.r-form-fuss .linkbtn { color: var(--muted); font-size: .8rem; text-decoration: none; }
+.r-form-fuss .linkbtn:hover { color: var(--neg); text-decoration: underline; }
+.r-aktionen { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.r-satz { font-size: .95rem; line-height: 1.55; border-left: 3px solid var(--accent); }
+.r-kacheln .card.r-stark { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); background: color-mix(in srgb, var(--accent) 7%, var(--card)); }
+.r-kacheln .v.stark { color: var(--accent); }
+.r-kacheln .v.stark.pos { color: var(--pos); } .r-kacheln .v.stark.neg { color: var(--neg); }
+.r-alt { font-style: italic; }
+.r-ansichten { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.r-vgl-hinweis { margin: 8px 0 0; }
+.r-chart-karte { min-width: 0; }
+
+/* Interaktive Diagramme: Markierung, Zoom, Tipp */
+.mk-info { position: absolute; z-index: 4; max-width: min(420px, calc(100% - 12px)); background: color-mix(in srgb, var(--card) 94%, transparent); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: .8rem; box-shadow: var(--shadow-pop); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.mk-kopf { display: flex; justify-content: space-between; gap: 10px; align-items: center; font-weight: 650; margin-bottom: 4px; }
+.mk-x { border: 0; background: none; color: var(--muted); font-size: 1.1rem; line-height: 1; cursor: pointer; padding: 0 2px; }
+.mk-x:hover { color: var(--neg); }
+.mk-zeile { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; padding: 2px 0; }
+.mk-zeile i { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.mk-zeile > span:first-of-type { color: var(--muted); }
+.mk-aktionen { margin-top: 6px; }
+.mk-aktionen button, .mk-zurueck button { border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; font-size: .76rem; padding: 3px 9px; border-radius: 999px; cursor: pointer; }
+.mk-aktionen button:hover, .mk-zurueck button:hover { border-color: var(--accent); color: var(--accent); }
+.mk-zurueck { position: absolute; z-index: 4; top: 4px; right: 6px; }
+.mk-tipp { position: absolute; z-index: 3; right: 10px; font-size: .72rem; color: var(--muted); background: color-mix(in srgb, var(--card) 85%, transparent); padding: 2px 8px; border-radius: 999px; border: 1px dashed var(--line); pointer-events: none; }

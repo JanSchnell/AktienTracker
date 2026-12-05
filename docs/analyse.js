@@ -197,7 +197,7 @@ function drawIndex(d, art = "verlauf") {
         y: { ticks: { callback: (v) => (r ? fmt(v, 0) : v + " %") } } } } };
   }
   cfg.options = { maintainAspectRatio: false, animation: false, ...cfg.options,
-    plugins: { legend: { position: "bottom", labels: { boxWidth: 12 } }, tooltip: { callbacks: {
+    plugins: { legend: { position: "bottom", labels: { boxWidth: 12 } }, markierung: { art: art === "verlauf" ? "kurs" : "prozent" }, tooltip: { callbacks: {
       title: (it) => (art === "jahre" ? it[0].label : date(it[0].label)),
       label: (it) => `${it.dataset.label}: ${art === "verlauf" ? fmt(it.parsed.y, 1) + " (Start = 100)" : fmtPct(it.parsed.y, 1)}` } } } };
   indexChart = new Chart(el, cfg);

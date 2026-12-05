@@ -945,7 +945,7 @@ function drawQuarters(q, cur) {
       { label: "Op. Marge", data: pc("operative_marge"), borderColor: css("--bar"), backgroundColor: css("--bar"), tension: 0.2 },
       { label: "Nettomarge", data: pc("nettomarge"), borderColor: css("--green"), backgroundColor: css("--green"), tension: 0.2 },
     ] },
-    options: { maintainAspectRatio: false, animation: false, plugins: { legend: { position: "bottom", labels: { boxWidth: 12 } },
+    options: { maintainAspectRatio: false, animation: false, plugins: { legend: { position: "bottom", labels: { boxWidth: 12 } }, markierung: false,
       tooltip: { callbacks: { label: (it) => `${it.dataset.label}: ${fmt(it.parsed.y, 1)} %` } } },
       scales: { x: { grid: { display: false } }, y: { ticks: { callback: (v) => v + " %" } } } },
   }));
@@ -1370,7 +1370,7 @@ function route() {
   if (tab === "vergleich") return renderVergleich(teile[2], teile[3]);
   if (tab === "alarme") return renderAlarme();
   if (tab === "etf") return renderEtfBereich(teile);
-  if (tab === "rechner") return renderRechner(teile[2]);
+  if (tab === "rechner") return renderRechner(teile[2], teile[3]);
   if (tab === "start") return renderStart();
   renderOverview();
   warUebersicht = true;
