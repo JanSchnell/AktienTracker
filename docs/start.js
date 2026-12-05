@@ -161,6 +161,11 @@ function renderStart() {
     </div>
 
     <section class="start-block">
+      <div class="start-titel"><h2>Wissen</h2><a class="small" href="#/wissen">Alle Themen →</a></div>
+      <div class="wissen-chips">${WISSEN.map((w) => `<a class="card wissen-chip" href="#/wissen/${w.id}"><span aria-hidden="true">${w.icon}</span> ${esc(w.titel)}</a>`).join("")}</div>
+    </section>
+
+    <section class="start-block">
       <div class="start-titel"><h2>Rechner</h2><a class="small" href="#/rechner">Alle ${RECHNER.length} Rechner →</a></div>
       <div class="rechner-grid">${beliebt.map((r) => `<a class="card rechner-karte" href="#/rechner/${r.id}"><span class="r-icon" aria-hidden="true">${r.icon}</span>
         <span><strong>${esc(r.titel)}</strong><span class="muted small">${esc(r.kurz)}</span></span></a>`).join("")}</div>

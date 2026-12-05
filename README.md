@@ -2,7 +2,7 @@
 
 Deine Finanzen auf einer Seite: **Aktien** (Watchlist, Ideen, Filter, Investoren, Vergleich, Alarme), **ETFs** und **Finanzrechner**.
 
-Menü: **Start** (Überblick) · **Aktien** · **ETFs** · **Rechner** · **Mehr** (Lexikon, Kaufregeln, Einstellungen). Auf dem Handy steht es als Leiste unten.
+Menü: **Start** (Überblick) · **Aktien** · **ETFs** · **Rechner** · **Mehr** (Wissen, Lexikon, Kaufregeln, Einstellungen). Auf dem Handy steht es als Leiste unten.
 
 **Startseite**: Märkte (DAX, S&P 500, MSCI World, Nasdaq 100, Euro Stoxx 50, Gold, Euro/Dollar) mit Mini-Verlauf und großem Diagramm (1 Monat bis 1 Jahr, markierbar), die Watchlist als Kacheln mit 3-Monats-Verlauf (sortierbar), eine Zeitleiste mit Quartalszahlen und ausgelösten Alarmen sowie „Zuletzt angesehen“ (nur auf dem Gerät gespeichert).
 
@@ -13,6 +13,8 @@ Menü: **Start** (Überblick) · **Aktien** · **ETFs** · **Rechner** · **Mehr
 **Rechner** (laufen nur im Browser, Eingaben bleiben auf dem Gerät): Sparrechner, Entnahmeplan, finanzielle Unabhängigkeit (FIRE), Inflation, Rentenlücke, Dividenden, Abgeltungsteuer & Vorabpauschale, Baufinanzierung, Kaufnebenkosten, Mieten oder kaufen, Auto kaufen/finanzieren/leasen, Auto-Gesamtkosten, dazu Rebalancing (nur kaufen, kaufen und verkaufen oder Sparrate aufteilen), Gesetzliche Rente (netto, mit Abschlägen und Besteuerungsanteil), ETF oder private Rentenversicherung (inklusive Kombination mit Sofortrente), Wie viel Haus kann ich mir leisten? und Firmenwagen (1-%-Regel für Verbrenner, Hybrid, Elektro). Der Sparrechner dient mit Sparrate 0 auch als Zins- und Renditerechner. Jeder Rechner hat „Was möchtest du berechnen?“ (z. B. nötige Sparrate statt Endkapital), Schieberegler, erweiterte Einstellungen, eine Bandbreite, einen Ergebnissatz, Tabelle (Jahre/Monate, als CSV), „Als Vergleich merken“ und einen Link zum Teilen.
 
 **Merkliste auf diesem Gerät**: Über „＋ Wert hinzufügen“, den Stern ☆ im Filter oder „☆ Merken“ in der Kurzansicht lässt sich jede der rund 690 Index-Aktien und jede Idee mit einem Klick merken, ohne GitHub. Gemerkte Werte stehen unter der Watchlist-Tabelle und auf der Startseite, mit der Veränderung seit dem Merken. Für Telegram-Alarme und die volle Analyse bleibt die dauerhafte Aufnahme über GitHub.
+
+**Wissen**: Sechs kurze Artikel mit Beispielen und Links zu den Rechnern: Steuern auf Kapitalerträge (Abgeltungsteuer, Pauschbetrag, Teilfreistellung, Vorabpauschale, Verlusttöpfe, Quellensteuer, mit Beispielrechner Schritt für Schritt), ETFs in fünf Minuten, Zinseszins und Inflation, Altersvorsorge, Risiko und Rebalancing, Immobilie kaufen.
 
 **Interaktive Diagramme**: In Kurs-, Index-, Vergleichs- und Rechner-Diagrammen kann man einen Zeitraum mit der Maus oder dem Finger markieren. Dann erscheinen Veränderung in % und €, Rendite pro Jahr und größter Rückgang. Mit „Hineinzoomen“ wird nur dieser Zeitraum gezeigt, Doppelklick setzt zurück.
 
@@ -54,6 +56,7 @@ Das Tool **kauft und verkauft nichts** und ist keine Anlageberatung. Es zeigt Da
 | `docs/rechner.js` | Alle Finanzrechner |
 | `docs/rechner-mehr.js` | Rebalancing, Gesetzliche Rente, ETF oder Rentenversicherung, Haus leisten, Firmenwagen |
 | `docs/rechner-kern.js` | Gemeinsamer Rechner-Aufbau: Formular, Ergebnis, Diagramm, Steuer- und Sparplan-Berechnung |
+| `docs/wissen.js` | Bereich Wissen (Artikel) |
 | `docs/merkliste.js` | Merkliste auf diesem Gerät (Index-Aktien und Ideen mit einem Klick merken) |
 | `docs/diagramm.js` | Markieren, Auswerten und Zoomen in Diagrammen |
 | `docs/start.js` | Startseite |

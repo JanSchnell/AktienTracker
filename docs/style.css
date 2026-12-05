@@ -697,3 +697,32 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 .r-zeile label { min-width: 0; }
 .r-zeile .r-eingabe input { padding: 7px 8px; }
 .r-text { text-align: left !important; }
+
+/* Wissen */
+.wissen-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 12px; margin-top: 14px; }
+.wissen-karte { display: flex; gap: 12px; color: var(--text); }
+.wissen-karte:hover { text-decoration: none; border-color: var(--accent); }
+.wissen-karte strong { display: block; margin-bottom: 2px; }
+.wissen-seite { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 28px; align-items: start; }
+.wissen-seite-rand { display: grid; gap: 12px; position: sticky; top: 72px; }
+.wissen-seite-rand .card { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; }
+.wissen-inhalt a, .wissen-link { font-size: .85rem; color: var(--text); padding: 3px 0; }
+.wissen-inhalt a:hover, .wissen-link:hover { color: var(--accent); text-decoration: none; }
+.wissen-text h2 { margin-top: 28px; scroll-margin-top: 70px; }
+.wissen-text .lead { font-size: 1.05rem; }
+.wissen-formel, .wissen-bsp { margin: 12px 0; }
+.wissen-formel { border-left: 3px solid var(--accent); }
+.wissen-bsp { background: color-mix(in srgb, var(--accent) 6%, var(--card)); }
+.wissen-bsp ol { margin: 8px 0; }
+.wissen-tbl td:first-child, .wissen-tbl th:first-child { text-align: left; white-space: normal; }
+.wissen-tbl { margin: 8px 0; }
+.wissen-rechner-felder { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.wissen-rechner-felder label { display: flex; flex-direction: column; gap: 4px; font-size: .82rem; color: var(--muted); }
+.wissen-rechner-felder select { width: 100%; }
+.wissen-schritte { margin: 14px 0 0; }
+.wissen-schritte li { padding: 2px 0; }
+.wissen-ergebnis { margin-top: 6px; font-size: 1.02rem; }
+.wissen-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.wissen-chip { padding: 8px 14px; color: var(--text); font-size: .9rem; border-radius: 999px; }
+.wissen-chip:hover { text-decoration: none; border-color: var(--accent); }
+@media (max-width: 900px) { .wissen-seite { grid-template-columns: 1fr; } .wissen-seite-rand { position: static; } }
