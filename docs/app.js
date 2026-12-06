@@ -490,6 +490,7 @@ async function renderDetail(sym) {
     drawPrice(d, b.dataset.r);
   }));
   if (f && f.quartale && f.quartale.length) drawQuarters(f.quartale, cur);
+  if (f && (f.sec_quartale || []).length >= 8) drawSecLang(f.sec_quartale);
   drawExtras(d);
 }
 
@@ -654,12 +655,25 @@ function urteilSection(w, f) {
     <p class="muted small">Der Score wird nach festen Regeln aus den heutigen Zahlen berechnet. Was er nicht sieht, sind Produkte, Wettbewerb und Management. Er ist keine Prognose und keine Kaufempfehlung.</p>`;
 }
 
+// Ergebnis der Plausibilitätsregeln und des Abgleichs mit der SEC
+function datencheckBox(f) {
+  const h = f.datencheck || [];
+  const sec = (f.sec_quartale || []).length > 0;
+  if (!h.length) return sec ? `<p class="muted small">✓ Datencheck: Quartalsumsätze von Yahoo und SEC stimmen auf 10 % überein, keine auffälligen Sprünge.</p>` : "";
+  return `<div class="note small"><strong>Datencheck: bitte genauer hinschauen</strong><ul class="clean" style="margin:4px 0 0">${h.map((x) => `<li>${esc(x.text)}</li>`).join("")}</ul></div>`;
+}
+
 function businessSection(f, cur) {
   const q = f.quartale || [];
   const jahrBasis = f.ampel && f.ampel.basis === "jahr";
   return `
     ${f.berichtsrhythmus ? `<p class="muted small">${esc(f.berichtsrhythmus)}.${jahrBasis ? " Yahoo liefert hier keine Zwischenzahlen, deshalb bewertet die Ampel das letzte volle Geschäftsjahr und nicht das letzte Halbjahr." : ""}</p>` : ""}
+    ${datencheckBox(f)}
     ${yearsSection(f, cur)}
+    ${(f.sec_quartale || []).length >= 8 ? `
+    <h3 class="sub-h">Zehn Jahre Quartalszahlen <span class="muted small">(US-Börsenaufsicht SEC)</span></h3>
+    <div class="card"><div class="chart-box"><canvas id="cSec"></canvas></div>
+      <p class="muted small" style="margin:8px 0 0">Balken: Umsatz je Quartal. Linie: Gewinn je Aktie (verwässert, rechte Achse). Das vierte Quartal ist Geschäftsjahr minus die ersten drei, beim Gewinn je Aktie deshalb nur ungefähr.</p></div>` : ""}
     ${q.length ? `
     <h3 class="sub-h">Quartale</h3>
     <div class="grid two">
@@ -673,10 +687,10 @@ function businessSection(f, cur) {
         <td>${date(e.periode)}</td><td>${big(e.umsatz)}</td>
         <td class="${cls(e.umsatz_yoy)}">${fmtPct(e.umsatz_yoy)}</td><td class="${cls(e.umsatz_qoq)}">${fmtPct(e.umsatz_qoq)}</td>
         <td>${fmtRatio(e.bruttomarge)}</td><td>${fmtRatio(e.operative_marge)}</td>
-        <td class="${cls(e.nettogewinn)}">${big(e.nettogewinn)}</td><td>${fmt(e.eps)}</td>
+        <td class="${cls(e.nettogewinn)}">${big(e.nettogewinn)}</td><td>${fmt(e.eps)}${e.eps_quelle === "SEC" ? `<sup class="muted" title="Von der SEC, Yahoo hatte keinen Wert">SEC</sup>` : ""}</td>
         <td class="${cls(e.eps_yoy)}">${fmtPct(e.eps_yoy)}</td><td class="${cls(e.fcf)}">${big(e.fcf)}</td></tr>`).join("")}</tbody>
     </table></div>
-    <p class="muted small">Beträge in ${esc(f.bilanzwaehrung || cur)} laut Yahoo Finance. „vs. Vorjahr“ vergleicht mit demselben Quartal ein Jahr zuvor, „vs. Vorquartal“ mit dem Quartal direkt davor.</p>` : ""}`;
+    <p class="muted small">Beträge in ${esc(f.bilanzwaehrung || cur)} laut ${q[q.length - 1].quelle === "SEC" ? "SEC" : "Yahoo Finance"}${q.some((e) => e.eps_quelle || e.umsatz_yoy_quelle || e.eps_yoy_quelle) ? ", fehlende Werte von der SEC (hochgestellt markiert bzw. Vorjahresvergleich)" : ""}. „vs. Vorjahr“ vergleicht mit demselben Quartal ein Jahr zuvor, „vs. Vorquartal“ mit dem Quartal direkt davor.</p>` : ""}`;
 }
 
 const PROFIL_GRUPPEN = [
@@ -991,6 +1005,26 @@ function drawQuarters(q, cur) {
     options: { maintainAspectRatio: false, animation: false, plugins: { legend: { position: "bottom", labels: { boxWidth: 12 } }, markierung: false,
       tooltip: { callbacks: { label: (it) => `${it.dataset.label}: ${fmt(it.parsed.y, 1)} %` } } },
       scales: { x: { grid: { display: false } }, y: { ticks: { callback: (v) => v + " %" } } } },
+  }));
+}
+
+function drawSecLang(sq) {
+  const el = document.getElementById("cSec");
+  if (!el) return;
+  chartDefaults();
+  const labels = sq.map((e) => { const d = new Date(e.ende); return "Q" + (Math.floor(d.getMonth() / 3) + 1) + " " + String(d.getFullYear()).slice(2); });
+  const scale = Math.max(...sq.map((e) => Math.abs(e.umsatz || 0))) >= 1e9 ? 1e9 : 1e6;
+  charts.push(new Chart(el, {
+    data: { labels, datasets: [
+      { type: "bar", label: `Umsatz (${scale === 1e9 ? "Mrd." : "Mio."} USD)`, data: sq.map((e) => (e.umsatz == null ? null : e.umsatz / scale)), backgroundColor: css("--accent"), yAxisID: "y", order: 2 },
+      { type: "line", label: "Gewinn je Aktie (USD)", data: sq.map((e) => e.eps), borderColor: css("--green"), backgroundColor: css("--green"), yAxisID: "y2", tension: 0.2, pointRadius: 2, order: 1 },
+    ] },
+    options: { maintainAspectRatio: false, animation: false, plugins: { legend: { position: "bottom", labels: { boxWidth: 12 } }, markierung: false,
+      tooltip: { callbacks: { label: (it) => {
+        const e = sq[it.dataIndex], yoy = it.datasetIndex === 0 ? e.umsatz_yoy : e.eps_yoy;
+        return `${it.dataset.label}: ${fmt(it.parsed.y, 2)}${yoy != null ? ` (${fmtPct(yoy, 0)} zum Vorjahr)` : ""}`; } } } },
+      scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 10 } }, y: { ticks: { callback: (v) => fmt(v, 0) } },
+        y2: { position: "right", grid: { display: false }, ticks: { callback: (v) => fmt(v, 2) } } } },
   }));
 }
 

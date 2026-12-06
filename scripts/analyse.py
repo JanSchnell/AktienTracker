@@ -122,6 +122,17 @@ def sec_quartale(facts, max_quartale=48):
         out.append({"ende": ende, "umsatz": u[0] if u else None, "eps": round(e[0], 3) if e else None,
                     "op": o[0] if o else None, "gemeldet": gem})
     # Vorjahresquartal: Ende 350-380 Tage früher
+    return _vorjahr(out)[-max_quartale:]
+
+
+def sec_aus_kompakt(zeilen):
+    """Zwischenspeicher [ende, umsatz Mio., eps, op Mio., gemeldet] wieder in die Form von sec_quartale bringen."""
+    out = [{"ende": z[0], "umsatz": None if z[1] is None else z[1] * 1e6, "eps": z[2],
+            "op": None if z[3] is None else z[3] * 1e6, "gemeldet": z[4]} for z in zeilen]
+    return _vorjahr(out)
+
+
+def _vorjahr(out):
     nach_datum = [(pd.Timestamp(x["ende"]), x) for x in out]
     for d, x in nach_datum:
         vj = next((y for dd, y in nach_datum if 350 <= (d - dd).days <= 380), None)
@@ -130,7 +141,7 @@ def sec_quartale(facts, max_quartale=48):
             x["eps_yoy"] = round((x["eps"] / vj["eps"] - 1) * 100, 1) if x["eps"] is not None and vj["eps"] and vj["eps"] > 0 else None
             if x["op"] is not None and vj["op"] is not None and x["umsatz"] and vj["umsatz"]:
                 x["marge_diff"] = round((x["op"] / x["umsatz"] - vj["op"] / vj["umsatz"]) * 100, 2)
-    return out[-max_quartale:]
+    return out
 
 
 def _splits(hist):
@@ -466,7 +477,10 @@ def signal_rueckblick(close, tr, bench, typ, stufen, jahre_max=20, modus="fest",
            "von": idx[erster].strftime("%Y-%m-%d"), "signale": signale[-60:], "anzahl_gesamt": len(signale),
            "auswertung": auswertung, "durchschnitt": basis, "kompakt": kompakt(signale, basis, anz)}
     if any("ampel_rot" in e for e in signale):
-        ohne_rot = [e for e in signale if not e.get("ampel_rot")]
+        # Gleicher Zeitraum (nur Signale, zu denen damals Quartalszahlen bekannt waren): alle gegen ohne rote Ampel
+        zeitraum = [e for e in signale if "ampel_rot" in e]
+        ohne_rot = [e for e in zeitraum if not e["ampel_rot"]]
+        out["auswertung_ampel_alle"] = [zeile_fuer([e for e in zeitraum if e["stufe"] == k + 1], k) for k in range(anz)]
         out["auswertung_ampel"] = [zeile_fuer([e for e in ohne_rot if e["stufe"] == k + 1], k) for k in range(anz)]
         out["ampel_von"] = next((e["datum"] for e in signale if "ampel_rot" in e), None)
         out["kompakt_ampel"] = kompakt([e for e in signale if "ampel_rot" in e and not e["ampel_rot"]], basis, anz)

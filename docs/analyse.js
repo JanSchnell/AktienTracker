@@ -220,13 +220,14 @@ function signaleSection(x) {
       Gerechnet seit ${date(s.von)} mit dem Rückgang vom ${esc(s.basis)} (Kurse inkl. Dividenden). Verglichen wird mit dem Index im selben Zeitraum und mit dem Durchschnitt aller Tage, also „an irgendeinem Tag gekauft“.</p>
     <div class="ranges" id="sigWahl">${Object.keys(HORIZONT_NAME).map((h) => `<button class="chip" data-sig="${h}">nach ${h.replace("M", " Mon.")}</button>`).join("")}</div>
     <div id="sigTabelle"></div>
+    <div id="sigAmpel"></div>
     <div class="card" style="margin-top:12px">
       <div class="chart-box"><canvas id="cSignale" role="img" aria-label="Kursverlauf mit Kaufsignalen"></canvas></div>
       <p class="muted small" style="margin:8px 0 0">Punkte: Tage, an denen eine Stufe erreicht wurde (Farbe = Stufe). Antippen zeigt das Ergebnis danach. Logarithmische Achse: Gleiche Abstände bedeuten gleiche prozentuale Veränderung.</p>
     </div>
     <div id="sigListe"></div>
     <div class="note small">Ein Rückblick, keine Vorhersage. Deine Watchlist enthält Firmen, die heute bekannt und erfolgreich sind. Bei ihnen hat sich Kaufen nach Rückgängen im Nachhinein oft gelohnt, bei inzwischen verschwundenen Firmen nicht.
-      Die Sperre bei roter Ampel ist hier nicht enthalten, weil alte Quartalszahlen fehlen. Steuern und Gebühren sind nicht berücksichtigt.</div>`;
+      ${s.auswertung_ampel ? "" : "Die Sperre bei roter Ampel ist hier nicht enthalten, weil alte Quartalszahlen fehlen. "}Steuern und Gebühren sind nicht berücksichtigt.</div>`;
 }
 
 function signaleTabelle(s, h) {
@@ -279,6 +280,21 @@ async function rueckblickGesamt() {
   zeichne();
 }
 
+// Mit Ampel-Sperre: gleicher Zeitraum, alle Signale gegen nur die ohne rote Ampel (nach damals gemeldeten Zahlen)
+function signaleAmpel(s, h) {
+  if (!s.auswertung_ampel || !s.auswertung_ampel_alle) return "";
+  const zeilen = s.auswertung_ampel_alle.map((a, i) => {
+    const z = a[h], o = (s.auswertung_ampel[i] || {})[h];
+    if (!z) return "";
+    return `<tr><td>${tierLabel(a.stufe)}</td><td>${z.n}</td><td>${z.vs_durchschnitt != null ? ppZelle(z.vs_durchschnitt, 1) : "–"}<br><span class="small muted">Rendite Median ${fmtPct(z.median, 1)}</span></td>
+      <td>${o ? o.n : 0}</td><td>${o && o.vs_durchschnitt != null ? ppZelle(o.vs_durchschnitt, 1) + `<br><span class="small muted">Rendite Median ${fmtPct(o.median, 1)}</span>` : "–"}</td></tr>`;
+  }).join("");
+  if (!zeilen) return "";
+  return `<details class="card" style="margin-top:12px"><summary><strong>Mit Ampel-Sperre</strong> <span class="muted small">seit ${date(s.ampel_von)}, nach den damals gemeldeten SEC-Quartalszahlen</span></summary>
+    <div class="tbl-wrap" style="margin-top:8px;box-shadow:none"><table><thead><tr><th>Stufe</th><th>alle Signale</th><th>gegenüber Ø aller Tage</th><th>ohne rote Ampel</th><th>gegenüber Ø aller Tage</th></tr></thead><tbody>${zeilen}</tbody></table></div>
+    <p class="muted small">Die nachgebildete Ampel nutzt Umsatz und Gewinn je Aktie zum Vorjahr und die Änderung der operativen Marge, aber keinen Free Cashflow. Prozentpunkte nach ${HORIZONT_NAME[h]}.</p></details>`;
+}
+
 const tierLabel = (n) => `<span class="badge tier-${Math.min(n, 5)}"><i class="stufen-punkt" style="background:${STUFEN_FARBEN[Math.min(n, 5) - 1]}"></i>Stufe ${n}</span>`;
 
 function signaleListe(s, h) {
@@ -299,6 +315,8 @@ function zeigeSignale(d, h) {
   document.querySelectorAll("[data-sig]").forEach((b) => b.classList.toggle("on", b.dataset.sig === h));
   document.getElementById("sigTabelle").innerHTML = signaleTabelle(s, h);
   document.getElementById("sigListe").innerHTML = signaleListe(s, h);
+  const amp = document.getElementById("sigAmpel");
+  if (amp) amp.innerHTML = signaleAmpel(s, h);
 }
 
 function drawSignale(d) {

@@ -610,7 +610,75 @@ def officers(info):
     return out
 
 
-def fundamentals(t, info, hist=None):
+def sec_abgleich(out, sec, info):
+    """SEC-Quartalszahlen (nur US-Werte) einbauen und mit Yahoo abgleichen:
+    fehlenden Gewinn je Aktie und Vorjahresvergleiche ergänzen, Abweichungen über 10 % melden."""
+    hinweise = out.setdefault("datencheck", [])
+    if not sec:
+        return
+    out["sec_quartale"] = [{k: x.get(k) for k in ("ende", "umsatz", "eps", "umsatz_yoy", "eps_yoy", "marge_diff", "gemeldet")} for x in sec[-40:]]
+    q = out.get("quartale") or []
+    if not q:
+        # Yahoo liefert keine Quartale: die letzten sechs von der SEC zeigen
+        for x in sec[-6:]:
+            u, o = x.get("umsatz"), x.get("op")
+            q.append({"periode": x["ende"], "umsatz": u, "eps": x.get("eps"), "operatives_ergebnis": o,
+                      "operative_marge": o / u if u and o is not None else None, "bruttogewinn": None, "bruttomarge": None,
+                      "nettogewinn": None, "nettomarge": None, "fcf": None, "umsatz_yoy": x.get("umsatz_yoy"),
+                      "eps_yoy": x.get("eps_yoy"), "quelle": "SEC"})
+        out["quartale"] = q
+        return
+    ccy_ok = (info.get("financialCurrency") or "USD") == "USD"
+    nach_datum = [(pd.Timestamp(x["ende"]), x) for x in sec]
+    abweichungen = []
+    for e in q:
+        d = pd.Timestamp(e["periode"])
+        x = next((y for dd, y in nach_datum if abs((d - dd).days) <= 10), None)
+        if not x:
+            continue
+        if e.get("eps") is None and x.get("eps") is not None:
+            e["eps"], e["eps_quelle"] = x["eps"], "SEC"
+        for k in ("umsatz_yoy", "eps_yoy"):
+            if e.get(k) is None and x.get(k) is not None:
+                e[k] = x[k]
+                e[k + "_quelle"] = "SEC"
+        if ccy_ok and e.get("umsatz") and x.get("umsatz"):
+            abw = (e["umsatz"] / x["umsatz"] - 1) * 100
+            if abs(abw) > 10:
+                abweichungen.append(f"Quartal bis {d.strftime('%d.%m.%Y')}: Umsatz Yahoo {e['umsatz'] / 1e9:.2f} Mrd., SEC {x['umsatz'] / 1e9:.2f} Mrd. ({abw:+.0f} %)")
+    if abweichungen:
+        hinweise.append({"art": "abgleich", "text": komma("Yahoo und SEC weichen um mehr als 10 % voneinander ab. " + "; ".join(abweichungen[-2:]) + ".")})
+    letzte_y = pd.Timestamp(q[-1]["periode"])
+    neuer = [x for dd, x in nach_datum if (dd - letzte_y).days > 30]
+    if neuer:
+        hinweise.append({"art": "veraltet", "text": f"Bei der SEC gibt es schon Zahlen bis {pd.Timestamp(neuer[-1]['ende']).strftime('%d.%m.%Y')}, Yahoo zeigt sie noch nicht."})
+
+
+def plausibel(out, info):
+    """Einfache Plausibilitätsregeln für die Kennzahlen. Ergebnis: Hinweise für die Webseite, nichts wird verändert."""
+    hinweise = out.setdefault("datencheck", [])
+    q = out.get("quartale") or []
+    if q:
+        alter = (pd.Timestamp.now() - pd.Timestamp(q[-1]["periode"])).days
+        if alter > 200:
+            hinweise.append({"art": "alt", "text": f"Die letzten Quartalszahlen sind vom {pd.Timestamp(q[-1]['periode']).strftime('%d.%m.%Y')}, also {alter // 30} Monate alt."})
+        u = q[-1].get("umsatz_yoy")
+        if u is not None and (u > 150 or u < -60):
+            hinweise.append({"art": "sprung", "text": komma(f"Umsatz {u:+.0f} % zum Vorjahresquartal. So große Sprünge kommen meist von Übernahmen, Abspaltungen oder Datenfehlern.")})
+    fw, kgv = out.get("kgv_erwartet"), out.get("kgv")
+    if fw and kgv and fw > 0 and kgv > 0 and fw < kgv * 0.4:
+        hinweise.append({"art": "kgv", "text": komma(f"Erwartetes KGV ({fw:.1f}) liegt weit unter dem aktuellen ({kgv:.1f}). Entweder wird ein starker Gewinnanstieg erwartet, oder der letzte Gewinn war durch Einmaleffekte gedrückt.")})
+    if fw is not None and 0 < fw < 4:
+        hinweise.append({"art": "kgv", "text": komma(f"Erwartetes KGV {fw:.1f} ist ungewöhnlich niedrig, möglicherweise ein Datenfehler. Im Daten-Score nicht gewertet.")})
+    fin, kurs = info.get("financialCurrency"), info.get("currency")
+    if fin and kurs and fin != kurs and not (fin == "GBP" and kurs == "GBp"):
+        hinweise.append({"art": "waehrung", "text": f"Bilanz in {fin}, Kurs in {kurs}. Kennzahlen aus Bilanz und Kurs zusammen (z. B. Free-Cashflow-Rendite) werden deshalb nicht gewertet."})
+    j = [e for e in out.get("jahre") or [] if e.get("umsatz")]
+    if len(j) >= 2 and j[-2]["umsatz"] and abs(j[-1]["umsatz"] / j[-2]["umsatz"] - 1) > 1.5:
+        hinweise.append({"art": "sprung", "text": f"Jahresumsatz {j[-1]['jahr']} mehr als verdoppelt bzw. stark gefallen gegenüber {j[-2]['jahr']}. Bitte im Geschäftsbericht prüfen."})
+
+
+def fundamentals(t, info, hist=None, sec=None):
     out = {
         "sektor": info.get("sector"),
         "branche": info.get("industry"),
@@ -684,6 +752,11 @@ def fundamentals(t, info, hist=None):
     except Exception:
         pass
 
+    out["datencheck"] = []
+    try:
+        sec_abgleich(out, sec, info)
+    except Exception as ex:
+        print("FEHLER SEC-Abgleich", scrub(ex))
     out["jahre"] = annual(t)
     out.update(eigenes_wachstum(out["quartale"], out["jahre"]))
     out["kgv_historie"] = kgv_historie(out["jahre"], hist, info)
@@ -691,6 +764,8 @@ def fundamentals(t, info, hist=None):
     out["roic"] = letzte["roic"] if letzte else None
     out["bewertung_vergleich"] = bewertungs_vergleich(out, info)
     out["ampel"] = ampel(out) or ampel_jahr(out["jahre"])
+    if out["ampel"] and out["quartale"] and out["quartale"][-1].get("quelle") == "SEC":
+        out["ampel"]["quelle"] = "SEC"
     out["pruefung"] = pruefung(out["jahre"], info, out["sektor"])
     out["management"] = officers(info)
     out["mitarbeiter"] = clean(info.get("fullTimeEmployees"))
@@ -701,6 +776,10 @@ def fundamentals(t, info, hist=None):
     out["insider_anteil"] = clean(info.get("heldPercentInsiders"))
     out["institutionen_anteil"] = clean(info.get("heldPercentInstitutions"))
     out["bilanzwaehrung"] = info.get("financialCurrency")
+    try:
+        plausibel(out, info)
+    except Exception as ex:
+        print("FEHLER Plausibilität", scrub(ex))
     return out
 
 
@@ -1153,9 +1232,9 @@ def kern_item(entry, info, p, f, heiss, rules):
     }
 
 
-def idee_kennzahlen(e, t, hist, info):
+def idee_kennzahlen(e, t, hist, info, state=None):
     try:
-        f = fundamentals(t, info, hist)
+        f = fundamentals(t, info, hist, sec_quartale_holen(e["symbol"], state) if state is not None else None)
         termin_ergaenzen(f, e["symbol"], load_json(CONFIG / "berichte.json", {}) or {}, datetime.now().strftime("%Y-%m-%d"))
         return f
     except Exception as ex:
@@ -1190,7 +1269,7 @@ def scan_universe(watch, rules, profiles, items, state):
             hist = lade_historie(t)
             p = price_block(hist, rules)
             info = t.info or {}
-            f = idee_kennzahlen(e, t, hist, info)
+            f = idee_kennzahlen(e, t, hist, info, state)
             sc, heiss = screen(info, p, f), overheat_level(p, "aktie", rules)
             extra = zusatz({**e, "typ": "aktie"}, hist, info, f, rules, state)
             idee_detail(e, hist, info, p, f, sc, heiss, rules, extra)
@@ -1315,6 +1394,52 @@ def sec_eps_holen(sym, state):
     return punkte
 
 
+def sec_quartale_holen(sym, state):
+    """Quartalszahlen von der SEC (companyfacts, nur US-Werte), eine Woche zwischengespeichert.
+    Im Zwischenspeicher kompakt: [ende, umsatz in Mio., eps, operatives Ergebnis in Mio., gemeldet]."""
+    if "." in sym or sym.startswith("^"):
+        return None
+    cache = state.setdefault("quartale_sec", {})
+    alt = cache.get(sym)
+    if alt and alt.get("stand", "") >= (datetime.now() - timedelta(days=7)).strftime("%Y-%m-%d"):
+        return analyse.sec_aus_kompakt(alt.get("q") or [])
+    cik = sec_cik(sym)
+    if not cik:
+        return None
+    try:
+        q = analyse.sec_quartale(sec_get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json"))
+    except Exception as ex:
+        print("FEHLER SEC-Quartale", sym, scrub(ex))
+        return analyse.sec_aus_kompakt(alt.get("q") or []) if alt else None
+    mio = lambda v: None if v is None else round(v / 1e6, 1)
+    cache[sym] = {"stand": datetime.now().strftime("%Y-%m-%d"),
+                  "q": [[x["ende"], mio(x["umsatz"]), x["eps"], mio(x["op"]), x["gemeldet"]] for x in q]}
+    return q
+
+
+def ampel_historie(sec):
+    """Funktion datum -> True (rote Ampel), False, None (keine Zahlen): nach den Quartalszahlen, die an diesem Tag
+    schon gemeldet waren (höchstens 200 Tage alt). Wie die heutige Ampel, aber mit Margenänderung zum Vorjahr
+    und ohne Free Cashflow, weil die SEC-Daten dafür nicht reichen."""
+    punkte = []
+    for x in sec or []:
+        if x.get("umsatz_yoy") is None and x.get("eps_yoy") is None:
+            continue
+        farbe = ampel_wertung(x.get("umsatz_yoy"), x.get("eps_yoy"), x.get("marge_diff"), None)["farbe"]
+        punkte.append((pd.Timestamp(x["gemeldet"]), farbe == "rot"))
+    punkte.sort()
+    if len(punkte) < 8:
+        return None
+    daten = [d for d, _ in punkte]
+
+    def rot(tag):
+        i = bisect.bisect_right(daten, tag) - 1
+        if i < 0 or (tag - daten[i]).days > 200:
+            return None
+        return punkte[i][1]
+    return rot
+
+
 def benchmarks_laden():
     for b in analyse.BENCHMARKS:
         try:
@@ -1333,7 +1458,8 @@ def zusatz(entry, hist, info, f, rules, state, insider=None):
     b = analyse.benchmark_fuer(sym, info.get("currency"))
     teile = [
         ("index", lambda: analyse.index_vergleich(tr, BENCH.get(b), b)),
-        ("signale", lambda: analyse.signal_rueckblick(hist["Close"], tr, BENCH.get(b), typ, rules["stufen"])),
+        ("signale", lambda: analyse.signal_rueckblick(hist["Close"], tr, BENCH.get(b), typ, rules["stufen"],
+                                                      ampel_rot=ampel_historie((f or {}).get("sec_quartale")))),
     ]
     if f:
         teile += [
@@ -1372,7 +1498,7 @@ def process_ticker(entry, rules, state, meldungen, profiles, politik):
         info = {}
 
     is_etf = entry.get("typ") == "etf"
-    f = None if is_etf else fundamentals(t, info, hist)
+    f = None if is_etf else fundamentals(t, info, hist, sec_quartale_holen(sym, state))
     if f:
         termin_ergaenzen(f, sym, load_json(CONFIG / "berichte.json", {}) or {}, datetime.now().strftime("%Y-%m-%d"))
     ins = [] if is_etf else insider_trades(t)
