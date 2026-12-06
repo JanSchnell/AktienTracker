@@ -96,7 +96,8 @@ jobs:
           git diff --cached --quiet || git commit -m "Zustand/Watchlist aktualisiert"
           ok=0
           for i in 1 2 3; do
-            if git pull --rebase -q && git push -q; then ok=1; break; fi
+            # -X theirs: Bei Konflikten (z. B. ein anderer Lauf hat kurz vorher gespeichert) gewinnt der Stand dieses neueren Laufs
+            if git pull --rebase -X theirs -q && git push -q; then ok=1; break; fi
             git rebase --abort 2>/dev/null || true
             sleep $((i * 5))
           done
