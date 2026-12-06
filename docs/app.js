@@ -439,7 +439,7 @@ async function renderDetail(sym) {
     ["quellen", "Quellen", "Quellen & Links", sourcesSection(w, f, d.profil)],
   ].filter((s) => s && s[3]);
 
-  $app.innerHTML = `<div class="detail-layout">${detailRand(w, sections)}<div class="detail-inhalt" id="oben">
+  $app.innerHTML = `<div class="detail-inhalt" id="oben">
     <div class="head">
       <div>
         <h1>${esc(w.langname || w.name)}</h1>
@@ -459,9 +459,9 @@ async function renderDetail(sym) {
       Kein Verkaufssignal. Regeln und Hintergrund unter <a href="#/regeln">Kaufregeln</a>.</div>` : ""}
     <nav class="secnav">${sections.map(([id, nav]) => `<button class="chip" data-goto="s-${id}">${nav}</button>`).join("")}</nav>
     ${sections.map(([id, , titel, body]) => `<section id="s-${id}"><h2>${titel}</h2>${body}</section>`).join("")}
-  </div></div>`;
+  </div>`;
 
-  // Sprung zu Abschnitten (Chips, Seitenleiste, Überblick-Karten); Begriffe in den Karten öffnen weiter ihre Erklärung
+  // Sprung zu Abschnitten (Chips, Überblick-Karten); Begriffe in den Karten öffnen weiter ihre Erklärung
   const springen = (b, ev) => {
     if (ev.target.closest(".term, a, .linkbtn")) return;
     if (b.dataset.goto === "oben") window.scrollTo({ top: 0, behavior: "smooth" });

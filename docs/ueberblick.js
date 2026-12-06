@@ -1,7 +1,7 @@
 "use strict";
 
 // Detailseite: Überblick oben (Daten-Score, Kaufstufe, letzte Zahlen, Bewertung, dafür/dagegen)
-// und Seitenleiste für breite Bildschirme (Abschnitte mit Markierung beim Scrollen, Watchlist zum Springen).
+// und Markierung des aktuellen Abschnitts in der Chip-Leiste beim Scrollen.
 
 // Platz in der Watchlist nach Daten-Score (nur Aktien mit Score)
 function watchlistRang(sym) {
@@ -80,32 +80,15 @@ function ueberblick(w, f, x, p) {
   return `<div class="ub-grid n${karten.length}">${karten.join("")}</div>${ubDafuerDagegen(w, p)}`;
 }
 
-// ---------------------------------------------------------------- Seitenleiste
-
-function detailRand(w, sections) {
-  const werte = (OV.werte || []).slice().sort((a, b) => (b.screen ? b.screen.score : -1) - (a.screen ? a.screen.score : -1));
-  return `<aside class="detail-rand" aria-label="Abschnitte">
-    <div class="rand-kopf">Abschnitte</div>
-    <nav class="rand-nav">
-      <button type="button" data-goto="oben" class="aktiv">Überblick</button>
-      ${sections.map(([id, nav]) => `<button type="button" data-goto="s-${id}">${nav}</button>`).join("")}
-    </nav>
-    ${werte.length > 1 ? `<div class="rand-kopf">Watchlist</div>
-    <nav class="rand-werte">${werte.map((x) => `<a href="#/wert/${encodeURIComponent(x.symbol)}"${x.symbol === w.symbol ? ' class="aktiv" aria-current="page"' : ""}>
-      <span class="rw-name">${esc(x.name)}</span><span class="rw-zahl ${cls(x.tag_pct)}">${fmtPct(x.tag_pct, 1)}</span>${x.screen && x.screen.score != null ? urteilBadge(x.screen.score) : `<span class="urteil">–</span>`}</a>`).join("")}</nav>` : ""}
-  </aside>`;
-}
-
-// Aktiven Abschnitt in Seitenleiste und Chip-Leiste markieren
+// Aktiven Abschnitt in der Chip-Leiste markieren
 let ubLetzter = null;
 function ubMarkieren() {
   const secs = [...document.querySelectorAll("#app section[id^='s-']")];
   if (!secs.length) return;
   let aktiv = "oben";
   secs.forEach((s) => { if (s.getBoundingClientRect().top < 150) aktiv = s.id; });
-  if (aktiv === ubLetzter && document.querySelector(`.rand-nav [data-goto="${aktiv}"].aktiv`)) return;
+  if (aktiv === ubLetzter) return;
   ubLetzter = aktiv;
-  document.querySelectorAll(".rand-nav [data-goto]").forEach((b) => b.classList.toggle("aktiv", b.dataset.goto === aktiv));
   const chips = document.querySelector(".secnav");
   if (chips) {
     let gewaehlt = null;

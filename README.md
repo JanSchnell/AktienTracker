@@ -29,7 +29,7 @@ Für die Watchlist werden mehrmals täglich automatisch geladen:
 - **Insider-Trades** (US-Werte): Manager, die eigene Aktien kaufen oder verkaufen
 - **13F-Filings großer Investoren**: Berkshire Hathaway, Pershing Square (Ackman), Duquesne (Druckenmiller) usw. Neu, aufgestockt, reduziert, verkauft
 - **Unternehmensprofile**: Was macht die Firma, wie verdient sie Geld, Burggraben, Markt, Pläne, CEO, Management, Gegenargumente (`config/profiles/`)
-- **Überblick** oben auf jeder Detailseite: vier Karten (Daten-Score mit Bausteinen und Platz in der Watchlist, Kaufstufe, letzte Zahlen, Bewertung), „Dafür spricht / Dagegen spricht“ und „Auf einen Blick“ (drei Sätze zu Geschäft, Bewertung und Kurs, immer mit Zahl und Vergleichswert). Abschnitte nach Wichtigkeit geordnet; auf breiten Bildschirmen eine Seitenleiste mit allen Abschnitten (markiert beim Scrollen) und der Watchlist zum direkten Wechseln
+- **Überblick** oben auf jeder Detailseite: vier Karten (Daten-Score mit Bausteinen und Platz in der Watchlist, Kaufstufe, letzte Zahlen, Bewertung), „Dafür spricht / Dagegen spricht“ und „Auf einen Blick“ (drei Sätze zu Geschäft, Bewertung und Kurs, immer mit Zahl und Vergleichswert). Abschnitte nach Wichtigkeit geordnet, die Chip-Leiste oben markiert beim Scrollen den aktuellen Abschnitt
 - **Daten-Score** (0–100): vier Bausteine (Wachstum, Qualität, Bewertung, Bilanz), für Watchlist, Ideen und Index-Aktien gleich berechnet und damit vergleichbar, mit Rang unter den Index-Aktien. Punkte steigen gleichmäßig statt in Stufen. Kurstrend, letzte Zahlen und Kennzahlen-Check stehen daneben, zählen aber nicht mit (sonst sinkt der Score genau dann, wenn eine Kaufstufe erreicht wird)
 - **Was ist eingepreist?** (umgekehrte DCF-Rechnung): Welches Gewinnwachstum der heutige Kurs voraussetzt, bei einstellbarer Wunschrendite, im Vergleich zum bisherigen Wachstum des Gewinns je Aktie
 - **Geldfluss-Diagramm** (Detailseite → Geschäftszahlen): zeigt je Geschäftsjahr als Fluss-Diagramm, wie aus dem Umsatz über Herstellungs-, Forschungs-, Vertriebs- und Verwaltungskosten, Zinsen und Steuern der Nettogewinn wird, und wohin der operative Cashflow geht (Investitionen, Free Cashflow, Dividenden, Aktienrückkäufe, Rest). Die Breite jedes Bands entspricht dem Betrag.
@@ -71,7 +71,7 @@ Das Tool **kauft und verkauft nichts** und ist keine Anlageberatung. Es zeigt Da
 | `docs/wissen.js` | Bereich Wissen (Artikel) |
 | `docs/merkliste.js` | Merkliste auf diesem Gerät (Index-Aktien und Ideen mit einem Klick merken) |
 | `docs/diagramm.js` | Markieren, Auswerten und Zoomen in Diagrammen |
-| `docs/ueberblick.js` | Detailseite: Überblick-Karten oben und Seitenleiste |
+| `docs/ueberblick.js` | Detailseite: Überblick-Karten oben |
 | `docs/watchlist.js` | Watchlist: Schnellfilter, Branchenauswahl, Kachelansicht |
 | `docs/geldfluss.js` | Geldfluss-Diagramm (Umsatz → Gewinn, Cashflow → Verwendung) |
 | `docs/start.js` | Startseite |
