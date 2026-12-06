@@ -119,6 +119,7 @@ function renderStart() {
         <a href="#/watchlist"><strong>${werte.length}</strong><span>Werte</span></a>
         <a href="#/watchlist" class="${inStufe.length ? "hervor" : ""}"><strong>${inStufe.length}</strong><span>in Kaufstufe</span></a>
         <a href="#/alarme"><strong>${alarmeAktiv}</strong><span>Alarme aktiv</span></a>
+        ${depotKurz()}
       </div>
     </div>
 

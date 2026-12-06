@@ -14,6 +14,8 @@ Menü: **Start** (Überblick) · **Aktien** · **ETFs** · **Rechner** · **Mehr
 
 **Merkliste auf diesem Gerät**: Über „＋ Wert hinzufügen“, den Stern ☆ im Filter oder „☆ Merken“ in der Kurzansicht lässt sich jede der rund 690 Index-Aktien und jede Idee mit einem Klick merken, ohne GitHub. Gemerkte Werte stehen unter der Watchlist-Tabelle und auf der Startseite, mit der Veränderung seit dem Merken. Für Telegram-Alarme und die volle Analyse bleibt die dauerhafte Aufnahme über GitHub.
 
+**Mein Depot** (Aktien → Mein Depot): Käufe, Verkäufe und Dividenden von Hand oder als CSV-Datei der Bank einlesen (Datum, Symbol oder ISIN, Art, Stück, Kurs, Betrag, Gebühren; Vorlage zum Herunterladen). Zeigt Depotwert, Einstand (Durchschnittsmethode), Gewinn, realisierte Gewinne, erhaltene und erwartete Dividenden, die Aufteilung und wie sich Käufe in einer Kaufstufe seitdem im Vergleich zu den übrigen Käufen entwickelt haben. Die Daten liegen **nur im Browser** (localStorage), nie auf GitHub; Sicherung über „Als CSV sichern“. Stückzahlen erscheinen auch im Dividendenkalender, auf der Detailseite und auf der Startseite.
+
 **Wissen**: Sechs kurze Artikel mit Beispielen und Links zu den Rechnern: Steuern auf Kapitalerträge (Abgeltungsteuer, Pauschbetrag, Teilfreistellung, Vorabpauschale, Verlusttöpfe, Quellensteuer, mit Beispielrechner Schritt für Schritt), ETFs in fünf Minuten, Zinseszins und Inflation, Altersvorsorge, Risiko und Rebalancing, Immobilie kaufen.
 
 **Interaktive Diagramme**: In Kurs-, Index-, Vergleichs- und Rechner-Diagrammen kann man einen Zeitraum mit der Maus oder dem Finger markieren. Dann erscheinen Veränderung in % und €, Rendite pro Jahr und größter Rückgang. Mit „Hineinzoomen“ wird nur dieser Zeitraum gezeigt, Doppelklick setzt zurück.
