@@ -751,3 +751,10 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 .depot-form label[hidden] { display: none; }
 .chip.klein { padding: 2px 8px; font-size: .75rem; }
 .depot-tbl th:first-child, .depot-tbl td:first-child { text-align: left; }
+
+/* Große Monitore: Inhalt nutzt mehr Breite, Schrift und Diagramme wachsen etwas mit */
+@media (min-width: 1500px) { :root { --zoom: 1.04; } .wrap { max-width: 1320px; padding-inline: 24px; } }
+@media (min-width: 1800px) { :root { --zoom: 1.08; } .wrap { max-width: 1440px; } .chart-box { height: 400px; } .chart-box.sm { height: 280px; } .r-chart { height: 380px; } }
+@media (min-width: 2300px) { :root { --zoom: 1.18; } .wrap { max-width: 1680px; } .chart-box { height: 460px; } .chart-box.sm { height: 320px; } .r-chart { height: 440px; } }
+/* Niedrige Fenster (Laptop quer, kleines Browserfenster): Diagramme nicht höher als der Bildschirm */
+@media (min-width: 761px) and (max-height: 760px) { .chart-box { height: min(340px, 52vh); } .r-chart { height: min(320px, 50vh); } }

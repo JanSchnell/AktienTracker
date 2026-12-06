@@ -111,7 +111,7 @@ function mkInfo(chart, o) {
       <button type="button" class="mk-x" aria-label="Markierung entfernen">×</button></div>
     ${zeilen.join("") || `<div class="muted small">Keine auswertbaren Werte im Zeitraum.</div>`}
     <div class="mk-aktionen"><button type="button" class="mk-zoom-btn">🔍 Hineinzoomen</button></div>`;
-  box.querySelector(".mk-x").onclick = (ev) => { ev.stopPropagation(); mkLeeren(chart); };
+  box.querySelector(".mk-x").onclick = (ev) => { ev.stopPropagation(); box.remove(); mkLeeren(chart); };
   box.querySelector(".mk-zoom-btn").onclick = (ev) => { ev.stopPropagation(); mkZoom(chart, i0, i1); };
   ["pointerdown", "pointerup", "click"].forEach((t) => box.addEventListener(t, (ev) => ev.stopPropagation()));
 }
@@ -120,7 +120,7 @@ function mkLeeren(chart) {
   const st = chart.$mk; if (!st) return;
   st.a = st.b = null; st.fertig = false;
   mkEntfernen(chart, "mk-info");
-  chart.draw();
+  if (chart.canvas) chart.draw();
 }
 
 function mkZoom(chart, i0, i1) {
@@ -225,7 +225,8 @@ const markierungPlugin = {
       ctx.restore();
     }
   },
-  afterDestroy(chart) {
+  // vor dem Abbau: hier gibt es chart.canvas noch, danach ist es null und die Kästen blieben stehen
+  beforeDestroy(chart) {
     const st = chart.$mk; if (!st) return;
     const c = chart.canvas;
     if (c) {
