@@ -6,7 +6,7 @@ Menü: **Start** (Überblick) · **Aktien** · **ETFs** · **Rechner** · **Mehr
 
 **Startseite**: Märkte (DAX, S&P 500, MSCI World, Nasdaq 100, Euro Stoxx 50, Gold, Euro/Dollar) mit Mini-Verlauf und großem Diagramm (1 Monat bis 1 Jahr, markierbar), die Watchlist als Kacheln mit 3-Monats-Verlauf (sortierbar), eine Zeitleiste mit Quartalszahlen und ausgelösten Alarmen sowie „Zuletzt angesehen“ (nur auf dem Gerät gespeichert).
 
-**Watchlist**: Schnellfilter als Knöpfe mit Anzahl (In Kaufstufe, Score ab 70, Kurs rutscht, Zahlen bald, …) und nach Branche, ein Diagramm „Score und Rückgang“ (jeder Wert ein Punkt: rechts großer Rückgang vom Hoch, oben hoher Daten-Score, Farbe = Kaufstufe, Klick öffnet die Analyse), Ansicht als Tabelle oder als Kacheln mit Verlauf und Hinweise (Klumpenrisiko, Budget) in einem Kasten.
+**Watchlist**: Schnellfilter als Knöpfe mit Anzahl (In Kaufstufe, Score ab 70, Kurs rutscht, Zahlen bald, …) sowie eine Auswahlliste für die Branche, Ansicht als Tabelle oder als Kacheln mit Verlauf und Hinweise (Klumpenrisiko, Budget) in einem Kasten.
 
 **Einstellungen** (Regler-Symbol oben rechts): Hell, Dunkel oder automatisch nach Gerät, Akzentfarbe, Schriftgröße, kompakte Abstände und die Startseite. Gilt nur für das jeweilige Gerät. Der Knopf mit Sonne/Mond schaltet schnell zwischen Hell und Dunkel um.
 
@@ -72,7 +72,7 @@ Das Tool **kauft und verkauft nichts** und ist keine Anlageberatung. Es zeigt Da
 | `docs/merkliste.js` | Merkliste auf diesem Gerät (Index-Aktien und Ideen mit einem Klick merken) |
 | `docs/diagramm.js` | Markieren, Auswerten und Zoomen in Diagrammen |
 | `docs/ueberblick.js` | Detailseite: Überblick-Karten oben und Seitenleiste |
-| `docs/watchlist.js` | Watchlist: Schnellfilter, Diagramm Score und Rückgang, Kachelansicht |
+| `docs/watchlist.js` | Watchlist: Schnellfilter, Branchenauswahl, Kachelansicht |
 | `docs/geldfluss.js` | Geldfluss-Diagramm (Umsatz → Gewinn, Cashflow → Verwendung) |
 | `docs/start.js` | Startseite |
 | `docs/etf.js` | ETF-Bereich |

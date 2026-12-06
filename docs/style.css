@@ -826,12 +826,7 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 .wl-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .wl-chips .chip { white-space: nowrap; }
 .wl-n { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 2px; border-radius: 999px; font-size: .72rem; text-align: center; background: color-mix(in srgb, currentColor 14%, transparent); }
-.wl-branchen .chip { font-size: .8rem; padding-top: 3px; padding-bottom: 3px; }
 .wl-hinweise p { margin: 6px 0 0; }
-.wl-karte { margin: 4px 0 12px; }
-.wl-karte > summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
-.wl-karte-box { position: relative; height: 320px; margin-top: 10px; }
-.wl-karte-fuss { margin: 8px 0 0; }
 .wl-ansicht { display: inline-flex; gap: 4px; }
 .wl-gross { grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); margin-bottom: 12px; }
 .wk-stufe { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 24px; }
@@ -840,7 +835,6 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 @media (max-width: 760px) {
   .wl-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; }
   .wl-chips::-webkit-scrollbar { display: none; }
-  .wl-karte-box { height: 280px; }
 }
 
 /* Große Monitore: Inhalt nutzt mehr Breite, Schrift und Diagramme wachsen etwas mit */

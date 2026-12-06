@@ -234,20 +234,13 @@ function renderOverview() {
   const kats = ["Alle", ...new Set(werte.map((w) => w.kategorie))];
   if (!kats.includes(state.kat)) state.kat = "Alle";
   const weg = versteckt().filter((s) => OV.werte.some((w) => w.symbol === s)).length;
-  const karteOffen = store.get("wlKarte", true);
 
   $app.innerHTML = `
     ${schnellChips(werte, kats)}
     ${hinweiseZusammen([klumpenHinweis(werte), budgetHinweis(werte)])}
-    <details class="card wl-karte" id="wlKarteBox" ${karteOffen ? "open" : ""}>
-      <summary><strong>Score und Rückgang</strong> <span class="muted small">jeder Punkt ein Wert, Klick öffnet die Analyse</span></summary>
-      <div class="wl-karte-box" id="wlKarte"><canvas id="cWl"></canvas></div>
-      <p class="muted small" id="wlKarteLeer" hidden>Für die gewählten Werte gibt es keinen Daten-Score (z. B. ETFs).</p>
-      <p class="muted small wl-karte-fuss">Rechts: großer Rückgang vom Hoch. Oben: hoher ${term("score", "Daten-Score")} aus Wachstum, Qualität, Bewertung und Bilanz. Farbe = Kaufstufe. Eine Einordnung der Zahlen, keine Kaufempfehlung.</p>
-    </details>
-
     <div class="toolbar filter">
       <input type="search" id="q" placeholder="Suchen: Name, Ticker …" value="${esc(state.q)}">
+      ${katWahl(werte, kats)}
       <select id="sortWahl" class="nur-handy" aria-label="Sortieren nach">
         ${SORT_HANDY.some(([k, a]) => k === state.sort.key && a === state.sort.asc) ? "" : `<option value="" selected>Sortierung …</option>`}
         ${SORT_HANDY.map(([k, a, label], i) => `<option value="${i}" ${k === state.sort.key && a === state.sort.asc ? "selected" : ""}>${label}</option>`).join("")}
@@ -283,13 +276,13 @@ function renderOverview() {
     ${ideenTeaser()}`;
   if (merkliste().length && !BREIT) breitDaten().then(() => { const b = document.getElementById("merkBox"); if (b) b.innerHTML = merkTabelle(); });
 
-  $app.querySelectorAll("[data-kat]").forEach((b) => b.addEventListener("click", () => { state.kat = b.dataset.kat; store.set("kat", state.kat); renderOverview(); }));
+  const kw = document.getElementById("katWahl");
+  if (kw) kw.addEventListener("change", () => { state.kat = kw.value; store.set("kat", state.kat); renderOverview(); });
   $app.querySelectorAll("[data-fokus]").forEach((b) => b.addEventListener("click", () => {
     state.fokus = b.dataset.fokus && state.fokus !== b.dataset.fokus ? b.dataset.fokus : null;
     renderOverview();
   }));
   $app.querySelectorAll("[data-ansicht]").forEach((b) => b.addEventListener("click", () => { state.ansicht = b.dataset.ansicht; store.set("wlAnsicht", state.ansicht); renderOverview(); }));
-  document.getElementById("wlKarteBox").addEventListener("toggle", (ev) => store.set("wlKarte", ev.target.open));
   const aus = document.getElementById("fokusAus");
   if (aus) aus.addEventListener("click", () => { state.fokus = null; renderOverview(); });
   const alle = document.getElementById("showAll");
@@ -334,7 +327,6 @@ function renderRows() {
     if (x == null) return 1; if (y == null) return -1;
     return (x < y ? -1 : x > y ? 1 : 0) * (state.sort.asc ? 1 : -1);
   });
-  if (typeof drawScoreKarte === "function") drawScoreKarte(rows);
   const kb = document.getElementById("kachelBox");
   if (state.ansicht === "kacheln" && kb && typeof wlKacheln === "function") { kb.innerHTML = wlKacheln(rows); return; }
   const tbl = document.getElementById("tbl");
