@@ -2,7 +2,7 @@
 
 Deine Finanzen auf einer Seite, in fünf Bereichen: **Start**, **Aktien** (Watchlist, Mein Depot, Ideen, Filter, Vergleich, Dividenden, Große Investoren, Alarme, Kaufregeln), **ETFs**, **Rechner** und **Wissen** (Artikel und Lexikon). Oben rechts: Hell/Dunkel, Einstellungen und eine **Suche über alles** (Aktien, ETFs, Rechner, Begriffe, Artikel und Seiten; Enter öffnet den ersten Treffer).
 
-Menü: **Start** (Überblick) · **Aktien** · **ETFs** · **Rechner** · **Mehr** (Wissen, Lexikon, Kaufregeln, Einstellungen). Auf dem Handy steht es als Leiste unten.
+Menü: **Start** (Überblick) · **Aktien** · **ETFs** · **Rechner** · **Wissen**. Auf dem Handy steht es als Leiste unten.
 
 **Startseite**: Märkte (DAX, S&P 500, MSCI World, Nasdaq 100, Euro Stoxx 50, Gold, Euro/Dollar) mit Mini-Verlauf und großem Diagramm (1 Monat bis 1 Jahr, markierbar), die Watchlist als Kacheln mit 3-Monats-Verlauf (sortierbar), eine Zeitleiste mit Quartalszahlen und ausgelösten Alarmen sowie „Zuletzt angesehen“ (nur auf dem Gerät gespeichert).
 
