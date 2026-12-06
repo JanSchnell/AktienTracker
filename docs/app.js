@@ -1071,7 +1071,7 @@ function eingepreist(f, cur) {
     store.set("dcf", zustand);
   };
   box.innerHTML = `<div class="card dcf" style="margin:12px 0">
-    <h3>Was ist im Kurs eingepreist?</h3>
+    <h3>${term("eingepreist", "Was ist im Kurs eingepreist?")}</h3>
     <p id="dcfText"></p>
     ${bisher ? `<p class="small">Zum Vergleich: Der Gewinn je Aktie ist in den letzten ${bisher.jahre} Jahren um <strong>${fmtPct(bisher.g * 100, 1)} pro Jahr</strong> gewachsen <span class="muted">(${bisher.quelle})</span>.</p>` : ""}
     <div class="form dcf-form">
