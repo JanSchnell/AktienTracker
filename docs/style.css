@@ -733,3 +733,7 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 
 .mini-zusatz { margin: 8px 0 2px; }
 .mini-bars.zusatz { opacity: .75; }
+
+.dcf-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 10px 0; }
+.dcf-form label { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; }
+.dcf-tbl td.on { font-weight: 700; color: var(--accent); }

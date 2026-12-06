@@ -491,6 +491,7 @@ async function renderDetail(sym) {
   }));
   if (f && f.quartale && f.quartale.length) drawQuarters(f.quartale, cur);
   if (f && (f.sec_quartale || []).length >= 8) drawSecLang(f.sec_quartale);
+  if (f) eingepreist(f, cur);
   drawExtras(d);
 }
 
@@ -576,6 +577,7 @@ function valuationSection(w, f, cur) {
   const bw = f.bilanzwaehrung || cur;
   return `
     ${bewertungTabelle(f, cur)}
+    <div id="dcfBox"></div>
     <div class="grid kv">
       ${kv(term("marktkap", "Börsenwert"), big(f.marktkap) + " " + esc(cur))}
       ${kv(term("roic", "ROIC"), fmtRatio(f.roic), cls(f.roic))}
@@ -1006,6 +1008,86 @@ function drawQuarters(q, cur) {
       tooltip: { callbacks: { label: (it) => `${it.dataset.label}: ${fmt(it.parsed.y, 1)} %` } } },
       scales: { x: { grid: { display: false } }, y: { ticks: { callback: (v) => v + " %" } } } },
   }));
+}
+
+// ------------------------------------------------------------ Was ist eingepreist? (umgekehrte DCF-Rechnung)
+
+// Barwert je 1 € heutigem Gewinn: n Jahre Wachstum g, danach ewig gT, abgezinst mit r
+function dcfVielfaches(g, r, gT, n) {
+  let summe = 0, e = 1;
+  for (let t = 1; t <= n; t++) { e *= 1 + g; summe += e / Math.pow(1 + r, t); }
+  return summe + (e * (1 + gT)) / (r - gT) / Math.pow(1 + r, n);
+}
+// Welches Wachstum steckt im Vielfachen M? Bisektion zwischen −30 % und +80 %
+function dcfWachstum(M, r, gT, n) {
+  let lo = -0.3, hi = 0.8;
+  if (dcfVielfaches(lo, r, gT, n) > M) return { g: lo, grenze: "unten" };
+  if (dcfVielfaches(hi, r, gT, n) < M) return { g: hi, grenze: "oben" };
+  for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (dcfVielfaches(m, r, gT, n) < M) lo = m; else hi = m; }
+  return { g: (lo + hi) / 2 };
+}
+// Bisheriges Wachstum des Gewinns je Aktie: SEC (12 Monate rollierend, bis 10 Jahre), sonst Jahreszahlen
+function bisherigesWachstum(f) {
+  const q = (f.sec_quartale || []).filter((x) => x.eps != null);
+  const ttm = (i) => (i >= 3 ? q.slice(i - 3, i + 1).reduce((a, x) => a + x.eps, 0) : null);
+  if (q.length >= 24) {
+    const ende = q.length - 1, start = Math.max(3, ende - 40), a = ttm(start), b = ttm(ende);
+    const jahre = (new Date(q[ende].ende) - new Date(q[start].ende)) / 3.156e10;
+    if (a > 0 && b > 0 && jahre >= 4) return { g: Math.pow(b / a, 1 / jahre) - 1, jahre: Math.round(jahre), quelle: "SEC" };
+  }
+  const j = (f.jahre || []).filter((x) => x.eps != null);
+  if (j.length >= 3 && j[0].eps > 0 && j[j.length - 1].eps > 0) {
+    const n = j[j.length - 1].jahr - j[0].jahr;
+    if (n >= 2) return { g: Math.pow(j[j.length - 1].eps / j[0].eps, 1 / n) - 1, jahre: n, quelle: "Jahreszahlen" };
+  }
+  return null;
+}
+
+function eingepreist(f, cur) {
+  const box = document.getElementById("dcfBox");
+  if (!box) return;
+  const j = (f.jahre || [])[(f.jahre || []).length - 1] || {};
+  const gleicheWaehrung = !f.bilanzwaehrung || f.bilanzwaehrung === cur;
+  const basen = [];
+  if (f.kgv > 0) basen.push(["gewinn", "Gewinn (KGV)", f.kgv]);
+  if (f.kgv_erwartet > 0) basen.push(["erwartet", "erwarteter Gewinn", f.kgv_erwartet]);
+  if (gleicheWaehrung && j.fcf > 0 && f.marktkap) basen.push(["fcf", "Free Cashflow", f.marktkap / j.fcf]);
+  if (!basen.length) { box.innerHTML = ""; return; }
+  const st = store.get("dcf", {}) || {};
+  const zustand = { basis: basen.some((b) => b[0] === st.basis) ? st.basis : basen[0][0], r: st.r || 9, gT: st.gT ?? 2.5, n: st.n || 10 };
+  const bisher = bisherigesWachstum(f);
+  const ergebnis = () => {
+    const [, bName, M] = basen.find((b) => b[0] === zustand.basis);
+    const r = zustand.r / 100, gT = zustand.gT / 100;
+    const e = dcfWachstum(M, r, gT, zustand.n);
+    const gTxt = e.grenze === "unten" ? "weniger als −30 %" : e.grenze === "oben" ? "mehr als 80 %" : fmtPct(e.g * 100, 1);
+    const was = bName === "Free Cashflow" ? "Free Cashflows" : bName === "erwarteter Gewinn" ? "für nächstes Jahr erwarteten Gewinns" : "Gewinns der letzten 12 Monate";
+    const zellen = [7, 8, 9, 10, 11].map((rr) => { const x = dcfWachstum(M, rr / 100, gT, zustand.n); return `<td${rr === zustand.r ? ' class="on"' : ""}>${x.grenze ? (x.grenze === "oben" ? "> 80 %" : "< −30 %") : fmtPct(x.g * 100, 1)}</td>`; }).join("");
+    box.querySelector("#dcfText").innerHTML = `Heute kostet die Aktie das <strong>${fmt(M, 1)}-Fache</strong> ihres ${was}.
+      Damit Käufer zum heutigen Kurs auf <strong>${fmt(zustand.r, 1)} % Rendite pro Jahr</strong> kommen, müsste dieser ${zustand.n} Jahre lang um <strong>${gTxt} pro Jahr</strong> wachsen, danach um ${fmt(zustand.gT, 1)} %.`;
+    box.querySelector("#dcfZeile").innerHTML = `<td>nötiges Wachstum</td>${zellen}`;
+    box.querySelector("#dcfRw").textContent = fmt(zustand.r, 1) + " %";
+    box.querySelector("#dcfGw").textContent = fmt(zustand.gT, 1) + " %";
+    store.set("dcf", zustand);
+  };
+  box.innerHTML = `<div class="card dcf" style="margin:12px 0">
+    <h3>Was ist im Kurs eingepreist?</h3>
+    <p id="dcfText"></p>
+    ${bisher ? `<p class="small">Zum Vergleich: Der Gewinn je Aktie ist in den letzten ${bisher.jahre} Jahren um <strong>${fmtPct(bisher.g * 100, 1)} pro Jahr</strong> gewachsen <span class="muted">(${bisher.quelle})</span>.</p>` : ""}
+    <div class="form dcf-form">
+      <label>Grundlage<select id="dcfBasis">${basen.map(([k, l, m]) => `<option value="${k}"${k === zustand.basis ? " selected" : ""}>${l} · ${fmt(m, 1)}×</option>`).join("")}</select></label>
+      <label>Gewünschte Rendite: <b id="dcfRw"></b><input type="range" id="dcfR" min="5" max="14" step="0.5" value="${zustand.r}"></label>
+      <label>Wachstum danach: <b id="dcfGw"></b><input type="range" id="dcfGT" min="0" max="4" step="0.5" value="${zustand.gT}"></label>
+      <label>Wachstumsphase<select id="dcfN">${[5, 10, 15].map((n) => `<option value="${n}"${n === zustand.n ? " selected" : ""}>${n} Jahre</option>`).join("")}</select></label>
+    </div>
+    <div class="tbl-wrap" style="box-shadow:none"><table class="plain dcf-tbl"><thead><tr><th>Gewünschte Rendite</th>${[7, 8, 9, 10, 11].map((x) => `<th>${x} %</th>`).join("")}</tr></thead>
+      <tbody><tr id="dcfZeile"></tr></tbody></table></div>
+    <p class="muted small">So funktioniert es: Man rechnet aus, was alle künftigen Gewinne heute wert sind (abgezinst mit der gewünschten Rendite), und sucht das Wachstum, bei dem genau der heutige Kurs herauskommt. Angenommen wird, dass der Gewinn vollständig an die Aktionäre fließen könnte. Banken, Versicherungen und Firmen mit Einmaleffekten passen schlecht in dieses Schema. Eine Rechenhilfe, keine Prognose.</p></div>`;
+  box.querySelector("#dcfBasis").onchange = (ev) => { zustand.basis = ev.target.value; ergebnis(); };
+  box.querySelector("#dcfN").onchange = (ev) => { zustand.n = +ev.target.value; ergebnis(); };
+  box.querySelector("#dcfR").oninput = (ev) => { zustand.r = +ev.target.value; ergebnis(); };
+  box.querySelector("#dcfGT").oninput = (ev) => { zustand.gT = +ev.target.value; ergebnis(); };
+  ergebnis();
 }
 
 function drawSecLang(sq) {
