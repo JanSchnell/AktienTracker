@@ -737,3 +737,9 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 .dcf-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 10px 0; }
 .dcf-form label { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; }
 .dcf-tbl td.on { font-weight: 700; color: var(--accent); }
+
+.div-monate { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.div-monat { padding: 10px 12px; display: flex; flex-direction: column; gap: 3px; }
+.div-monat.leer { opacity: .6; }
+.div-monat-kopf { display: flex; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+.div-tbl th:nth-child(2), .div-tbl td:nth-child(2) { text-align: left; }

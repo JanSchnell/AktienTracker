@@ -75,6 +75,7 @@ function renderStart() {
     const d = daysUntil(w.naechste_zahlen);
     if (d != null && d >= -3 && d <= 45) ereignisse.push({ datum: w.naechste_zahlen, icon: "📊", text: `<strong>${esc(w.name)}</strong> legt Quartalszahlen vor${w.naechste_zahlen_geschaetzt ? " (Datum geschätzt)" : ""}`, h: "#/wert/" + encodeURIComponent(w.symbol) });
   });
+  ereignisse.push(...dividendenEreignisse(werte, -3, 45));
   alarmeNeu.forEach((a) => ereignisse.push({ datum: a.ausgeloest, icon: "🔔", text: `<strong>${esc(name(a.symbol))}</strong>: Alarm ausgelöst, ${esc(alarmBeschreibung(a, ""))}`, h: "#/wert/" + encodeURIComponent(a.symbol) }));
   const heute = new Date().toISOString().slice(0, 10);
   ereignisse.sort((a, b) => (a.datum < b.datum ? -1 : 1));
@@ -152,6 +153,7 @@ function renderStart() {
         <h3>Was ansteht</h3>
         ${kommend.length ? `<div class="zeitleiste">${kommend.map(zeitZeile).join("")}</div>` : `<p class="muted small">In den nächsten 45 Tagen keine Termine.</p>`}
         ${vergangen.length ? `<h4 class="zeit-unter">Zuletzt</h4><div class="zeitleiste vergangen">${vergangen.map(zeitZeile).join("")}</div>` : ""}
+        <p class="small" style="margin:8px 0 0"><a href="#/dividenden">Dividendenkalender →</a></p>
       </section>
       <section class="card">
         <h3>Zuletzt angesehen</h3>

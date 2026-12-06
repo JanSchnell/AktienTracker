@@ -1195,6 +1195,52 @@ def kursrutsch(typ, p, rules):
     return p.get("rueckgang_kurz", 0) >= grenze, grenze
 
 
+def sicher(fn, name):
+    """Teilergebnis berechnen, bei einem Fehler None statt Abbruch des ganzen Werts."""
+    try:
+        return fn()
+    except Exception as ex:
+        print("FEHLER", name, scrub(ex))
+        return None
+
+
+def dividenden_termine(t, info, hist):
+    """Nächster Ex-Tag, Zahltag und Betrag für den Dividendenkalender.
+    Ex-Tag von Yahoo, wenn schon angekündigt, sonst geschätzt aus dem üblichen Abstand der letzten Zahlungen."""
+    if hist is None or "Dividends" not in hist:
+        return None
+    d = analyse.tages_reihe(hist["Dividends"])
+    d = d[d > 0]
+    heute = pd.Timestamp.now().normalize()
+    if d.empty or (heute - d.index[-1]).days > 550:
+        return None
+    letzter = d.index[-1]
+    abstaende = [(b - a).days for a, b in zip(d.index[-9:], d.index[-8:])]
+    abstand = sorted(abstaende)[len(abstaende) // 2] if abstaende else 365
+    pro_jahr = min(12, max(1, round(365 / max(abstand, 1))))
+    betrag = clean(info.get("lastDividendValue")) or float(d.iloc[-1])
+    ex, geschaetzt = None, True
+    roh = info.get("exDividendDate")
+    if roh:
+        x = pd.Timestamp(int(roh), unit="s").normalize()
+        if x > letzter and x >= heute - pd.Timedelta(days=3):
+            ex, geschaetzt = x, False
+    if ex is None and abstand >= 20:
+        ex = letzter + pd.Timedelta(days=abstand)
+        while ex < heute - pd.Timedelta(days=3):
+            ex += pd.Timedelta(days=abstand)
+    zahltag = None
+    try:
+        z = (t.calendar or {}).get("Dividend Date")
+        if z and pd.Timestamp(z) >= heute - pd.Timedelta(days=3):
+            zahltag = pd.Timestamp(z).strftime("%Y-%m-%d")
+    except Exception:
+        pass
+    return {"ex_tag": ex.strftime("%Y-%m-%d") if ex is not None else None, "ex_geschaetzt": geschaetzt,
+            "letzter_ex": letzter.strftime("%Y-%m-%d"), "betrag": round(betrag, 4), "pro_jahr": pro_jahr,
+            "zahltag": zahltag, "waehrung": info.get("currency")}
+
+
 def kern_item(entry, info, p, f, heiss, rules):
     """Gemeinsame Felder für die Analyse-Seite, für Watchlist-Werte und Ideen aus „Entdecken“."""
     stufen = rules["stufen"]
@@ -1517,6 +1563,7 @@ def process_ticker(entry, rules, state, meldungen, profiles, politik):
         "politiker_90t": len(pol_90),
         "screen": None if is_etf else screen(info, p, f),
         "spark": mini_verlauf(hist),
+        "div_termine": sicher(lambda: dividenden_termine(t, info, hist), "Dividendentermine " + sym),
     }
     detail = {"item": item, "historie": history_series(hist), "fundamentaldaten": f, "insider": ins, "insider_bestand": bestand,
               "politiker": pol, "profil": profiles.get(sym), "extra": extra}

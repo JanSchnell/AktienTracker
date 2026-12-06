@@ -22,6 +22,8 @@ const LEXIKON = [
     { id: "fcf_rendite", name: "Free-Cashflow-Rendite", kurz: "Free Cashflow ÷ Börsenwert. Wie viel echtes Geld das Unternehmen im Verhältnis zu seinem Preis erwirtschaftet.",
       text: "Wie eine „Zinsrendite“ des Unternehmens: Was bleibt nach allen Investitionen übrig, im Verhältnis zum Börsenwert? Schwerer zu schönen als der Buchgewinn.",
       faust: "Zum Einordnen: Ein KGV von 25 entspricht einer Gewinnrendite von 4 %. Bei Banken und Versicherungen nicht sinnvoll." },
+    { id: "ex_tag", name: "Ex-Tag", kurz: "Erster Handelstag ohne Anspruch auf die nächste Dividende.", text: "Wer die Aktie am Abend vor dem Ex-Tag im Depot hat, bekommt die Dividende. Am Ex-Tag selbst wird die Aktie ohne Dividende gehandelt, der Kurs fällt deshalb meist ungefähr um den Betrag. Ein Kauf kurz vor dem Ex-Tag bringt also keinen Vorteil, die Dividende wird zudem versteuert." },
+    { id: "zahltag", name: "Zahltag", kurz: "Tag, an dem die Dividende aufs Konto kommt.", text: "Meist einige Tage bis Wochen nach dem Ex-Tag. Die Bank zieht vorher Abgeltungsteuer ab (soweit der Sparer-Pauschbetrag aufgebraucht ist), bei ausländischen Aktien zusätzlich Quellensteuer." },
     { id: "dividende", name: "Dividendenrendite", kurz: "Jährliche Ausschüttung je Aktie ÷ Kurs, in Prozent.",
       text: "3 % bedeutet: Für 1.000 € Aktien gibt es etwa 30 € im Jahr vor Steuern. Fällt der Kurs stark, steigt die Rendite automatisch. Eine sehr hohe Rendite kann deshalb auch ein Warnzeichen sein.",
       faust: "2–5 % ist üblich bei Dividendenwerten. Über 7 % genauer prüfen, ob die Dividende sicher ist. Wachstumsfirmen zahlen oft nichts und investieren stattdessen." },
