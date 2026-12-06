@@ -919,6 +919,9 @@ function chartDefaults() {
   Chart.defaults.color = css("--muted");
   Chart.defaults.borderColor = css("--line");
   Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+  // Achsenschrift wächst mit der Grundschrift (Einstellung und große Monitore)
+  const basis = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  Chart.defaults.font.size = Math.round(12 * basis / 16 * 2) / 2;
 }
 
 const RANGES = [["1W", 7], ["1M", 30], ["1J", 365], ["5J", 1825], ["Max", 1e6]];
