@@ -28,6 +28,17 @@ const steuerAn = (v) => v.steuerArt && v.steuerArt !== "keine";
 const zielIst = (...z) => (v) => z.includes(v.ziel);
 const zielNicht = (...z) => (v) => !z.includes(v.ziel);
 
+// Restwert in % des Listenpreises nach Antrieb, Jahren und Fahrleistung. Angelehnt an DAT-Werte nach 3 Jahren
+// (Benzin/Diesel etwa 61 %, Hybrid 57 %, Elektro 49 %, 2025/26), danach jährlich weniger Wertverlust.
+// Je 5.000 km im Jahr über bzw. unter 15.000 km etwa 2 Prozentpunkte je Jahr weniger bzw. mehr.
+function autoRestwert(antrieb, jahre, km) {
+  const [a, d] = { benzin: [0.827, 0.859], diesel: [0.827, 0.859], hybrid: [0.78, 0.855], elektro: [0.70, 0.837] }[antrieb] || [0.827, 0.859];
+  const basis = a * Math.pow(d, Math.max(0, jahre - 1)) * 100;
+  const kmKorr = -((km - 15000) / 5000) * 2 * jahre;
+  const mitte = Math.min(90, Math.max(8, basis + Math.max(-25, Math.min(10, kmKorr))));
+  return { mitte, von: Math.max(5, mitte - 8), bis: Math.min(95, mitte + 8) };
+}
+
 const RECHNER = [
   // ---------------------------------------------------------------- Sparen & Vermögen
   {
@@ -716,34 +727,46 @@ const RECHNER = [
     id: "autokauf", gruppe: "auto", titel: "Auto: kaufen, finanzieren oder leasen", icon: "🚗",
     kurz: "Was kostet dasselbe Auto über die Haltedauer bar bezahlt, finanziert (auch mit Schlussrate) oder geleast?",
     felder: [
-      feld("preis", "Kaufpreis", 40000, "€", { regler: [5000, 150000, 500] }),
-      feld("jahre", "Haltedauer", 4, "Jahre", { regler: [1, 10, 1] }),
-      feld("restwert", "Restwert nach der Haltedauer", 50, "% des Kaufpreises", { regler: [10, 90, 1], hilfe: "Neuwagen verlieren in 4 Jahren oft 40–55 % ihres Werts" }),
+      feld("preis", "Listenpreis (brutto)", 40000, "€", { regler: [5000, 150000, 500], hilfe: "Neupreis laut Konfigurator, inkl. Ausstattung" }),
+      wahl("antrieb", "Antrieb", "benzin", [["benzin", "Benzin"], ["diesel", "Diesel"], ["hybrid", "Hybrid"], ["elektro", "Elektro"]]),
+      feld("jahre", "Haltedauer bzw. Laufzeit", 4, "Jahre", { regler: [1, 10, 1] }),
+      feld("kmIst", "Fahrleistung pro Jahr", 15000, "km", { regler: [5000, 50000, 1000] }),
+      feld("rabatt", "Nachlass beim Kauf", 8, "%", { regler: [0, 25, 1], hilfe: "Bei Bar- und Finanzierungskauf oft 5–15 % auf den Listenpreis" }),
+      wahl("restwertArt", "Restwert", "schaetzen", [["schaetzen", "schätzen"], ["eigen", "selbst eintragen"]]),
+      feld("restwert", "Restwert nach der Haltedauer", 50, "% des Listenpreises", { regler: [10, 90, 1], wenn: (v) => v.restwertArt === "eigen", hilfe: "Nach 3 Jahren laut DAT etwa: Benziner 59–64 %, E-Autos 47–52 %" }),
       feld("anzahlung", "Finanzierung: Anzahlung", 8000, "€"),
-      feld("zinsF", "Finanzierung: effektiver Zins", 5.9, "%", { regler: [0, 12, 0.1] }),
+      feld("zinsF", "Finanzierung: effektiver Zins", 5.9, "%", { regler: [0, 12, 0.1], hilfe: "Bankkredit meist 4–7 %, Aktionen der Hersteller oft 0–4 %" }),
       feld("schluss", "Finanzierung: Schlussrate", 0, "% des Kaufpreises", { erweitert: true, hilfe: "Ballon- oder Drei-Wege-Finanzierung: niedrigere Raten, am Ende ein großer Betrag" }),
-      feld("leasingRate", "Leasing: Monatsrate", 450, "€", { regler: [100, 2000, 10] }),
-      feld("sonder", "Leasing: Sonderzahlung", 3000, "€"),
-      feld("ueberf", "Leasing: Überführung und Zulassung", 1000, "€", { erweitert: true }),
+      wahl("leasingArt", "Leasing: Monatsrate", "schaetzen", [["schaetzen", "aus Leasingfaktor schätzen"], ["eigen", "Angebot eintragen"]]),
+      feld("leasingFaktor", "Leasing: Gesamt-Leasingfaktor", 0.75, "", { regler: [0.3, 1.5, 0.05], wenn: (v) => v.leasingArt === "schaetzen", hilfe: "(Rate + Sonderzahlung ÷ Monate) ÷ Listenpreis × 100. Durchschnitt 2025 auf Leasingportalen rund 0,6; unter 0,7 sehr gut, bis 1,0 üblich beim Händler" }),
+      feld("leasingRate", "Leasing: Monatsrate laut Angebot", 450, "€", { regler: [50, 2000, 10], wenn: (v) => v.leasingArt === "eigen" }),
+      feld("sonder", "Leasing: Sonderzahlung", 0, "€", { hilfe: "Wird beim Gesamt-Leasingfaktor auf die Monate verteilt, senkt die geschätzte Rate also entsprechend" }),
+      feld("ueberf", "Leasing: Überführung und Zulassung", 1100, "€", { erweitert: true, hilfe: "Meist 900–1.300 €" }),
       feld("leasingExtra", "Leasing: Zusatzkosten pro Monat", 0, "€", { erweitert: true, hilfe: "z. B. Vollkasko-Pflicht, GAP-Versicherung, Wartungspaket" }),
       feld("kmFrei", "Leasing: Freikilometer pro Jahr", 15000, "km", { erweitert: true }),
-      feld("kmIst", "Tatsächlich gefahren pro Jahr", 15000, "km", { erweitert: true }),
-      feld("kmSatz", "Leasing: Preis je Mehrkilometer", 0.12, "€", { erweitert: true }),
+      feld("kmSatz", "Leasing: Preis je Mehrkilometer", 0.1, "€", { erweitert: true, hilfe: "Meist 5–15 Cent" }),
       feld("rendite", "Rendite für nicht ausgegebenes Geld", 3, "%", { regler: [0, 8, 0.1], hilfe: "Was das Geld sonst bringen würde, z. B. Tagesgeld oder ETF" }),
     ],
     rechnen(v) {
       const n = Math.round(v.jahre * 12), rm = monatsZins(v.rendite), wachs = Math.pow(1 + rm, n);
-      const restwert = v.preis * v.restwert / 100, schluss = v.preis * v.schluss / 100;
-      const kredit = Math.max(0, v.preis - v.anzahlung);
+      const kaufpreis = v.preis * (1 - (v.rabatt || 0) / 100);
+      const rwSchaetz = autoRestwert(v.antrieb, v.jahre, v.kmIst);
+      const rwPct = v.restwertArt === "eigen" ? v.restwert : rwSchaetz.mitte;
+      const restwert = v.preis * rwPct / 100, schluss = kaufpreis * v.schluss / 100;
+      const kredit = Math.max(0, kaufpreis - v.anzahlung);
+      const leasingRate = v.leasingArt === "eigen" ? v.leasingRate : Math.max(0, v.preis * v.leasingFaktor / 100 - v.sonder / n);
+      const rateBei = (fk) => Math.max(0, v.preis * fk / 100 - v.sonder / n);
       // Rate mit Schlussrate: Barwert der Schlussrate abziehen
       const rz = v.zinsF / 100 / 12;
       const rateF = rz === 0 ? (kredit - schluss) / n : (kredit - schluss / Math.pow(1 + rz, n)) * rz / (1 - Math.pow(1 + rz, -n));
       const mehrKm = Math.max(0, v.kmIst - v.kmFrei) * v.jahre * v.kmSatz;
       const ende = (start, rate) => { let w = start; for (let m = 0; m < n; m++) w = w * (1 + rm) - rate; return w; };
+      // Ausgangspunkt für alle drei: der Listenpreis als Geld; beim Kauf mit Nachlass bleibt die Differenz angelegt
       const ohneAuto = v.preis * wachs;
-      const bar = ohneAuto - restwert;
+      const bar = ohneAuto - ((v.preis - kaufpreis) * wachs + restwert);
       const fin = ohneAuto - (ende(v.preis - v.anzahlung, rateF) - schluss + restwert);
-      const lea = ohneAuto - (ende(v.preis - v.sonder - v.ueberf, v.leasingRate + v.leasingExtra) - mehrKm);
+      const lea = ohneAuto - (ende(v.preis - v.sonder - v.ueberf, leasingRate + v.leasingExtra) - mehrKm);
+      const faktorIst = v.preis ? (leasingRate + v.sonder / n) / v.preis * 100 : null;
       const liste = [["Bar kaufen", bar], ["Finanzieren", fin], ["Leasen", lea]];
       const best = liste.reduce((a, b) => (b[1] < a[1] ? b : a));
       return {
@@ -751,17 +774,23 @@ const RECHNER = [
         kacheln: [
           ["Bar kaufen", eur(bar), `${eur(bar / n)} pro Monat`, best[0] === "Bar kaufen" ? "pos stark" : ""],
           ["Finanzieren", eur(fin), `Rate ${eur(rateF)}${schluss ? `, Schlussrate ${eur(schluss)}` : ""}`, best[0] === "Finanzieren" ? "pos stark" : ""],
-          ["Leasen", eur(lea), `${eur(lea / n)} pro Monat${mehrKm ? `, davon Mehrkilometer ${eur(mehrKm)}` : ""}`, best[0] === "Leasen" ? "pos stark" : ""],
+          ["Leasen", eur(lea), `Rate ${eur(leasingRate)}${v.leasingArt === "eigen" ? "" : " (geschätzt)"}${mehrKm ? `, Mehrkilometer ${eur(mehrKm)}` : ""}`, best[0] === "Leasen" ? "pos stark" : ""],
           ["Niedrigste Kosten", best[0], `${eur(Math.max(...liste.map((x) => x[1])) - best[1])} weniger als die Variante mit den höchsten Kosten`],
         ],
+        text: `<div class="card r-richtwerte"><h3>Richtwerte für ${eur(v.preis)} Listenpreis</h3><ul class="clean small">
+          <li><strong>Leasingrate</strong> bei ${eur(v.sonder)} Sonderzahlung und ${fmt(v.jahre * 12, 0)} Monaten: sehr gutes Angebot (Faktor 0,6) ca. <strong>${eur(rateBei(0.6))}</strong>, üblich (0,8) ca. <strong>${eur(rateBei(0.8))}</strong>, oberes Ende des Üblichen (1,1) ca. ${eur(rateBei(1.1))}.${v.leasingArt === "eigen" ? ` Dein Angebot entspricht einem Gesamt-Leasingfaktor von <strong>${fmt(faktorIst, 2)}</strong>.` : ""}</li>
+          <li><strong>Restwert</strong> nach ${fmt(v.jahre, 0)} Jahren (${{ benzin: "Benzin", diesel: "Diesel", hybrid: "Hybrid", elektro: "Elektro" }[v.antrieb]}, ${fmt(v.kmIst, 0)} km im Jahr): etwa <strong>${fmt(rwSchaetz.mitte, 0)} %</strong> des Listenpreises, Spanne ${fmt(rwSchaetz.von, 0)}–${fmt(rwSchaetz.bis, 0)} % (${eur(v.preis * rwSchaetz.von / 100)} bis ${eur(v.preis * rwSchaetz.bis / 100)}).${v.restwertArt === "eigen" ? ` Eingetragen: ${fmt(v.restwert, 0)} %.` : ""}</li>
+          <li><strong>Finanzierungsrate</strong> für ${eur(kredit)} über ${fmt(n, 0)} Monate: bei 3 % ca. ${eur(annuitaet(kredit, 3, n))}, bei 6 % ca. ${eur(annuitaet(kredit, 6, n))}, bei 9 % ca. ${eur(annuitaet(kredit, 9, n))}.</li>
+        </ul><p class="muted small">Grobe Orientierung nach Marktdaten 2025/26 (Leasing-Durchschnitt auf Portalen, DAT-Restwerte nach 3 Jahren). Einzelne Modelle weichen deutlich ab, ein echtes Angebot ersetzt das nicht.</p></div>`,
         chart: { typ: "bar", labels: liste.map((x) => x[0]), markierung: false, reihen: [{ name: "Kosten über die Haltedauer", daten: liste.map((x) => x[1]), farbe: "--accent" }] },
         tabelle: {
           titel: "Aufstellung", offen: true, kopf: ["", "Bar", "Finanzierung", "Leasing"], formate: ["text", "eur", "eur", "eur"],
           zeilen: [
-            ["Zahlung zu Beginn", v.preis, v.anzahlung, v.sonder + v.ueberf],
-            ["Monatliche Rate", 0, rateF, v.leasingRate + v.leasingExtra],
+            ["Kaufpreis nach Nachlass", kaufpreis, kaufpreis, v.preis],
+            ["Zahlung zu Beginn", kaufpreis, v.anzahlung, v.sonder + v.ueberf],
+            ["Monatliche Rate", 0, rateF, leasingRate + v.leasingExtra],
             ["Schlussrate / Mehrkilometer", 0, schluss, mehrKm],
-            ["Summe aller Zahlungen", v.preis, v.anzahlung + rateF * n + schluss, v.sonder + v.ueberf + (v.leasingRate + v.leasingExtra) * n + mehrKm],
+            ["Summe aller Zahlungen", kaufpreis, v.anzahlung + rateF * n + schluss, v.sonder + v.ueberf + (leasingRate + v.leasingExtra) * n + mehrKm],
             ["Auto am Ende (Restwert)", restwert, restwert, 0],
           ],
         },

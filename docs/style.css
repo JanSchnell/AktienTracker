@@ -505,8 +505,8 @@ tr.eigen td { background: color-mix(in srgb, var(--accent) 8%, transparent); fon
 .r-icon { font-size: 1.5rem; line-height: 1; flex: none; }
 .rechner { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: 16px; align-items: start; margin-top: 8px; }
 @media (max-width: 860px) { .rechner { grid-template-columns: 1fr; } }
-.r-form { display: grid; gap: 12px; }
-@media (min-width: 861px) { .r-form { position: sticky; top: 72px; max-height: calc(100vh - 90px); overflow-y: auto; } }
+.r-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 861px) { .r-form { position: sticky; top: 72px; max-height: calc(100vh - 90px); overflow-y: auto; overflow-x: hidden; scrollbar-gutter: stable; } }
 .r-form label { display: flex; flex-direction: column; gap: 4px; font-size: .82rem; color: var(--muted); }
 .r-form select { width: 100%; padding: 7px 10px; }
 .r-eingabe { display: flex; align-items: stretch; border: 1px solid var(--line); border-radius: 8px; background: var(--card); overflow: hidden; }
@@ -517,7 +517,7 @@ tr.eigen td { background: color-mix(in srgb, var(--accent) 8%, transparent); fon
 .r-hilfe { font-size: .75rem; color: var(--muted); opacity: .9; }
 .r-haken { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--text) !important; font-size: .88rem !important; }
 .r-form .chip { justify-self: start; }
-.r-ergebnis { display: grid; gap: 12px; min-width: 0; }
+.r-ergebnis { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
 .r-kacheln { grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); }
 .r-kacheln .card { padding: 12px 14px; }
 .r-kacheln .k { color: var(--muted); font-size: .78rem; }
