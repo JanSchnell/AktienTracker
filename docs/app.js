@@ -492,6 +492,7 @@ async function renderDetail(sym) {
   if (f && f.quartale && f.quartale.length) drawQuarters(f.quartale, cur);
   if (f && (f.sec_quartale || []).length >= 8) drawSecLang(f.sec_quartale);
   if (f) eingepreist(f, cur);
+  if (f && typeof geldflussStart === "function") geldflussStart(f, cur);
   drawExtras(d);
 }
 
@@ -673,6 +674,7 @@ function businessSection(f, cur) {
   return `
     ${f.berichtsrhythmus ? `<p class="muted small">${esc(f.berichtsrhythmus)}.${jahrBasis ? " Yahoo liefert hier keine Zwischenzahlen, deshalb bewertet die Ampel das letzte volle Geschäftsjahr und nicht das letzte Halbjahr." : ""}</p>` : ""}
     ${datencheckBox(f)}
+    ${typeof geldflussSection === "function" ? geldflussSection(f, cur) : ""}
     ${yearsSection(f, cur)}
     ${(f.sec_quartale || []).length >= 8 ? `
     <h3 class="sub-h">Zehn Jahre Quartalszahlen <span class="muted small">(US-Börsenaufsicht SEC)</span></h3>

@@ -421,6 +421,10 @@ def annual(t):
         "kurzfr_verbindl": by_year(bs, ["Current Liabilities"]),
         "langfr_schulden": by_year(bs, ["Long Term Debt", "Long Term Debt And Capital Lease Obligation"]),
         "zinsaufwand": by_year(inc, ["Interest Expense", "Interest Expense Non Operating"]),
+        # für das Geldfluss-Diagramm (Umsatz → Kosten → Gewinn)
+        "forschung": by_year(inc, ["Research And Development"]),
+        "vertrieb_verwaltung": by_year(inc, ["Selling General And Administration"]),
+        "steuern": by_year(inc, ["Tax Provision"]),
     }
     stichtage = {c.year: c.strftime("%Y-%m-%d") for c in inc.columns}
     jahre = sorted({y for v in f.values() for y in v})

@@ -755,6 +755,20 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 .chip.klein { padding: 2px 8px; font-size: .75rem; }
 .depot-tbl th:first-child, .depot-tbl td:first-child { text-align: left; }
 
+/* Geldfluss-Diagramm (geldfluss.js) */
+.gf-steuerung { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.gf-satz { font-weight: 600; margin: 12px 0 6px; }
+.gf-flaeche { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; }
+.gf-svg { display: block; max-width: none; }
+.gf-svg path { transition: fill-opacity .12s; }
+.gf-svg path:hover { fill-opacity: .5; }
+.gf-svg text { paint-order: stroke; stroke: var(--card); stroke-width: 3.5px; stroke-linejoin: round; pointer-events: none; }
+.gf-name { font-size: .8rem; font-weight: 650; fill: var(--text); }
+.gf-wert { font-size: .74rem; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.gf-hinweise p { margin: 4px 0 0; }
+.gf-svg.schmal .gf-name { font-size: 10.5px; } .gf-svg.schmal .gf-wert { font-size: 9.5px; } .gf-svg.schmal text { stroke-width: 3px; }
+@media (max-width: 600px) { .gf-flaeche { margin-inline: -6px; } }
+
 /* Große Monitore: Inhalt nutzt mehr Breite, Schrift und Diagramme wachsen etwas mit */
 @media (min-width: 1500px) { :root { --zoom: 1.04; } .wrap { max-width: 1320px; padding-inline: 24px; } }
 @media (min-width: 1800px) { :root { --zoom: 1.08; } .wrap { max-width: 1440px; } .chart-box { height: 400px; } .chart-box.sm { height: 280px; } .r-chart { height: 380px; } }

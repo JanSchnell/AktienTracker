@@ -30,6 +30,7 @@ Für die Watchlist werden mehrmals täglich automatisch geladen:
 - **Auf einen Blick** oben auf jeder Detailseite: drei Sätze zu Geschäft, Bewertung und Kurs, immer mit Zahl und Vergleichswert
 - **Daten-Score** (0–100): vier Bausteine (Wachstum, Qualität, Bewertung, Bilanz), für Watchlist, Ideen und Index-Aktien gleich berechnet und damit vergleichbar, mit Rang unter den Index-Aktien. Punkte steigen gleichmäßig statt in Stufen. Kurstrend, letzte Zahlen und Kennzahlen-Check stehen daneben, zählen aber nicht mit (sonst sinkt der Score genau dann, wenn eine Kaufstufe erreicht wird)
 - **Was ist eingepreist?** (umgekehrte DCF-Rechnung): Welches Gewinnwachstum der heutige Kurs voraussetzt, bei einstellbarer Wunschrendite, im Vergleich zum bisherigen Wachstum des Gewinns je Aktie
+- **Geldfluss-Diagramm** (Detailseite → Geschäftszahlen): zeigt je Geschäftsjahr als Fluss-Diagramm, wie aus dem Umsatz über Herstellungs-, Forschungs-, Vertriebs- und Verwaltungskosten, Zinsen und Steuern der Nettogewinn wird, und wohin der operative Cashflow geht (Investitionen, Free Cashflow, Dividenden, Aktienrückkäufe, Rest). Die Breite jedes Bands entspricht dem Betrag.
 - **Kennzahlen-Check**: Umsatz-/Gewinnwachstum, Margen, Free Cashflow, CapEx, Schulden, Verwässerung, Bewertung, Insider-Anteil, automatisch mit Ampel
 - **Jahreszahlen** (ca. 4 Jahre) und **Management** (live)
 - **SEC-Quartalszahlen** (US-Werte): zehn Jahre Umsatz und Gewinn je Aktie je Quartal, ergänzen fehlende Yahoo-Werte (Gewinn je Aktie, Vorjahresvergleich) und dienen zum Abgleich. **Datencheck** mit Plausibilitätsregeln: Abweichung Yahoo/SEC über 10 %, veraltete Zahlen, große Sprünge, auffälliges KGV, Bilanz in anderer Währung. Im Kaufstufen-Rückblick wird damit auch die Ampel-Sperre nachgebildet (nach den damals gemeldeten Zahlen)
@@ -68,6 +69,7 @@ Das Tool **kauft und verkauft nichts** und ist keine Anlageberatung. Es zeigt Da
 | `docs/wissen.js` | Bereich Wissen (Artikel) |
 | `docs/merkliste.js` | Merkliste auf diesem Gerät (Index-Aktien und Ideen mit einem Klick merken) |
 | `docs/diagramm.js` | Markieren, Auswerten und Zoomen in Diagrammen |
+| `docs/geldfluss.js` | Geldfluss-Diagramm (Umsatz → Gewinn, Cashflow → Verwendung) |
 | `docs/start.js` | Startseite |
 | `docs/etf.js` | ETF-Bereich |
 | `docs/darstellung.js` | Einstellungen: Hell/Dunkel, Akzentfarbe, Schrift, Dichte, Startseite |
