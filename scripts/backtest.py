@@ -138,10 +138,19 @@ def kaufstufen_rueckblick(detail_dateien):
     return {"werte": werte, "zeilen": out}
 
 
-def lauf(pfad, woche, entdecken, breit, items, stufen, bench_stand, tier_for, detail_dateien, breit_vollstaendig):
+def lauf(pfad, woche, entdecken, breit, items, stufen, bench_stand, tier_for, detail_dateien, breit_vollstaendig, score_version=1):
     """Einmal pro Lauf: neue Woche festhalten, fällige Horizonte auswerten, Zusammenfassung zurückgeben."""
     protokoll = _laden(pfad) or {}
     protokoll.setdefault("schnappschuesse", [])
+    # Neue Score-Berechnung: alte Score-Gruppen sind nicht vergleichbar, Kaufstufen-Gruppen bleiben
+    if protokoll.get("score_version", 1) != score_version:
+        for s in protokoll["schnappschuesse"]:
+            for g in ("top10", "score_hoch", "score_tief", "index_hoch", "index_tief"):
+                s.get("gruppen", {}).pop(g, None)
+                for h in (s.get("erg") or {}).values():
+                    if isinstance(h, dict):
+                        h.pop(g, None)
+        protokoll["score_version"] = score_version
     heute = datetime.now(timezone.utc).replace(tzinfo=None)
     kurse = {x["symbol"]: x.get("kurs") for x in list(breit) + list(entdecken) + list(items) if x.get("kurs")}
     auswerten(protokoll, kurse, bench_stand, heute)

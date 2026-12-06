@@ -630,14 +630,14 @@ function urteilSection(w, f) {
     <div class="card urteil-box">
       <div class="urteil-kopf">${urteilBadge(s.score, true)}
         <div><strong>${s.score} von 100 Punkten</strong>
-        <div class="muted small">${term("score", "Daten-Score")}, Farbstufe „${SCORE_BEREICH[farbe]}“, aus ${Object.keys(b).length} Bausteinen mit je bis zu 20 Punkten</div></div></div>
-      ${miniBars(b)}
+        <div class="muted small">${term("score", "Daten-Score")}, Farbstufe „${SCORE_BEREICH[farbe]}“${scoreRang(s) ? ", " + scoreRang(s) : ""}. Aus ${s.score_basis || BAUSTEINE.filter(([k]) => b[k] != null).length} von 4 Bausteinen mit je bis zu 20 Punkten, für alle Aktien gleich berechnet.</div></div></div>
+      ${miniBars(b, true)}
       <div class="grid two">
         <div><h3>Pluspunkte</h3>${(s.plus || []).length ? `<ul class="plus small">${s.plus.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : `<p class="muted small">Nichts Auffälliges.</p>`}</div>
         <div><h3>Minuspunkte</h3>${(s.minus || []).length ? `<ul class="minus small">${s.minus.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : `<p class="muted small">Nichts Auffälliges in den Zahlen. Risiken stehen unter „Unternehmen“.</p>`}</div>
       </div>
     </div>
-    <h3 class="sub-h">Woraus sich der Score zusammensetzt</h3>
+    <h3 class="sub-h">Letzte Zahlen und Kennzahlen-Check <span class="muted small">(nicht im Score)</span></h3>
     ${ampelBox(f)}
     ${f ? checkSection(f) : ""}
     <p class="muted small">Der Score wird nach festen Regeln aus den heutigen Zahlen berechnet. Was er nicht sieht, sind Produkte, Wettbewerb und Management. Er ist keine Prognose und keine Kaufempfehlung.</p>`;
@@ -1100,8 +1100,15 @@ const LENSES = [
   { id: "dividende", label: "Dividende", info: "Dividendenrendite mindestens 2,5 %, profitables Geschäft.", test: (x) => m(x, "dividende") >= 2.5 && m(x, "op_marge") > 0 },
   { id: "unbekannt", label: "Weniger bekannt", info: "Unternehmen, die viele Privatanleger kaum kennen.", test: (x) => x.bekannt === false },
 ];
-const BAUSTEINE = [["wachstum", "Wachstum"], ["profit", "Qualität"], ["bewertung", "Bewertung"], ["bilanz", "Bilanz"], ["trend", "Trend"], ["zahlen", "Letzte Zahlen"], ["langfrist", "Langfristig"]];
-const miniBars = (b) => `<div class="mini-bars">${BAUSTEINE.filter(([k]) => b[k] != null).map(([k, l]) => `<div class="mini"><span>${l}</span><i class="meter"><b style="width:${b[k] * 5}%"></b></i></div>`).join("")}</div>`;
+// Die ersten vier zählen zum Daten-Score (für alle Aktien gleich), die übrigen stehen nur als Zusatz daneben
+const BAUSTEINE = [["wachstum", "Wachstum"], ["profit", "Qualität"], ["bewertung", "Bewertung"], ["bilanz", "Bilanz"]];
+const ZUSATZ = [["trend", "Kurstrend"], ["zahlen", "Letzte Zahlen"], ["langfrist", "Langfristig"]];
+const miniBalken = (liste, b) => liste.filter(([k]) => b[k] != null).map(([k, l]) => `<div class="mini"><span>${l}</span><i class="meter"><b style="width:${b[k] * 5}%"></b></i></div>`).join("");
+const miniBars = (b, mitZusatz) => {
+  const z = mitZusatz ? miniBalken(ZUSATZ, b) : "";
+  return `<div class="mini-bars">${miniBalken(BAUSTEINE, b)}</div>${z ? `<div class="mini-zusatz small muted">Nicht im Score, nur zur Einordnung:</div><div class="mini-bars zusatz">${z}</div>` : ""}`;
+};
+const scoreRang = (s) => (s && s.score_rang != null ? `höher als bei ${fmt(s.score_rang, 0)} % der Index-Aktien` : "");
 
 function ideaCard(x) {
   const addUrl = ideeAddUrl(x);

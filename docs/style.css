@@ -730,3 +730,6 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 .blick { margin: 10px 0 12px; padding: 12px 16px; border-left: 3px solid var(--accent); }
 .blick p { margin: 4px 0; font-size: .92rem; }
 .blick-kopf { text-transform: uppercase; letter-spacing: .05em; font-size: .7rem; margin-bottom: 2px; }
+
+.mini-zusatz { margin: 8px 0 2px; }
+.mini-bars.zusatz { opacity: .75; }

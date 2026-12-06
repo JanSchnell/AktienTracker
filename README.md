@@ -26,6 +26,7 @@ Für die Watchlist werden mehrmals täglich automatisch geladen:
 - **13F-Filings großer Investoren**: Berkshire Hathaway, Pershing Square (Ackman), Duquesne (Druckenmiller) usw. Neu, aufgestockt, reduziert, verkauft
 - **Unternehmensprofile**: Was macht die Firma, wie verdient sie Geld, Burggraben, Markt, Pläne, CEO, Management, Gegenargumente (`config/profiles/`)
 - **Auf einen Blick** oben auf jeder Detailseite: drei Sätze zu Geschäft, Bewertung und Kurs, immer mit Zahl und Vergleichswert
+- **Daten-Score** (0–100): vier Bausteine (Wachstum, Qualität, Bewertung, Bilanz), für Watchlist, Ideen und Index-Aktien gleich berechnet und damit vergleichbar, mit Rang unter den Index-Aktien. Punkte steigen gleichmäßig statt in Stufen. Kurstrend, letzte Zahlen und Kennzahlen-Check stehen daneben, zählen aber nicht mit (sonst sinkt der Score genau dann, wenn eine Kaufstufe erreicht wird)
 - **Kennzahlen-Check**: Umsatz-/Gewinnwachstum, Margen, Free Cashflow, CapEx, Schulden, Verwässerung, Bewertung, Insider-Anteil, automatisch mit Ampel
 - **Jahreszahlen** (ca. 4 Jahre) und **Management** (live)
 - **Politiker-Trades** (US-Kongress, STOCK Act) über die freie Bargo-API

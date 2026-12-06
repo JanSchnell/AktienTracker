@@ -520,7 +520,7 @@ async function renderKurz(sym) {
     </div>
     <h2>Daten-Score ${urteilBadge(x.score)}</h2>
     <div class="grid two">
-      <div class="card">${miniBars(x.bausteine || {})}<p class="muted small">Aus ${Object.keys(x.bausteine || {}).length} Bausteinen, nur mit Yahoo-Kennzahlen und Kursverlauf. Für Watchlist und Ideen kommen Quartalsampel und Langfrist-Check dazu.</p></div>
+      <div class="card">${miniBars(x.bausteine || {}, true)}<p class="muted small">Daten-Score aus ${x.score_basis || "bis zu 4"} von 4 Bausteinen${x.score_rang != null ? `, höher als bei ${fmt(x.score_rang, 0)} % der Index-Aktien` : ""}. Gleich berechnet wie für Watchlist und Ideen, deshalb vergleichbar.</p></div>
       <div class="card"><div class="small"><strong>Dafür spricht</strong><ul>${(x.plus || []).map((t) => `<li>${esc(t)}</li>`).join("") || "<li class='muted'>–</li>"}</ul>
         <strong>Dagegen spricht</strong><ul>${(x.minus || []).map((t) => `<li>${esc(t)}</li>`).join("") || "<li class='muted'>–</li>"}</ul></div></div>
     </div>

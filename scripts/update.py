@@ -5,6 +5,7 @@ Umgebungsvariablen (optional):
   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID  -> Benachrichtigungen per Telegram
   SEC_USER_AGENT                        -> Kontaktangabe für SEC-Abfragen, z. B. "AktienTracker max@example.com"
 """
+import bisect
 import html
 import json
 import math
@@ -498,7 +499,7 @@ def bewertungs_vergleich(f, info):
 
 def relativ_punkte(r):
     """Punkte 0-20 für das Verhältnis aktuelle Bewertung ÷ Vergleichswert (unter 1 = günstiger)."""
-    return stufe_wert(-r, [(-0.8, 20), (-0.95, 16), (-1.1, 11), (-1.3, 7)], 3)
+    return glatt(r, [(0.8, 20), (0.95, 16), (1.1, 11), (1.3, 7), (1.8, 3)])
 
 
 def pruefung(jahre, info, sektor):
@@ -885,18 +886,34 @@ def insider_bestand(t):
     return sorted(out, key=lambda x: -(x["aktien"] or 0))
 
 
-def stufe_wert(v, leiter, sonst=0):
-    """Erste Stufe der Leiter [(schwelle, punkte), ...], die v erreicht."""
-    for schwelle, punkte in leiter:
-        if v >= schwelle:
-            return punkte
-    return sonst
+SCORE_VERSION = 2   # 2: weiche Übergänge, nur die vier Kern-Bausteine zählen
+SCORE_KERN = ("wachstum", "profit", "bewertung", "bilanz")
+
+
+def glatt(v, punkte):
+    """Punkte linear zwischen Stützstellen [(wert, punkte), ...] (aufsteigend nach wert), ohne Sprünge an festen Grenzen."""
+    if v <= punkte[0][0]:
+        return punkte[0][1]
+    for (x0, y0), (x1, y1) in zip(punkte, punkte[1:]):
+        if v <= x1:
+            return y0 + (y1 - y0) * (v - x0) / (x1 - x0)
+    return punkte[-1][1]
+
+
+def score_raenge(scores, mindestens=200):
+    """Funktion: Anteil der Vergleichswerte (in %) mit niedrigerem Score. None, wenn zu wenige Werte da sind."""
+    ref = sorted(x for x in scores if x is not None)
+    if len(ref) < mindestens:
+        return None
+    return lambda sc: None if sc is None else round(bisect.bisect_left(ref, sc) / len(ref) * 100)
 
 
 def screen(info, p, f=None):
-    """Daten-Score (0-100) aus bis zu sieben Bausteinen je 0-20, mit Begründungen:
-    Wachstum, Qualität (Marge + ROIC), Bewertung (absolut, ggü. eigener Historie und Branche),
-    Bilanz, Kurstrend, letzte Zahlen (Ampel) und langfristige Entwicklung (Kennzahlen-Check).
+    """Daten-Score (0-100) aus den vier Kern-Bausteinen je 0-20: Wachstum, Qualität (Marge + ROIC),
+    Bewertung (absolut, ggü. eigener Historie und Branche) und Bilanz. Die gibt es für jede Aktie gleich,
+    deshalb sind Watchlist, Ideen und Index-Aktien vergleichbar. Punkte steigen linear zwischen Stützstellen.
+    Kurstrend, letzte Zahlen (Ampel) und Langfrist-Check stehen als Zusatz daneben, zählen aber nicht mit:
+    der Trend würde sonst genau dann fallen, wenn eine Kaufstufe erreicht wird.
     Beschreibt nur die aktuelle Datenlage, ist keine Prognose und keine Kaufempfehlung."""
     f = f or {}
     pc = lambda k: None if clean(info.get(k)) is None else clean(info.get(k)) * 100
@@ -916,14 +933,14 @@ def screen(info, p, f=None):
     b = {}
 
     if wachstum is not None:
-        b["wachstum"] = stufe_wert(wachstum, [(25, 20), (15, 16), (8, 11), (0, 5)])
+        b["wachstum"] = glatt(wachstum, [(-10, 0), (0, 5), (8, 11), (15, 16), (25, 20)])
         if wachstum >= 15:
             plus.append(f"Umsatzwachstum {wachstum:+.0f} % ggü. Vorjahr")
         elif wachstum < 0:
             minus.append(f"Umsatzwachstum {wachstum:+.0f} % ggü. Vorjahr")
     q = []
     if marge is not None:
-        q.append(stufe_wert(marge, [(30, 20), (20, 16), (10, 11), (0, 5)]))
+        q.append(glatt(marge, [(-10, 0), (0, 5), (10, 11), (20, 16), (30, 20)]))
         if marge >= 25:
             plus.append(f"Operative Marge {marge:.0f} %")
         elif marge < 0:
@@ -932,17 +949,17 @@ def screen(info, p, f=None):
     kr = roe if finanz else (f.get("roic") * 100 if f.get("roic") is not None else None)
     kr_name = "Eigenkapitalrendite" if finanz else "ROIC"
     if kr is not None:
-        q.append(stufe_wert(kr, [(15, 20), (12, 16), (8, 11), (4, 6)], 2) if finanz else stufe_wert(kr, [(25, 20), (15, 16), (10, 11), (5, 6), (0, 3)]))
+        q.append(glatt(kr, [(0, 2), (4, 6), (8, 11), (12, 16), (15, 20)]) if finanz else glatt(kr, [(-5, 0), (0, 3), (5, 6), (10, 11), (15, 16), (25, 20)]))
         if kr >= (15 if finanz else 20):
             plus.append(f"{kr_name} {kr:.0f} %")
         elif kr < (6 if finanz else 5):
             minus.append(f"{kr_name} {kr:.0f} %")
     if q:
-        b["profit"] = round(sum(q) / len(q))
+        b["profit"] = sum(q) / len(q)
     if fpe is not None and 0 < fpe < 4:
         minus.append(f"KGV erwartet {fpe:.1f} (unter 4) nicht gewertet: Datenfehler oder einmalige Gewinnspitze möglich")
     elif fpe is not None and fpe > 0:
-        absolut = stufe_wert(-fpe, [(-15, 20), (-22, 16), (-30, 11), (-45, 6)], 2)
+        absolut = glatt(fpe, [(15, 20), (22, 16), (30, 11), (45, 6), (70, 2)])
         if fcf_rendite is not None and fcf_rendite >= 4:
             absolut = min(20, absolut + 3)
         # Feste Grenzen passen nicht für jede Branche: Vergleich mit eigener Historie und Branche zählt mit
@@ -963,7 +980,7 @@ def screen(info, p, f=None):
                 plus.append(f"KGV erwartet {fpe:.1f}, Branchenmedian {v['branche_median']:.1f} ({(r - 1) * 100:+.0f} %)")
             elif r >= 1.3:
                 minus.append(f"KGV erwartet {fpe:.1f}, Branchenmedian {v['branche_median']:.1f} ({(r - 1) * 100:+.0f} %)")
-        b["bewertung"] = round(sum(teile) / len(teile))
+        b["bewertung"] = sum(teile) / len(teile)
         # Mit Branchenvergleich steht das KGV schon oben
         r = v.get("verhaeltnis_branche")
         if fpe <= 18 and not (r and r <= 0.8):
@@ -973,16 +990,19 @@ def screen(info, p, f=None):
         if peg is not None and 0 < peg <= 1.2 and fpe > 18:
             plus.append(f"PEG {peg:.1f}")
     elif fpe is not None:
+        # Verlust erwartet: mit dem KGV nicht messbar, aber kein neutraler Wert
+        b["bewertung"] = 2
         minus.append("Für das nächste Jahr werden Verluste erwartet")
     a, p6, p12 = p.get("abstand_sma200"), p.get("perf_6m"), p.get("perf_1j")
     if a is not None or p6 is not None or p12 is not None:
-        b["trend"] = (8 if (a or 0) > 0 else 0) + (6 if (p6 or 0) > 0 else 0) + (6 if (p12 or 0) > 0 else 0)
+        b["trend"] = glatt(a or 0, [(-10, 0), (10, 8)]) + glatt(p6 or 0, [(-15, 0), (15, 6)]) + glatt(p12 or 0, [(-20, 0), (20, 6)])
+        if a is not None and a >= 30:
+            b["trend"] = max(0, b["trend"] - glatt(a, [(30, 0), (60, 6)]))
         if a is not None and a >= 50:
-            b["trend"] = max(0, b["trend"] - 6)
             minus.append(f"Kurs {a:+.0f} % über der 200-Tage-Linie")
         elif (p6 or 0) >= 20 and (a or 0) > 0:
             plus.append(f"Kurs {p6:+.0f} % in 6 Monaten, über der 200-Tage-Linie")
-        elif b["trend"] <= 6:
+        elif b["trend"] <= 7:
             # Momentum ist gut belegt: Abwärtstrends setzen sich im Schnitt eher fort
             teil = [t for t in (f"{a:+.0f} % zur 200-Tage-Linie" if a is not None else None,
                                 f"{p6:+.0f} % in 6 Monaten" if p6 is not None else None,
@@ -997,7 +1017,7 @@ def screen(info, p, f=None):
             plus.append("Mehr Cash als Schulden")
         elif ebitda and ebitda > 0:
             x = net / ebitda
-            b["bilanz"] = stufe_wert(-x, [(-1, 16), (-2, 13), (-3.5, 7)], 2)
+            b["bilanz"] = glatt(x, [(0, 20), (1, 16), (2, 13), (3.5, 7), (5, 2)])
             if x >= 3.5:
                 minus.append(f"Nettoschulden {x:.1f}× EBITDA")
         else:
@@ -1019,9 +1039,11 @@ def screen(info, p, f=None):
     pr = f.get("pruefung") or []
     if len(pr) >= 4:
         b["langfrist"] = round(sum({"gruen": 1, "gelb": 0.5}.get(x["farbe"], 0) for x in pr) / len(pr) * 20)
+    kern = [b[k] for k in SCORE_KERN if k in b]
     return {
-        "score": round(sum(b.values()) / len(b) * 5) if len(b) >= 3 else None,
-        "bausteine": b, "plus": [komma(t) for t in plus], "minus": [komma(t) for t in minus],
+        "score": round(sum(kern) / len(kern) * 5) if len(kern) >= 3 else None,
+        "score_basis": len(kern), "sv": SCORE_VERSION,
+        "bausteine": {k: round(v, 1) for k, v in b.items()}, "plus": [komma(t) for t in plus], "minus": [komma(t) for t in minus],
         "m": {"umsatzwachstum": wachstum, "gewinnwachstum": gewinn, "op_marge": marge, "roe": roe,
               "roic": f.get("roic") * 100 if f.get("roic") is not None else None, "kgv": clean(info.get("trailingPE")), "kgv_erwartet": fpe, "peg": peg,
               "kuv": kuv, "dividende": clean(info.get("dividendYield")), "fcf_rendite": fcf_rendite},
@@ -1170,7 +1192,9 @@ def scan_breit(watch, entdecken, rules, stapel=120, erstbefuellung=300):
     cache = {k: v for k, v in cache.items() if k in symbole}
     n = erstbefuellung if len(cache) < len(liste) / 2 else stapel
     heute = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    todo = sorted(liste, key=lambda e: (cache.get(e["symbol"]) or {}).get("stand", ""))[:n]
+    # Einträge mit älterer Score-Berechnung zuerst, damit alle schnell vergleichbar sind
+    alter = lambda e: (cache.get(e["symbol"]) or {}).get("stand", "") if (cache.get(e["symbol"]) or {}).get("sv") == SCORE_VERSION else ""
+    todo = sorted(liste, key=alter)[:n]
     ok = 0
     for e in todo:
         sym = e["symbol"]
@@ -1725,6 +1749,15 @@ def main():
 
     entdecken = scan_universe(watch, rules, profiles, items, state)
     state["branchen_kgv"] = branchen_kgv(entdecken)
+    # Rang des Scores unter den Index-Aktien (Stand des letzten Laufs, nur gleiche Score-Version)
+    vorrat = [x for x in (load_json(CACHE / "breit.json", {}) or {}).values() if x.get("sv") == SCORE_VERSION]
+    rang = score_raenge(x.get("score") for x in vorrat)
+    if rang:
+        for x in entdecken:
+            x["score_rang"] = rang(x.get("score"))
+        for w in items:
+            if w.get("screen"):
+                w["screen"]["score_rang"] = rang(w["screen"].get("score"))
     alarme = alarme_pruefen(items, datetime.now(timezone.utc))
     maerkte = maerkte_laden()
     telegram_pruefen()
@@ -1741,6 +1774,10 @@ def main():
     breit = []
     try:
         breit = scan_breit(watch, entdecken, rules)
+        rang = score_raenge(x.get("score") for x in breit if x.get("sv") == SCORE_VERSION)
+        if rang:
+            for x in breit:
+                x["score_rang"] = rang(x.get("score")) if x.get("sv") == SCORE_VERSION else None
         save_json(OUT / "breit.json", {"aktualisiert": now, "werte": breit})
     except Exception as ex:
         print("FEHLER Filter-Universum", scrub(ex))
@@ -1754,7 +1791,8 @@ def main():
     try:
         bench_stand = {k: float(v.iloc[-1]) for k, v in BENCH.items() if v is not None and len(v)}
         bt = backtest.lauf(ROOT / "state" / "backtest.json", woche_key(datetime.now(timezone.utc)), entdecken, breit, items,
-                           rules["stufen"], bench_stand, tier_for, sorted((OUT / "werte").glob("*.json")), len(breit) >= 400)
+                           rules["stufen"], bench_stand, tier_for, sorted((OUT / "werte").glob("*.json")),
+                           len(breit) >= 400 and all(x.get("sv") == SCORE_VERSION for x in breit), SCORE_VERSION)
         save_json(OUT / "backtest.json", bt)
     except Exception as ex:
         print("FEHLER Backtest", scrub(ex))
