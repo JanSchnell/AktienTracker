@@ -150,15 +150,17 @@ const state = {
   q: "",
   fokus: null,
   alleSpalten: store.get("alleSpalten", false),
+  ansicht: store.get("wlAnsicht", "tabelle"),
 };
 
 const FOKUS = {
-  stufe: { label: "In einer Kaufstufe", test: (w) => w.stufe > 0 },
-  rutsch: { label: "Kursrutsch in den letzten Tagen", test: (w) => !!w.kursrutsch },
-  ath: { label: "Nahe Allzeithoch (unter 3 %)", test: (w) => w.rueckgang_ath < 3 },
-  heiss: { label: "Überkauft (200-Tage-Linie oder RSI)", test: (w) => w.heiss > 0 },
-  zahlen: { label: "Quartalszahlen in den nächsten 14 Tagen", test: (w) => { const d = daysUntil(w.naechste_zahlen); return d != null && d >= 0 && d <= 14; } },
-  insider: { label: "Insider-Käufe in den letzten 90 Tagen", test: (w) => w.insider_kaeufe_90t > 0 },
+  stufe: { label: "In einer Kaufstufe", kurz: "In Kaufstufe", test: (w) => w.stufe > 0 },
+  score: { label: "Daten-Score ab 70", kurz: "Score ab 70", test: (w) => !!w.screen && w.screen.score >= 70 },
+  rutsch: { label: "Kursrutsch in den letzten Tagen", kurz: "Kursrutsch", test: (w) => !!w.kursrutsch },
+  zahlen: { label: "Quartalszahlen in den nächsten 14 Tagen", kurz: "Zahlen in 14 Tagen", test: (w) => { const d = daysUntil(w.naechste_zahlen); return d != null && d >= 0 && d <= 14; } },
+  heiss: { label: "Überkauft (200-Tage-Linie oder RSI)", kurz: "Überkauft", test: (w) => w.heiss > 0 },
+  ath: { label: "Nahe Allzeithoch (unter 3 %)", kurz: "Nahe Allzeithoch", test: (w) => w.rueckgang_ath < 3 },
+  insider: { label: "Insider-Käufe in den letzten 90 Tagen", kurz: "Insider-Käufe", test: (w) => w.insider_kaeufe_90t > 0 },
 };
 
 const COLS = [
@@ -190,24 +192,19 @@ const SORT_HANDY = [
 // Hinweise: am Computer offen, auf dem Handy zugeklappt
 const hinweisBox = (titel, text) => `<details class="note small" ${matchMedia("(max-width: 760px)").matches ? "" : "open"}><summary>${titel}</summary><div>${text}</div></details>`;
 
-function statTile(key, label, value, sub) {
-  return `<button type="button" class="card stat ${state.fokus === key ? "on" : ""}" data-fokus="${key}"><div class="label">${label}</div><div class="value">${value}</div>
-    <div class="sub">${esc(sub)}</div></button>`;
-}
-
 function budgetHinweis(werte) {
   const b = budget();
   const signale = werte.filter((w) => w.stufe > 0);
   const summe = signale.reduce((a, w) => a + betragFuer(w), 0);
-  if (!signale.length || !summe) return "";
+  if (!signale.length || !summe) return null;
   const cur = OV.regeln.waehrung_grundbetrag || "EUR";
-  if (!b) return hinweisBox(`Kaufstufen zusammen: ${fmt(summe, 0)} ${cur}`, `${signale.length} Werte. Unter <a href="#/regeln">Regeln</a> kannst du ein Monatsbudget eintragen, dann zeigt das Tool, ob es reicht.`);
-  if (summe <= b) return hinweisBox("Budget reicht", `Die ${signale.length} Kaufstufen kosten zusammen ${fmt(summe, 0)} ${cur}, dein Monatsbudget ist ${fmt(b, 0)} ${cur}.`);
+  if (!b) return { titel: `Kaufstufen zusammen ${fmt(summe, 0)} ${cur}`, text: `${signale.length} Werte. Unter <a href="#/regeln">Regeln</a> kannst du ein Monatsbudget eintragen, dann zeigt das Tool, ob es reicht.` };
+  if (summe <= b) return { titel: "Budget reicht", text: `Die ${signale.length} Kaufstufen kosten zusammen ${fmt(summe, 0)} ${cur}, dein Monatsbudget ist ${fmt(b, 0)} ${cur}.` };
   const beste = [...signale].sort((x, y) => ((y.screen || {}).score ?? -1) - ((x.screen || {}).score ?? -1));
   let rest = b; const passt = [];
   for (const w of beste) { const k = betragFuer(w); if (k <= rest) { passt.push(w.name); rest -= k; } }
-  return hinweisBox("Budget überschritten", `Die ${signale.length} Kaufstufen kosten zusammen <strong>${fmt(summe, 0)} ${cur}</strong>, dein Monatsbudget ist ${fmt(b, 0)} ${cur}.
-    Entweder auswählen (nach ${term("score", "Daten-Score")} würden ${passt.length ? esc(passt.join(", ")) : "keine vollständig"} hineinpassen) oder alle Beträge anteilig auf ${fmt((b / summe) * 100, 0)} % kürzen.`);
+  return { titel: "Budget überschritten", text: `Die ${signale.length} Kaufstufen kosten zusammen <strong>${fmt(summe, 0)} ${cur}</strong>, dein Monatsbudget ist ${fmt(b, 0)} ${cur}.
+    Entweder auswählen (nach ${term("score", "Daten-Score")} würden ${passt.length ? esc(passt.join(", ")) : "keine vollständig"} hineinpassen) oder alle Beträge anteilig auf ${fmt((b / summe) * 100, 0)} % kürzen.` };
 }
 
 function klumpenHinweis(werte) {
@@ -227,44 +224,40 @@ function klumpenHinweis(werte) {
     const [k, n] = top(aktien);
     if (n / aktien.length >= 0.3) saetze.push(`${Math.round((n / aktien.length) * 100)} % deiner Watchlist-Aktien sind „${esc(k)}“.`);
   }
-  if (!saetze.length) return "";
-  return hinweisBox(term("klumpen", "Klumpenrisiko"), `${saetze.join(" ")}
-    Solche Werte hängen an denselben Treibern und fallen oft gemeinsam. Wer mehrere davon kauft, setzt stärker auf ein einziges Thema, als es sich anfühlt.`);
+  if (!saetze.length) return null;
+  return { titel: term("klumpen", "Klumpenrisiko"), text: `${saetze.join(" ")}
+    Solche Werte hängen an denselben Treibern und fallen oft gemeinsam. Wer mehrere davon kauft, setzt stärker auf ein einziges Thema, als es sich anfühlt.` };
 }
 
 function renderOverview() {
   const werte = sichtbar();
   const kats = ["Alle", ...new Set(werte.map((w) => w.kategorie))];
   if (!kats.includes(state.kat)) state.kat = "Alle";
-  const namen = (f, n = 3) => werte.filter(FOKUS[f].test).slice(0, n).map((w) => w.name).join(", ") || "keine";
-  const zahl = (f) => werte.filter(FOKUS[f].test).length;
-  const tiefste = [...werte].sort((a, b) => b.stufe_rueckgang - a.stufe_rueckgang)[0];
   const weg = versteckt().filter((s) => OV.werte.some((w) => w.symbol === s)).length;
+  const karteOffen = store.get("wlKarte", true);
 
   $app.innerHTML = `
-    <div class="grid stats">
-      ${statTile("stufe", "In einer Kaufstufe", `${zahl("stufe")} / ${werte.length}`, `ab −${OV.regeln.stufen[0].ab_prozent} %: ETFs vom Allzeithoch, Aktien vom 52-Wochen-Hoch`)}
-      ${statTile("rutsch", `Kursrutsch (${rutschTage()} Handelstage)`, zahl("rutsch"), namen("rutsch"))}
-      ${tiefste ? `<a class="card stat" href="#/wert/${encodeURIComponent(tiefste.symbol)}"><div class="label">Größter Rückgang</div><div class="value neg">${fmtPct(-tiefste.stufe_rueckgang)}</div>
-        <div class="sub">${esc(tiefste.name)} (vom ${basisName(tiefste)}) öffnen →</div></a>` : ""}
-      ${statTile("ath", "Nahe Allzeithoch (&lt; 3 %)", zahl("ath"), namen("ath"))}
-      ${statTile("heiss", "Überkauft", zahl("heiss"), namen("heiss"))}
-      ${statTile("zahlen", "Quartalszahlen in 14 Tagen", zahl("zahlen"), namen("zahlen"))}
-    </div>
-    ${klumpenHinweis(werte)}
-    ${budgetHinweis(werte)}
+    ${schnellChips(werte, kats)}
+    ${hinweiseZusammen([klumpenHinweis(werte), budgetHinweis(werte)])}
+    <details class="card wl-karte" id="wlKarteBox" ${karteOffen ? "open" : ""}>
+      <summary><strong>Score und Rückgang</strong> <span class="muted small">jeder Punkt ein Wert, Klick öffnet die Analyse</span></summary>
+      <div class="wl-karte-box" id="wlKarte"><canvas id="cWl"></canvas></div>
+      <p class="muted small" id="wlKarteLeer" hidden>Für die gewählten Werte gibt es keinen Daten-Score (z. B. ETFs).</p>
+      <p class="muted small wl-karte-fuss">Rechts: großer Rückgang vom Hoch. Oben: hoher ${term("score", "Daten-Score")} aus Wachstum, Qualität, Bewertung und Bilanz. Farbe = Kaufstufe. Eine Einordnung der Zahlen, keine Kaufempfehlung.</p>
+    </details>
 
     <div class="toolbar filter">
-      <select id="katWahl" class="${state.kat !== "Alle" ? "aktiv" : ""}" aria-label="Nach Branche filtern">
-        ${kats.map((k) => `<option value="${esc(k)}" ${k === state.kat ? "selected" : ""}>${k === "Alle" ? "Alle Branchen" : esc(k)} (${k === "Alle" ? werte.length : werte.filter((w) => w.kategorie === k).length})</option>`).join("")}
-      </select>
       <input type="search" id="q" placeholder="Suchen: Name, Ticker …" value="${esc(state.q)}">
       <select id="sortWahl" class="nur-handy" aria-label="Sortieren nach">
         ${SORT_HANDY.some(([k, a]) => k === state.sort.key && a === state.sort.asc) ? "" : `<option value="" selected>Sortierung …</option>`}
         ${SORT_HANDY.map(([k, a, label], i) => `<option value="${i}" ${k === state.sort.key && a === state.sort.asc ? "selected" : ""}>${label}</option>`).join("")}
       </select>
-      <button class="chip nur-desktop ${state.alleSpalten ? "on" : ""}" id="spaltenBtn" aria-pressed="${state.alleSpalten}" title="10 Tage, Abstand zur 200-Tage-Linie und KGV erwartet">Alle Spalten</button>
-      <button class="chip add" id="addBtn">＋ Wert hinzufügen</button>
+      <span class="wl-ansicht" role="group" aria-label="Ansicht">
+        <button class="chip ${state.ansicht === "tabelle" ? "on" : ""}" data-ansicht="tabelle" aria-pressed="${state.ansicht === "tabelle"}">Tabelle</button>
+        <button class="chip ${state.ansicht === "kacheln" ? "on" : ""}" data-ansicht="kacheln" aria-pressed="${state.ansicht === "kacheln"}">Kacheln</button>
+      </span>
+      ${state.ansicht === "tabelle" ? `<button class="chip nur-desktop ${state.alleSpalten ? "on" : ""}" id="spaltenBtn" aria-pressed="${state.alleSpalten}" title="10 Tage, Abstand zur 200-Tage-Linie und KGV erwartet">Alle Spalten</button>` : ""}
+      <button class="chip add" id="addBtn">＋ Wert<span class="add-lang"> hinzufügen</span></button>
     </div>
     <div class="card" id="addForm" hidden style="margin-bottom:12px">
       <h3>Aktie merken</h3>
@@ -280,23 +273,23 @@ function renderOverview() {
       <p class="muted small" style="margin:10px 0 0">Es öffnet sich GitHub mit einer vorausgefüllten Anfrage. Dort nur noch auf <strong>„Create“</strong> tippen (du musst bei GitHub angemeldet sein).
         Der Ticker wird automatisch gesucht, nach ca. 3–5 Minuten erscheint der Wert hier. Bei Unklarheiten den genauen Yahoo-Ticker angeben (z. B. <code>RHM.DE</code>).</p>
     </div>
-    ${state.fokus ? `<div class="filterbar"><span>Filter: <strong>${FOKUS[state.fokus].label}</strong></span><button class="chip" id="fokusAus">Filter aufheben ✕</button></div>` : ""}
-    <div class="tbl-wrap" id="tblBox"><table id="tbl"><thead></thead><tbody></tbody></table></div>
+    <div class="tbl-wrap" id="tblBox" ${state.ansicht === "kacheln" ? "hidden" : ""}><table id="tbl"><thead></thead><tbody></tbody></table></div>
+    <div id="kachelBox" ${state.ansicht === "kacheln" ? "" : "hidden"}></div>
     <p class="muted small">Rückgang und Stufe beziehen sich auf den höchsten Schlusskurs der gesamten Historie in Handelswährung.
       „Mein Betrag“ = dein Betrag für diese Stufe, einstellbar unter <a href="#/regeln">Kaufregeln</a>.
-      Klick auf eine Zeile öffnet die Analyse, ✕ entfernt den Wert.
+      ${state.ansicht === "kacheln" ? "Klick auf eine Kachel öffnet die Analyse, entfernen geht in der Tabellenansicht." : "Klick auf eine Zeile öffnet die Analyse, ✕ entfernt den Wert."}
       ${weg ? `<button class="linkbtn" id="showAll">${weg} ausgeblendet, wieder einblenden</button>` : ""}</p>
     <div id="merkBox">${merkTabelle()}</div>
     ${ideenTeaser()}`;
   if (merkliste().length && !BREIT) breitDaten().then(() => { const b = document.getElementById("merkBox"); if (b) b.innerHTML = merkTabelle(); });
 
-  document.getElementById("katWahl").addEventListener("change", (ev) => { state.kat = ev.target.value; store.set("kat", state.kat); renderOverview(); });
+  $app.querySelectorAll("[data-kat]").forEach((b) => b.addEventListener("click", () => { state.kat = b.dataset.kat; store.set("kat", state.kat); renderOverview(); }));
   $app.querySelectorAll("[data-fokus]").forEach((b) => b.addEventListener("click", () => {
-    state.fokus = state.fokus === b.dataset.fokus ? null : b.dataset.fokus;
-    state.kat = "Alle";
+    state.fokus = b.dataset.fokus && state.fokus !== b.dataset.fokus ? b.dataset.fokus : null;
     renderOverview();
-    if (state.fokus) document.querySelector(".filterbar").scrollIntoView({ behavior: "smooth", block: "center" });
   }));
+  $app.querySelectorAll("[data-ansicht]").forEach((b) => b.addEventListener("click", () => { state.ansicht = b.dataset.ansicht; store.set("wlAnsicht", state.ansicht); renderOverview(); }));
+  document.getElementById("wlKarteBox").addEventListener("toggle", (ev) => store.set("wlKarte", ev.target.open));
   const aus = document.getElementById("fokusAus");
   if (aus) aus.addEventListener("click", () => { state.fokus = null; renderOverview(); });
   const alle = document.getElementById("showAll");
@@ -308,7 +301,8 @@ function renderOverview() {
     store.set("sort", state.sort);
     renderRows();
   });
-  document.getElementById("spaltenBtn").addEventListener("click", () => {
+  const spaltenBtn = document.getElementById("spaltenBtn");
+  if (spaltenBtn) spaltenBtn.addEventListener("click", () => {
     state.alleSpalten = !state.alleSpalten;
     store.set("alleSpalten", state.alleSpalten);
     renderOverview();
@@ -340,6 +334,9 @@ function renderRows() {
     if (x == null) return 1; if (y == null) return -1;
     return (x < y ? -1 : x > y ? 1 : 0) * (state.sort.asc ? 1 : -1);
   });
+  if (typeof drawScoreKarte === "function") drawScoreKarte(rows);
+  const kb = document.getElementById("kachelBox");
+  if (state.ansicht === "kacheln" && kb && typeof wlKacheln === "function") { kb.innerHTML = wlKacheln(rows); return; }
   const tbl = document.getElementById("tbl");
   // Zusatzspalten nur auf Wunsch, die gerade sortierte bleibt immer sichtbar
   tbl.className = COLS.filter((c) => c.extra && !state.alleSpalten && c.key !== col.key).map((c) => "ohne-" + c.key).join(" ");

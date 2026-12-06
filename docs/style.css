@@ -395,7 +395,8 @@ details.note[open] summary { margin-bottom: 4px; }
 @media (max-width: 760px) {
   .nur-desktop { display: none; }
   .toolbar.filter input[type="search"] { flex-basis: 100%; }
-  .toolbar.filter select.nur-handy { display: block; flex: 1 1 0; }
+  .toolbar.filter select.nur-handy { display: block; flex: 1 1 100%; }
+  .add-lang { display: none; }
 
   .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
   .stats .stat { padding: 7px 9px; justify-content: space-between; }
@@ -825,6 +826,27 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 .rw-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rw-zahl { font-size: .72rem; font-variant-numeric: tabular-nums; }
 .rand-werte .urteil { min-width: 26px; height: 20px; font-size: .72rem; border-radius: 6px; }
+
+/* Watchlist-Seite (watchlist.js) */
+.wl-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.wl-chips .chip { white-space: nowrap; }
+.wl-n { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 2px; border-radius: 999px; font-size: .72rem; text-align: center; background: color-mix(in srgb, currentColor 14%, transparent); }
+.wl-branchen .chip { font-size: .8rem; padding-top: 3px; padding-bottom: 3px; }
+.wl-hinweise p { margin: 6px 0 0; }
+.wl-karte { margin: 4px 0 12px; }
+.wl-karte > summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.wl-karte-box { position: relative; height: 320px; margin-top: 10px; }
+.wl-karte-fuss { margin: 8px 0 0; }
+.wl-ansicht { display: inline-flex; gap: 4px; }
+.wl-gross { grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); margin-bottom: 12px; }
+.wk-stufe { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 24px; }
+.wk-badges { display: flex; gap: 4px; flex-wrap: wrap; }
+.wl-gross .wl-kopf .urteil { flex: none; }
+@media (max-width: 760px) {
+  .wl-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; }
+  .wl-chips::-webkit-scrollbar { display: none; }
+  .wl-karte-box { height: 280px; }
+}
 
 /* Große Monitore: Inhalt nutzt mehr Breite, Schrift und Diagramme wachsen etwas mit */
 @media (min-width: 1500px) { :root { --zoom: 1.04; } .wrap { max-width: 1320px; padding-inline: 24px; } }
