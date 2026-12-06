@@ -432,25 +432,25 @@ async function renderDetail(sym) {
   w.zusatzkauf = betragFuer(w);
 
   const x = d.extra || {};
+  // Reihenfolge nach Wichtigkeit; verwandte Teile stehen zusammen in einem Abschnitt
+  const mitScore = !!(w.screen && w.screen.score != null);
+  const unter = (titel, html) => (html ? `<h3 class="sub-h">${titel}</h3>${html}` : "");
+  const mgmt = f ? mgmtSection(f, d.profil, cur) : "";
   const sections = [
     ["kurs", "Kurs", "Kursverlauf & Kaufstufe", priceSection(w, d)],
-    ["signale", "Rückblick", "Rückblick: Was brachten deine Kaufstufen?", signaleSection(x)],
-    ["index", "Index", "Im Vergleich zum Index", indexSection(x)],
-    f && ["linie", "Gewinnlinie", "Kurs und Gewinn", gewinnlinieSection(x, cur)],
-    f && ["kennzahlen", "Bewertung", "Bewertung & Kennzahlen", valuationSection(w, f, cur)],
-    f && ["profil", "Prüfprofil", "Prüfprofil", profilSection(x)],
+    ["urteil", "Score", mitScore ? "Daten-Score & Prüfung" : "Prüfung", [mitScore ? urteilSection(w, f) : f ? ampelBox(f) + checkSection(f) : "", f ? unter("Prüfprofil", profilSection(x)) : ""].join("")],
+    f && ["kennzahlen", "Bewertung", "Bewertung & Kennzahlen", valuationSection(w, f, cur) + unter("Kurs und Gewinn", gewinnlinieSection(x, cur))],
     f && ["zahlen", "Geschäftszahlen", "Geschäftszahlen", businessSection(f, cur)],
     f && ["dividende", "Dividende", "Dividende", dividendeSection(x)],
     f && ["konkurrenz", "Konkurrenz", "Vergleich mit der Konkurrenz", konkurrenzSection(w, f)],
-    w.screen && w.screen.score != null && ["urteil", "Score", "Daten-Score", urteilSection(w, f)],
-    d.profil && ["firma", "Unternehmen", w.typ === "etf" ? "Was steckt drin?" : "Das Unternehmen verstehen", profileSection(d.profil, w)],
-    !d.profil && w.typ !== "etf" && ["firma", "Unternehmen", "Das Unternehmen verstehen", idee && d.idee ? ideeSection(d.idee) : profileSection(null, w)],
-    f && ["mgmt", "Management", "Management & CEO", mgmtSection(f, d.profil, cur)],
-    w.typ !== "etf" && ["bewegungen", "Insider & Investoren", "Insider, Investoren & Politiker", movesSection(d, w)],
+    ["firma", "Unternehmen", w.typ === "etf" ? "Was steckt drin?" : mgmt ? "Unternehmen & Management" : "Das Unternehmen verstehen",
+      (d.profil ? profileSection(d.profil, w) : w.typ !== "etf" ? (idee && d.idee ? ideeSection(d.idee) : profileSection(null, w)) : "") + unter("Management & CEO", mgmt)],
+    ["signale", "Rückblick", "Rückblick & Index", unter("Was brachten deine Kaufstufen?", signaleSection(x)) + unter("Im Vergleich zum Index", indexSection(x))],
+    w.typ !== "etf" && ["bewegungen", "Insider", "Insider, Investoren & Politiker", movesSection(d, w)],
     ["quellen", "Quellen", "Quellen & Links", sourcesSection(w, f, d.profil)],
   ].filter((s) => s && s[3]);
 
-  $app.innerHTML = `
+  $app.innerHTML = `<div class="detail-layout">${detailRand(w, sections)}<div class="detail-inhalt" id="oben">
     <div class="head">
       <div>
         <h1>${esc(w.langname || w.name)}</h1>
@@ -465,14 +465,24 @@ async function renderDetail(sym) {
     ${idee ? `<div class="note small idee-hinweis"><span><strong>Idee aus „Entdecken“, noch nicht in deiner Watchlist.</strong> Preisalarme, Insider- und Politiker-Daten gibt es erst nach der Aufnahme.</span>
       <span class="chips">${merkKnopf(w.symbol)}<a class="chip" href="${ideeAddUrl(w)}" target="_blank" rel="noopener">＋ Dauerhaft (GitHub)</a></span></div>`
     : `<div class="head-aktionen small"><a href="#/vergleich/${encodeURIComponent(w.symbol)}/">Vergleichen</a> · <button class="linkbtn" id="alarmBtn">Preisalarm setzen</button>${aktiveAlarme(w.symbol).length ? ` · <a href="#/alarme">🔔 ${aktiveAlarme(w.symbol).length} aktiv</a>` : ""}</div>`}
-    ${glance(w, f, d.profil)}
+    ${glance(w, f, d.profil, x)}
     ${w.heiss ? `<div class="note hotnote">${heatBadge(w)} Kurs ${fmtPct(w.abstand_sma200, 0)} zur ${term("sma200", "200-Tage-Linie")}, für diesen Wert ungewöhnlich ab +${fmt(w.ueberkauft_grenze, 0)} %. ${term("rsi", "RSI")} (14) ${fmt(w.rsi, 0)}.
       Kein Verkaufssignal. Regeln und Hintergrund unter <a href="#/regeln">Kaufregeln</a>.</div>` : ""}
     <nav class="secnav">${sections.map(([id, nav]) => `<button class="chip" data-goto="s-${id}">${nav}</button>`).join("")}</nav>
-    ${sections.map(([id, , titel, body]) => `<section id="s-${id}"><h2>${titel}</h2>${body}</section>`).join("")}`;
+    ${sections.map(([id, , titel, body]) => `<section id="s-${id}"><h2>${titel}</h2>${body}</section>`).join("")}
+  </div></div>`;
 
-  $app.querySelectorAll("[data-goto]").forEach((b) => b.addEventListener("click", () =>
-    document.getElementById(b.dataset.goto).scrollIntoView({ behavior: "smooth" })));
+  // Sprung zu Abschnitten (Chips, Seitenleiste, Überblick-Karten); Begriffe in den Karten öffnen weiter ihre Erklärung
+  const springen = (b, ev) => {
+    if (ev.target.closest(".term, a, .linkbtn")) return;
+    if (b.dataset.goto === "oben") window.scrollTo({ top: 0, behavior: "smooth" });
+    else document.getElementById(b.dataset.goto).scrollIntoView({ behavior: "smooth" });
+  };
+  $app.querySelectorAll("[data-goto]").forEach((b) => {
+    b.addEventListener("click", (ev) => springen(b, ev));
+    if (b.classList.contains("ub-karte")) b.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); springen(b, ev); } });
+  });
+  ubLetzter = null; ubMarkieren();
   const desc = document.getElementById("desc");
   if (desc) document.getElementById("more").addEventListener("click", (e) => { desc.classList.toggle("open"); e.target.textContent = desc.classList.contains("open") ? "Weniger" : "Mehr anzeigen"; });
   if (!idee) document.getElementById("alarmBtn").addEventListener("click", () => alarmDialog(w));
@@ -527,9 +537,9 @@ function aufEinenBlick(w, f) {
   return `<div class="card blick"><div class="blick-kopf small muted">Auf einen Blick</div>${saetze.map(([t, x]) => `<p><strong>${t}:</strong> ${x.charAt(0).toUpperCase() + x.slice(1)}</p>`).join("")}</div>`;
 }
 
-function glance(w, f, p) {
+function glance(w, f, p, x) {
   const cur = w.waehrung || "";
-  const kurzText = (p && p.kurz ? `<p class="g-kurz">${esc(p.kurz)}</p>` : "") + aufEinenBlick(w, f);
+  const kurzText = (p && p.kurz ? `<p class="g-kurz">${esc(p.kurz)}</p>` : "") + (f && typeof ueberblick === "function" ? ueberblick(w, f, x, p) : "") + aufEinenBlick(w, f);
   const tile = (k, v, sub, c = "") => `<div class="card"><div class="k">${k}</div><div class="v ${c}">${v}</div><div class="s">${sub || "&nbsp;"}</div></div>`;
   const kursKachel = tile(term(w.stufe_basis === "ath" ? "ath" : "w52", `Abstand ${basisName(w)}`), fmtPct(-w.stufe_rueckgang), w.stufe || w.stufe_gesperrt ? tierBadge(w) : "keine Kaufstufe", w.stufe_rueckgang > 0.05 ? "neg" : "");
   const trendKachel = tile(term("sma200", "Abstand 200-Tage-Linie"), fmtPct(w.abstand_sma200), `${term("rsi", "RSI")} (14) ${fmt(w.rsi, 0)}`, cls(w.abstand_sma200));
@@ -539,23 +549,18 @@ function glance(w, f, p) {
   const net = f.schulden != null && f.cash != null ? f.schulden - f.cash : null;
   const lev = net != null && f.ebitda > 0 ? net / f.ebitda : null;
   const bw = f.bilanzwaehrung || cur;
-  const zTage = daysUntil(f.naechste_zahlen);
-  const fuss = [
-    zTage != null && zTage >= 0 ? `Nächste Zahlen: <strong>${f.naechste_zahlen_geschaetzt ? "ca. " : ""}${date(f.naechste_zahlen)}</strong>` : "",
-    w.screen && w.screen.score != null ? `${term("score", "Daten-Score")} ${urteilBadge(w.screen.score)} von 100` : "",
-  ].filter(Boolean);
+  // Kaufstufe, Score, Bewertung und nächste Zahlen stehen schon in den Karten darüber
   return `${kurzText}<div class="grid kv glance">
     ${tile(term("kgv", "KGV"), fmt(f.kgv, 1), v.kgv_median_hist ? `eigener Median ${fmt(v.kgv_median_hist, 1)} (${abweichung(v.verhaeltnis_hist)})` : "letzte 12 Monate")}
-    ${tile(term("kgv_erw", "KGV erwartet"), fmt(f.kgv_erwartet, 1), v.branche_median ? `Branchenmedian ${fmt(v.branche_median, 1)} (${abweichung(v.verhaeltnis_branche)})` : "nächstes Geschäftsjahr")}
     ${tile(term("jj", "Umsatzwachstum"), fmtRatio(f.umsatzwachstum), wachstumBasis(f), cls(f.umsatzwachstum))}
     ${tile(term("gewinnwachstum", "Gewinnwachstum"), fmtRatio(f.gewinnwachstum), (f.gewinn_art === "netto" ? "Nettogewinn, " : "EPS, ") + wachstumBasis(f), cls(f.gewinnwachstum))}
     ${tile(term("op_marge", "Operative Marge"), fmtRatio(f.operative_marge), `Bruttomarge ${fmtRatio(f.bruttomarge)}`, f.operative_marge < 0 ? "neg" : "")}
     ${f.sektor === "Financial Services"
       ? tile(term("ekr", "Eigenkapitalrendite"), fmtRatio(f.eigenkapitalrendite), "")
       : tile(term("nettoschulden", "Schulden ÷ EBITDA"), net == null ? "–" : net <= 0 ? "Nettocash" : lev == null ? "–" : fmt(lev, 1) + "×", net == null ? "" : `${net <= 0 ? "Nettocash" : "Nettoschulden"} ${big(Math.abs(net))} ${esc(bw)}`)}
-    ${kursKachel}
-    ${trendKachel}
-  </div>${fuss.length ? `<p class="small g-fuss">${fuss.join(" · ")}</p>` : ""}`;
+    ${fcfR != null ? tile(term("fcf_rendite", "FCF-Rendite"), fmt(fcfR, 1) + " %", "Free Cashflow ÷ Börsenwert", cls(fcfR))
+      : tile(term("dividende", "Dividendenrendite"), f.dividendenrendite != null ? fmt(f.dividendenrendite, 2) + " %" : "keine", "")}
+  </div>`;
 }
 
 // Auf welche Periode sich Umsatz- und Gewinnwachstum beziehen
