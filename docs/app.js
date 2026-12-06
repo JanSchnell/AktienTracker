@@ -1329,7 +1329,7 @@ function renderEntdecken() {
 function renderLexikon(ziel) {
   $app.innerHTML = `<div class="prose lex">
     <h1>Lexikon</h1>
-    <p class="muted">Ganze Themen wie Steuern, ETFs oder Altersvorsorge stehen unter <a href="#/wissen">Wissen</a>. Hier die wichtigsten Begriffe kurz erklärt, zum Nachschlagen. Faustregeln sind nur grobe Anhaltspunkte, je nach Branche ist anderes normal.</p>
+    <p class="muted">Ganze Themen wie Steuern, ETFs oder Altersvorsorge stehen unter <a href="#/wissen">Artikel</a>. Hier die wichtigsten Begriffe kurz erklärt, zum Nachschlagen. Faustregeln sind nur grobe Anhaltspunkte, je nach Branche ist anderes normal.</p>
     <input type="search" id="lexQ" placeholder="Begriff suchen, z. B. PEG, KUV, Free Cashflow …">
     <nav class="toolbar lex-nav">${LEXIKON.map((g, i) => `<button class="chip" data-g="g${i}">${esc(g.gruppe.split(":")[0])}</button>`).join("")}</nav>
     ${LEXIKON.map((g, i) => `<section id="g${i}" class="lex-gruppe"><h2>${esc(g.gruppe)}</h2>
@@ -1470,7 +1470,7 @@ let warUebersicht = false, ovScroll = 0;
 const verlauf = [];
 const seite = (h) => (h.startsWith("#/wert/") || h.startsWith("#/etf/x/") || h.startsWith("#/kurz/") ? h : h.startsWith("#/etf/") ? "#/etf/" + h.split("/")[2] : "#/" + (h.split("/")[1] || ""));
 const SEITEN = { "#/": "Start", "#/watchlist": "Watchlist", "#/entdecken": "Ideen", "#/investoren": "Investoren", "#/filter": "Filter", "#/alarme": "Preisalarme",
-  "#/vergleich": "Vergleich", "#/lexikon": "Lexikon", "#/regeln": "Kaufregeln", "#/dividenden": "Dividenden", "#/depot": "Mein Depot", "#/einstellungen": "Einstellungen", "#/etf": "ETFs", "#/rechner": "Rechner" };
+  "#/vergleich": "Vergleich", "#/wissen": "Wissen", "#/lexikon": "Lexikon", "#/regeln": "Kaufregeln", "#/dividenden": "Dividenden", "#/depot": "Mein Depot", "#/einstellungen": "Einstellungen", "#/etf": "ETFs", "#/rechner": "Rechner" };
 function seitenName(h) {
   if (h.startsWith("#/rechner/")) { const r = rechnerNach(h.split("/")[2]); return r ? r.titel : "Rechner"; }
   if (h.startsWith("#/kurz/")) { const sym = decodeURIComponent(h.slice(7)); const x = BREIT && BREIT.werte.find((w) => w.symbol === sym); return x ? x.name : sym; }
@@ -1483,7 +1483,8 @@ function seitenName(h) {
 }
 // Hauptbereiche mit ihren Unterseiten. Hauptseiten zeigen das Untermenü, Detailseiten den Zurück-Link.
 const BEREICHE = {
-  aktien: [["watchlist", "Watchlist"], ["depot", "Mein Depot"], ["entdecken", "Ideen"], ["filter", "Filter"], ["investoren", "Große Investoren"], ["vergleich", "Vergleich"], ["alarme", "Alarme"], ["dividenden", "Dividenden"]],
+  aktien: [["watchlist", "Watchlist"], ["depot", "Mein Depot"], ["entdecken", "Ideen"], ["filter", "Filter"], ["vergleich", "Vergleich"], ["dividenden", "Dividenden"], ["investoren", "Große Investoren"], ["alarme", "Alarme"], ["regeln", "Kaufregeln"]],
+  wissen: [["wissen", "Artikel"], ["lexikon", "Lexikon"]],
   rechner: RECHNER_GRUPPEN.map(([id, name]) => ["rechner/" + id, name]),
   etf: ETF_SEITEN,
 };
@@ -1521,8 +1522,7 @@ function bereichSetzen(h, bereich) {
   const on = nav.querySelector(".chip.on");
   if (on) on.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
-const GRUPPE_MEHR = ["wissen", "lexikon", "regeln", "einstellungen"];
-const TAB_BEREICH = { watchlist: "aktien", entdecken: "aktien", filter: "aktien", investoren: "aktien", vergleich: "aktien", alarme: "aktien", dividenden: "aktien", depot: "aktien", wert: "aktien", kurz: "aktien", etf: "etf", rechner: "rechner", wissen: "mehr", lexikon: "mehr", regeln: "mehr", einstellungen: "mehr", start: "start" };
+const TAB_BEREICH = { watchlist: "aktien", entdecken: "aktien", filter: "aktien", investoren: "aktien", vergleich: "aktien", alarme: "aktien", dividenden: "aktien", depot: "aktien", wert: "aktien", kurz: "aktien", etf: "etf", rechner: "rechner", regeln: "aktien", wissen: "wissen", lexikon: "wissen", einstellungen: "einstellungen", start: "start" };
 
 function route() {
   destroyCharts(); priceChart = null; hideTerm();
@@ -1535,9 +1535,6 @@ function route() {
   // ETFs aus der Watchlist gehören zum Bereich ETFs
   if (tab === "wert") { const w = OV.werte.find((x) => x.symbol === decodeURIComponent(h.slice(7))); if (w && w.typ === "etf") bereich = "etf"; }
   document.querySelectorAll("#tabs > a").forEach((a) => a.classList.toggle("active", a.dataset.tab === bereich));
-  document.querySelectorAll("#mehrMenu a").forEach((a) => a.classList.toggle("active", a.dataset.tab === tab));
-  document.getElementById("mehrBtn").classList.toggle("active", GRUPPE_MEHR.includes(tab));
-  document.getElementById("mehrMenu").hidden = true;
   document.getElementById("einstBtn").classList.toggle("active", tab === "einstellungen");
   const teile = h.split("/").map(decodeURIComponent);
   zurueckSetzen(h);

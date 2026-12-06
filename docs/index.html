@@ -39,15 +39,7 @@
         <a href="#/watchlist" data-tab="aktien">Aktien</a>
         <a href="#/etf" data-tab="etf">ETFs</a>
         <a href="#/rechner" data-tab="rechner">Rechner</a>
-        <div class="mehr">
-          <button type="button" id="mehrBtn" aria-haspopup="true" aria-expanded="false">Mehr ▾</button>
-          <div class="mehr-menu" id="mehrMenu" hidden>
-            <a href="#/wissen" data-tab="wissen">Wissen</a>
-            <a href="#/lexikon" data-tab="lexikon">Lexikon</a>
-            <a href="#/regeln" data-tab="regeln">Kaufregeln & Beträge</a>
-            <a href="#/einstellungen" data-tab="einstellungen">Einstellungen</a>
-          </div>
-        </div>
+        <a href="#/wissen" data-tab="wissen">Wissen</a>
       </nav>
       <div class="top-aktionen">
         <button type="button" class="icon-btn" id="themeBtn" aria-label="Hell/Dunkel umschalten" title="Hell/Dunkel umschalten">
@@ -57,13 +49,13 @@
         <a class="icon-btn" href="#/einstellungen" id="einstBtn" aria-label="Einstellungen" title="Einstellungen">
           <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
         </a>
-        <button type="button" class="icon-btn" id="suchBtn" aria-label="Unternehmen suchen" title="Unternehmen suchen">
+        <button type="button" class="icon-btn" id="suchBtn" aria-label="Suchen" title="Suchen: Aktien, ETFs, Rechner, Begriffe">
           <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         </button>
       </div>
     </div>
     <div class="such-panel" id="suchPanel" hidden>
-      <div class="wrap"><input type="search" id="suchFeld" placeholder="Unternehmen, Ticker oder Branche suchen …" aria-label="Suche"><div class="such-liste" id="suchListe"></div></div>
+      <div class="wrap"><input type="search" id="suchFeld" placeholder="Aktie, ETF, Rechner, Begriff oder Thema …" aria-label="Suche"><div class="such-liste" id="suchListe"></div></div>
     </div>
   </header>
 

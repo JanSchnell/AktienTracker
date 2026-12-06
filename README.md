@@ -1,6 +1,6 @@
 # Finanzen
 
-Deine Finanzen auf einer Seite: **Aktien** (Watchlist, Ideen, Filter, Investoren, Vergleich, Alarme), **ETFs** und **Finanzrechner**.
+Deine Finanzen auf einer Seite, in fünf Bereichen: **Start**, **Aktien** (Watchlist, Mein Depot, Ideen, Filter, Vergleich, Dividenden, Große Investoren, Alarme, Kaufregeln), **ETFs**, **Rechner** und **Wissen** (Artikel und Lexikon). Oben rechts: Hell/Dunkel, Einstellungen und eine **Suche über alles** (Aktien, ETFs, Rechner, Begriffe, Artikel und Seiten; Enter öffnet den ersten Treffer).
 
 Menü: **Start** (Überblick) · **Aktien** · **ETFs** · **Rechner** · **Mehr** (Wissen, Lexikon, Kaufregeln, Einstellungen). Auf dem Handy steht es als Leiste unten.
 
@@ -8,7 +8,7 @@ Menü: **Start** (Überblick) · **Aktien** · **ETFs** · **Rechner** · **Mehr
 
 **Watchlist**: Schnellfilter als Knöpfe mit Anzahl (In Kaufstufe, Score ab 70, Kurs rutscht, Zahlen bald, …) und nach Branche, ein Diagramm „Score und Rückgang“ (jeder Wert ein Punkt: rechts großer Rückgang vom Hoch, oben hoher Daten-Score, Farbe = Kaufstufe, Klick öffnet die Analyse), Ansicht als Tabelle oder als Kacheln mit Verlauf und Hinweise (Klumpenrisiko, Budget) in einem Kasten.
 
-**Einstellungen** (oben rechts oder unter „Mehr“): Hell, Dunkel oder automatisch nach Gerät, Akzentfarbe, Schriftgröße, kompakte Abstände und die Startseite. Gilt nur für das jeweilige Gerät. Der Knopf mit Sonne/Mond schaltet schnell zwischen Hell und Dunkel um.
+**Einstellungen** (Regler-Symbol oben rechts): Hell, Dunkel oder automatisch nach Gerät, Akzentfarbe, Schriftgröße, kompakte Abstände und die Startseite. Gilt nur für das jeweilige Gerät. Der Knopf mit Sonne/Mond schaltet schnell zwischen Hell und Dunkel um.
 
 **ETFs**: 21 bekannte ETFs (Welt, Schwellenländer, USA, Europa, Dividende, Anleihen, Geldmarkt, Gold) mit Kosten, Renditen, Schwankung und größtem Verlust. Dazu ein Vergleich von bis zu vier ETFs, ein Sparplan mit echten Kursen der Vergangenheit sowie Überschneidung und Mix zweier ETFs. Die Liste mit Kosten und Regionen steht in `config/etfs.json`.
 

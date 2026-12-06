@@ -234,32 +234,78 @@ function bewertungTabelle(f, cur) {
     <p class="muted small bew-fuss">Ein Strich beim KGV heißt: Verlust oder keine Angabe bei Yahoo. Der Branchenmedian stammt aus Watchlist, Ideen und den rund 690 Aktien aus S&amp;P 500, DAX, Euro Stoxx 50, SMI und FTSE 100.</p>`;
 }
 
-// ------------------------------------------------------------ Menü und Suche
+// ------------------------------------------------------------ Suche: Aktien, ETFs, Rechner, Begriffe, Artikel und Seiten
+
+// Treffer-Güte: Name beginnt mit dem Suchwort > Wort im Namen beginnt damit > Name enthält es > nur der Beschreibungstext
+function suchGuete(q, name, extra = "") {
+  const n = name.toLowerCase();
+  if (n.startsWith(q)) return 4;
+  if (n.split(/[\s(\-–/,]+/).some((w) => w.startsWith(q))) return 3;
+  if (n.includes(q)) return 2;
+  return extra.toLowerCase().includes(q) ? 1 : 0;
+}
+// Treffer nur im Beschreibungstext zählen nur, wenn kein Name passt (sonst landet bei „Steuer“ die Nettomarge in der Liste)
+function suchBeste(liste, q, name, extra, n) {
+  const t = liste.map((x) => ({ x, g: suchGuete(q, name(x), extra(x)) })).filter((e) => e.g > 0).sort((a, b) => b.g - a.g);
+  const nurText = !t.length || t[0].g === 1;
+  return (nurText ? t.slice(0, Math.min(n, 2)) : t.filter((e) => e.g > 1).slice(0, n)).map((e) => e.x);
+}
+
+function suchSeiten() {
+  const s = [["#/", "Start", "Startseite Märkte Überblick"], ["#/einstellungen", "Einstellungen", "Hell Dunkel Farbe Schrift Darstellung"], ["#/rechner", "Alle Rechner", "Rechner Übersicht"]];
+  Object.entries(BEREICHE).forEach(([b, l]) => l.forEach(([z, name]) => {
+    const bereich = { aktien: "Aktien", etf: "ETFs", rechner: "Rechner", wissen: "Wissen" }[b];
+    s.push(["#/" + z, b === "etf" && z === "etf" ? "ETF-Übersicht" : name, bereich]);
+  }));
+  return s;
+}
+
+function suchErgebnis(qRoh) {
+  const q = qRoh.trim().toLowerCase();
+  const gruppe = (titel, eintraege) => (eintraege.length ? `<div class="such-gruppe">${titel}</div>${eintraege.join("")}` : "");
+  const link = (href, name, sub) => `<a href="${href}"><strong>${esc(name)}</strong> <span class="sym">${sub}</span></a>`;
+
+  const ideen = ENT ? ENT.werte.filter((x) => !x.in_watchlist) : [];
+  const index = typeof BREIT !== "undefined" && BREIT ? BREIT.werte : [];
+  const aktien = suchBeste([...OV.werte.filter((w) => w.typ !== "etf"), ...ideen, ...index], q, (w) => w.name + " " + w.symbol, (w) => [w.langname, w.kategorie, w.branche].join(" "), 6)
+    .map((w) => OV.werte.includes(w) ? link(`#/wert/${encodeURIComponent(w.symbol)}`, w.name, `${esc(w.symbol)} · Watchlist · ${esc(w.kategorie)}`)
+      : w.breit ? link(`#/kurz/${encodeURIComponent(w.symbol)}`, w.name, `${esc(w.symbol)} · ${esc((w.indizes || []).join(", "))}`)
+        : link(`#/wert/${encodeURIComponent(w.symbol)}`, w.name, `${esc(w.symbol)} · Idee · ${esc(w.kategorie)}`));
+  const etfListe = (typeof ETF !== "undefined" && ETF ? ETF.etfs : []);
+  const etfs = suchBeste(etfListe, q, (e) => e.name + " " + e.symbol, (e) => [e.isin, e.index, e.kategorie, e.anbieter].join(" "), 4)
+    .map((e) => link(`#/etf/x/${encodeURIComponent(e.symbol)}`, e.name, `${esc(e.index || "")} · ${fmt(e.ter, 2)} % Kosten`))
+    .concat(suchBeste(OV.werte.filter((w) => w.typ === "etf" && !etfListe.some((e) => e.symbol === w.symbol)), q, (w) => w.name + " " + w.symbol, (w) => w.kategorie, 2)
+      .map((w) => link(`#/wert/${encodeURIComponent(w.symbol)}`, w.name, `${esc(w.symbol)} · Watchlist`)));
+  const rechner = typeof RECHNER !== "undefined" ? suchBeste(RECHNER, q, (r) => r.titel, (r) => r.kurz + " " + (r.felder || []).map((f) => f.label).join(" "), 4)
+    .map((r) => link(`#/rechner/${r.id}`, `${r.icon} ${r.titel}`, "Rechner")) : [];
+  const begriffe = suchBeste(LEXIKON.flatMap((g) => g.eintraege), q, (e) => e.name, (e) => e.kurz, 4)
+    .map((e) => `<a href="#/lexikon/${e.id}"><strong>${esc(e.name)}</strong> <span class="sym">${esc(e.kurz)}</span></a>`);
+  const artikel = typeof WISSEN !== "undefined" ? suchBeste(WISSEN, q, (a) => a.titel, (a) => a.kurz, 3)
+    .map((a) => link(`#/wissen/${a.id}`, `${a.icon} ${a.titel}`, "Artikel")) : [];
+  const seiten = suchBeste(suchSeiten(), q, (s) => s[1], (s) => s[2], 3).map(([h, name, b]) => link(h, name, "Seite · " + esc(b)));
+
+  return gruppe("Seiten", seiten) + gruppe("Aktien", aktien) + gruppe("ETFs", etfs) + gruppe("Rechner", rechner) + gruppe("Begriffe", begriffe) + gruppe("Artikel", artikel)
+    || `<div class="muted small" style="padding:8px 12px">Keine Treffer. Über „＋ Wert“ in der Watchlist lässt sich jede Aktie aufnehmen.</div>`;
+}
 
 function setupNav() {
-  const btn = document.getElementById("mehrBtn"), menu = document.getElementById("mehrMenu");
-  btn.addEventListener("click", (ev) => { ev.stopPropagation(); menu.hidden = !menu.hidden; btn.setAttribute("aria-expanded", String(!menu.hidden)); });
-  document.addEventListener("click", () => { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); });
-
   const sBtn = document.getElementById("suchBtn"), panel = document.getElementById("suchPanel"), input = document.getElementById("suchFeld"), liste = document.getElementById("suchListe");
   const schliessen = () => { panel.hidden = true; input.value = ""; liste.innerHTML = ""; };
-  sBtn.addEventListener("click", () => { panel.hidden = !panel.hidden; if (!panel.hidden) input.focus(); else schliessen(); });
-  input.addEventListener("input", () => {
-    const q = input.value.trim().toLowerCase();
-    if (!q) { liste.innerHTML = ""; return; }
-    const ideen = ENT ? ENT.werte.filter((x) => !x.in_watchlist) : [];
-    const index = typeof BREIT !== "undefined" && BREIT ? BREIT.werte : [];
-    const treffer = [...OV.werte, ...ideen, ...index].filter((w) => [w.name, w.symbol, w.langname, w.kategorie, w.branche].join(" ").toLowerCase().includes(q)).slice(0, 10);
-    liste.innerHTML = treffer.map((w) => OV.werte.includes(w)
-      ? `<a href="#/wert/${encodeURIComponent(w.symbol)}"><strong>${esc(w.name)}</strong> <span class="sym">${esc(w.symbol)} · ${esc(w.kategorie)}</span></a>`
-      : w.breit
-        ? `<a href="#/kurz/${encodeURIComponent(w.symbol)}"><strong>${esc(w.name)}</strong> <span class="sym">${esc(w.symbol)} · ${esc((w.indizes || []).join(", "))}</span></a>`
-        : `<a href="#/wert/${encodeURIComponent(w.symbol)}"><strong>${esc(w.name)}</strong> <span class="sym">Idee in „Entdecken“ · ${esc(w.kategorie)}</span></a>`).join("") || `<div class="muted small" style="padding:8px">Keine Treffer. Über „Wert hinzufügen“ in der Übersicht lässt sich jede Aktie aufnehmen.</div>`;
+  const zeigen = () => { liste.innerHTML = input.value.trim() ? suchErgebnis(input.value) : ""; };
+  sBtn.addEventListener("click", () => {
+    panel.hidden = !panel.hidden;
+    if (panel.hidden) return schliessen();
+    input.focus();
+    // ETF-Liste und Index-Aktien im Hintergrund nachladen, damit sie mitgesucht werden
+    if (typeof etfDaten === "function" && !ETF) etfDaten().then(zeigen);
   });
-  liste.addEventListener("click", (ev) => {
-    const a = ev.target.closest("a");
-    if (!a) return;
-    schliessen();
+  input.addEventListener("input", zeigen);
+  // Enter öffnet den ersten Treffer
+  input.addEventListener("keydown", (ev) => {
+    if (ev.key !== "Enter") return;
+    const a = liste.querySelector("a");
+    if (a) { location.hash = a.getAttribute("href"); schliessen(); }
   });
+  liste.addEventListener("click", (ev) => { if (ev.target.closest("a")) schliessen(); });
   document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") schliessen(); });
 }

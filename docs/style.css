@@ -308,11 +308,6 @@ a.chip:hover { text-decoration: none; }
 @media (max-width: 760px) { .head-preis { text-align: left; } }
 
 /* Menü und Suche */
-.mehr { position: relative; }
-.mehr-menu { position: absolute; right: 0; top: calc(100% + 8px); min-width: 220px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; box-shadow: var(--shadow-pop); z-index: 20; }
-.mehr-menu a { display: block; color: var(--text); }
-.mehr-menu a:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
-.mehr-menu a.active { color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .such-panel { padding: 0 0 12px; }
 .such-panel input { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; font: inherit; background: var(--card); color: var(--text); }
 .such-panel input:focus { outline: 2px solid var(--accent); outline-offset: 0; }
@@ -320,6 +315,8 @@ a.chip:hover { text-decoration: none; }
 .such-liste:empty { display: none; }
 .such-liste a { display: block; padding: 8px 12px; color: var(--text); border-bottom: 1px solid var(--line); }
 .such-liste a:last-child { border-bottom: 0; }
+.such-liste { max-height: min(70vh, 560px); overflow-y: auto; }
+.such-gruppe { padding: 6px 12px 4px; font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); background: var(--bg); border-bottom: 1px solid var(--line); }
 .head-aktionen { margin: -8px 0 12px; color: var(--muted); }
 
 /* Beträge */
@@ -443,9 +440,7 @@ a.chip.on { color: var(--accent-text); }
     -webkit-backdrop-filter: saturate(180%) blur(14px); backdrop-filter: saturate(180%) blur(14px);
     padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
   }
-  .tabs > a, .mehr { flex: 1 1 0; }
-  .tabs > a, .mehr > button { display: block; width: 100%; text-align: center; padding: 9px 4px; font-size: .86rem; }
-  .mehr-menu { top: auto; bottom: calc(100% + 8px); right: 0; }
+  .tabs > a { flex: 1 1 0; display: block; width: 100%; text-align: center; padding: 9px 4px; font-size: .86rem; }
   body { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
 }
 
@@ -483,7 +478,7 @@ tr.eigen td { background: color-mix(in srgb, var(--accent) 8%, transparent); fon
 .bereich:not([hidden]) + .zurueck:not([hidden]) { padding-top: 8px; }
 @media (max-width: 760px) {
   .bereich { position: sticky; top: 48px; z-index: 9; background: var(--bg); padding-top: 8px; padding-bottom: 6px; }
-  .tabs > a, .mehr { min-width: 0; }
+  .tabs > a { min-width: 0; }
 }
 
 /* Startseite */
