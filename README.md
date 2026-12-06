@@ -46,6 +46,7 @@ Für die Watchlist werden mehrmals täglich automatisch geladen:
 - **Dividende**: Zahlungen je Jahr, Wachstum, Jahre ohne Kürzung, Ausschüttungsquote
 - **Dividendenkalender** (Aktien → Dividenden): nächster Ex-Tag (angekündigt oder aus dem üblichen Abstand geschätzt), Zahltag, Betrag, Rhythmus, Rendite und eine Vorschau auf zwölf Monate. Ex-Tage und Zahltage stehen auch unter „Was ansteht“ auf der Startseite
 - **Branchenvergleich**: Das erwartete KGV wird mit dem Median der Branche verglichen. Grundlage sind Watchlist, Ideen und die rund 690 Index-Aktien (mindestens 4 Werte je Branche, sonst der Sektor)
+- **Offizielle Kurzbeschreibung** von Yahoo auf Deutsch: kostenlos automatisch übersetzt (Google-Übersetzer, ersatzweise MyMemory), jeder Text nur einmal, gemerkt in `state/uebersetzungen.json`. Das englische Original lässt sich aufklappen. Neue Werte sind nach ein, zwei Läufen übersetzt
 - **Konkurrenzvergleich** und ein **Filter** über Watchlist, Ideen und rund 690 Aktien aus S&P 500, DAX, Euro Stoxx 50, SMI und FTSE 100 (die Index-Aktien werden pro Lauf in Stapeln aktualisiert, beim ersten Mal dauert es ein paar Läufe, bis alle da sind)
 - **Regel-Check (Backtest)** im Hintergrund: Jede Woche wird festgehalten, welche Aktien welchen Daten-Score hatten und welche in einer Kaufstufe lagen. Nach 3, 6 und 12 Monaten wird mit dem Index verglichen. Das Ergebnis steht im Wochenbericht, das Protokoll in `state/backtest.json`
 - **Werte selbst hinzufügen/entfernen** über die Webseite (öffnet ein vorausgefülltes GitHub-Issue, das automatisch verarbeitet wird)
@@ -79,6 +80,7 @@ Das Tool **kauft und verkauft nichts** und ist keine Anlageberatung. Es zeigt Da
 | `docs/darstellung.js` | Einstellungen: Hell/Dunkel, Akzentfarbe, Schrift, Dichte, Startseite |
 | `scripts/etfs.py` | Kennzahlen und Monatskurse der ETFs |
 | `config/filter_universum.json` | Index-Aktien für den Filter |
+| `scripts/uebersetzen.py` | Firmenbeschreibungen ins Deutsche übersetzen (mit Zwischenspeicher) |
 | `scripts/backtest.py` | Regel-Check: Score und Kaufstufen gegen den Index |
 | `.github/workflows/update.yml` | Automatischer Lauf 4× pro Werktag |
 

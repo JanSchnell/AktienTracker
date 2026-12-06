@@ -25,6 +25,7 @@ import yfinance as yf
 import analyse
 import backtest
 import etfs
+import uebersetzen
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "config"
@@ -706,6 +707,7 @@ def fundamentals(t, info, hist=None, sec=None):
         "analysten_empfehlung": info.get("recommendationKey"),
         "analysten_anzahl": clean(info.get("numberOfAnalystOpinions")),
         "beschreibung": info.get("longBusinessSummary"),
+        "beschreibung_de": uebersetzen.uebersetzen(info.get("longBusinessSummary")),
         "quartale": [],
         "naechste_zahlen": None,
     }
@@ -2040,6 +2042,7 @@ def main():
             state.update(stand, woche_gesendet=woche_key(jetzt), woche_log=[])
     state["initialisiert"] = True
     save_json(STATE_FILE, state)
+    uebersetzen.speichern()
     print(f"Fertig: {len(items)} Werte, {len(inv_out)} Investoren, {len(fehler)} Fehler, {len(meldungen)} neue Meldungen für den Wochenbericht.")
     return 0 if items else 1
 

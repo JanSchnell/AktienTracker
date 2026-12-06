@@ -885,8 +885,9 @@ function sourcesSection(w, f, p) {
       ${p ? `<li><strong>Texte zu Geschäft, Risiken und Management:</strong> von Claude zusammengefasst aus Wissen bis etwa Mitte 2026 (Stand ${esc(p.stand || "–")}), nicht aus einem einzelnen Dokument und nicht live geprüft.</li>` : ""}
       <li><strong>Daten-Score (mit Ampel und Kennzahlen-Check), Kaufstufen, Kursrutsch:</strong> feste Regeln dieses Tools, berechnet aus den Zahlen oben. Der Branchenvergleich nutzt alle Werte aus Watchlist und „Entdecken“.</li>
     </ul></div>
-    ${f && f.beschreibung ? `<div class="card" style="margin-top:12px"><h3>Offizielle Kurzbeschreibung <span class="muted small">(Yahoo, englisch)</span></h3><div class="desc small" id="desc">${esc(f.beschreibung)}</div>
-      <button class="chip" id="more" style="margin-top:8px">Mehr anzeigen</button></div>` : ""}
+    ${f && f.beschreibung ? `<div class="card" style="margin-top:12px"><h3>Offizielle Kurzbeschreibung <span class="muted small">(Yahoo${f.beschreibung_de ? ", automatisch übersetzt" : ", englisch"})</span></h3><div class="desc small" id="desc">${esc(f.beschreibung_de || f.beschreibung)}</div>
+      <button class="chip" id="more" style="margin-top:8px">Mehr anzeigen</button>
+      ${f.beschreibung_de ? `<details class="small muted desc-original"><summary>Englisches Original</summary><p>${esc(f.beschreibung)}</p></details>` : ""}</div>` : ""}
     <div class="card links" style="margin-top:12px">
     <a href="https://finance.yahoo.com/quote/${encodeURIComponent(w.symbol)}" target="_blank" rel="noopener">Yahoo Finance</a>
     ${f && f.website ? `<a href="${esc(f.website)}" target="_blank" rel="noopener">Website des Unternehmens</a>` : ""}
