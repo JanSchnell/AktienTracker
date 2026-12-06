@@ -16,7 +16,7 @@ from pathlib import Path
 import requests
 
 DATEI = Path(__file__).resolve().parent.parent / "state" / "uebersetzungen.json"
-MAX_NEU = 40
+MAX_NEU = 150
 
 _cache = None
 _neu = 0
