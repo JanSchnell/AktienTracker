@@ -496,9 +496,35 @@ async function renderDetail(sym) {
 // ------------------------------------------------------------ Detail-Bausteine
 
 // Das Wichtigste auf einen Blick: acht Kennzahlen, jede mit Bezugswert statt Bewertung in Worten
+// Drei Sätze oben auf der Detailseite: Geschäft, Bewertung, Kurs. Immer mit Zahl und Bezugswert, ohne Wertung.
+function aufEinenBlick(w, f) {
+  const saetze = [];
+  if (f) {
+    const g = [];
+    const u = f.umsatzwachstum;
+    if (u != null) g.push(Math.abs(u) < 0.02 ? `Der Umsatz ist etwa gleich geblieben (${fmtRatio(u, 0)} zum Vorjahr)` : `Der Umsatz ist ${u > 0 ? "gewachsen" : "geschrumpft"}, ${fmtPct(u * 100, 0)} zum Vorjahr`);
+    if (f.operative_marge != null) g.push(f.operative_marge < 0 ? "das operative Geschäft macht Verlust" : `operative Marge ${fmt(f.operative_marge * 100, 0)} % (so viel vom Umsatz bleibt als Gewinn aus dem Geschäft)`);
+    if (f.ampel && f.ampel.farbe) g.push(`die letzten Zahlen waren ${{ gruen: "stark", gelb: "gemischt", rot: "schwach" }[f.ampel.farbe]}`);
+    if (g.length) saetze.push(["Geschäft", g.join(", ") + "."]);
+    const v = f.bewertung_vergleich || {}, b = [];
+    if (f.kgv_erwartet > 0 && v.branche_median) b.push(`Erwartetes KGV ${fmt(f.kgv_erwartet, 1)}, ${abweichung(v.verhaeltnis_branche)} gegenüber dem Median der Branche (${fmt(v.branche_median, 1)})`);
+    else if (f.kgv_erwartet > 0) b.push(`Erwartetes KGV ${fmt(f.kgv_erwartet, 1)}`);
+    if (f.kgv > 0 && v.kgv_median_hist) b.push(`aktuelles KGV ${fmt(f.kgv, 1)}, ${abweichung(v.verhaeltnis_hist)} gegenüber dem eigenen Median seit ${v.hist_von} (${fmt(v.kgv_median_hist, 1)})`);
+    if (w.guenstiger && w.guenstiger.text) b.push(w.guenstiger.text);
+    if (b.length) saetze.push(["Bewertung", b.join("; ") + "."]);
+    else if (f.kgv == null && f.kgv_erwartet == null) saetze.push(["Bewertung", "Kein KGV, das Unternehmen macht derzeit meist Verlust."]);
+  }
+  const k = [`${fmt(w.stufe_rueckgang, 0)} % unter dem ${basisName(w)}${w.stufe ? ` (${OV.regeln.stufen[w.stufe - 1].name})` : ""}`];
+  if (w.abstand_sma200 != null) k.push(`${w.abstand_sma200 >= 0 ? "über" : "unter"} der 200-Tage-Linie (${fmtPct(w.abstand_sma200, 0)})`);
+  if (w.kursrutsch) k.push(`in den letzten ${rutschTage()} Handelstagen ungewöhnlich stark gefallen`);
+  if (w.heiss) k.push("ungewöhnlich weit über dem Durchschnitt gestiegen");
+  saetze.push(["Kurs", k.join(", ") + "."]);
+  return `<div class="card blick"><div class="blick-kopf small muted">Auf einen Blick</div>${saetze.map(([t, x]) => `<p><strong>${t}:</strong> ${x.charAt(0).toUpperCase() + x.slice(1)}</p>`).join("")}</div>`;
+}
+
 function glance(w, f, p) {
   const cur = w.waehrung || "";
-  const kurzText = p && p.kurz ? `<p class="g-kurz">${esc(p.kurz)}</p>` : "";
+  const kurzText = (p && p.kurz ? `<p class="g-kurz">${esc(p.kurz)}</p>` : "") + aufEinenBlick(w, f);
   const tile = (k, v, sub, c = "") => `<div class="card"><div class="k">${k}</div><div class="v ${c}">${v}</div><div class="s">${sub || "&nbsp;"}</div></div>`;
   const kursKachel = tile(term(w.stufe_basis === "ath" ? "ath" : "w52", `Abstand ${basisName(w)}`), fmtPct(-w.stufe_rueckgang), w.stufe || w.stufe_gesperrt ? tierBadge(w) : "keine Kaufstufe", w.stufe_rueckgang > 0.05 ? "neg" : "");
   const trendKachel = tile(term("sma200", "Abstand 200-Tage-Linie"), fmtPct(w.abstand_sma200), `${term("rsi", "RSI")} (14) ${fmt(w.rsi, 0)}`, cls(w.abstand_sma200));
@@ -579,7 +605,7 @@ function priceSection(w, d) {
     </div>
     <div class="grid kv" style="margin-top:12px">
       ${w.stufe_basis === "ath" ? kv(term("w52", "vom 52-Wochen-Hoch"), fmtPct(-w.rueckgang_52w), w.rueckgang_52w > 0.05 ? "neg" : "") : ""}
-      ${kv(term("rutsch", `Rückgang ${rutschTage()} Handelstage`), fmtPct(-w.rueckgang_kurz) + (w.kursrutsch ? " " + rutschBadge(w) : "") + (w.rutsch_grenze ? ` <span class="small muted">ungewöhnlich ab −${fmt(w.rutsch_grenze, 0)} %</span>` : ""), w.rueckgang_kurz > 0.05 ? "neg" : "")}
+      ${kv(term("rutsch", `Rückgang ${rutschTage()} Handelstage`), fmtPct(-w.rueckgang_kurz) + (w.rutsch_grenze ? `<div class="small muted">${w.kursrutsch ? `<strong class="neg">ungewöhnlich stark</strong> für diesen Wert (Grenze −${fmt(w.rutsch_grenze, 0)} %)` : `normal, ungewöhnlich wäre ab −${fmt(w.rutsch_grenze, 0)} %`}</div>` : ""), w.rueckgang_kurz > 0.05 ? "neg" : "")}
       ${kv(term("ath", "vom Allzeithoch"), `<span class="${w.rueckgang_ath > 0.05 ? "neg" : ""}">${fmtPct(-w.rueckgang_ath)}</span> <span class="small muted">Hoch ${fmt(w.ath)} am ${date(w.ath_datum)}</span>`)}
       ${kv(term("stufe", `Kaufstufe (${basisKurz(w)})`), tierBadge(w) + (w.zusatzkauf ? ` <span class="small">${fmt(w.zusatzkauf, 0)} ${esc(OV.regeln.waehrung_grundbetrag)}</span>` : ""))}
       ${kv(term("stufe", "Nächste Stufe bei"), naechste ? `${fmt(kursNaechste)} <span class="small muted">(−${naechste.ab_prozent} %)</span>` : "höchste erreicht")}

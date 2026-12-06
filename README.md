@@ -25,6 +25,7 @@ Für die Watchlist werden mehrmals täglich automatisch geladen:
 - **Insider-Trades** (US-Werte): Manager, die eigene Aktien kaufen oder verkaufen
 - **13F-Filings großer Investoren**: Berkshire Hathaway, Pershing Square (Ackman), Duquesne (Druckenmiller) usw. Neu, aufgestockt, reduziert, verkauft
 - **Unternehmensprofile**: Was macht die Firma, wie verdient sie Geld, Burggraben, Markt, Pläne, CEO, Management, Gegenargumente (`config/profiles/`)
+- **Auf einen Blick** oben auf jeder Detailseite: drei Sätze zu Geschäft, Bewertung und Kurs, immer mit Zahl und Vergleichswert
 - **Kennzahlen-Check**: Umsatz-/Gewinnwachstum, Margen, Free Cashflow, CapEx, Schulden, Verwässerung, Bewertung, Insider-Anteil, automatisch mit Ampel
 - **Jahreszahlen** (ca. 4 Jahre) und **Management** (live)
 - **Politiker-Trades** (US-Kongress, STOCK Act) über die freie Bargo-API
@@ -34,6 +35,7 @@ Für die Watchlist werden mehrmals täglich automatisch geladen:
 - **Kurs und Gewinn**: Kurs gegen Gewinn je Aktie × eigenes Median-KGV (US-Werte über die SEC mit 15+ Jahren)
 - **Prüfprofil**: sechs Bereiche mit je bis zu sechs Ja/Nein-Prüfungen als Netzdiagramm, dazu der **Piotroski F-Score**
 - **Dividende**: Zahlungen je Jahr, Wachstum, Jahre ohne Kürzung, Ausschüttungsquote
+- **Branchenvergleich**: Das erwartete KGV wird mit dem Median der Branche verglichen. Grundlage sind Watchlist, Ideen und die rund 690 Index-Aktien (mindestens 4 Werte je Branche, sonst der Sektor)
 - **Konkurrenzvergleich** und ein **Filter** über Watchlist, Ideen und rund 690 Aktien aus S&P 500, DAX, Euro Stoxx 50, SMI und FTSE 100 (die Index-Aktien werden pro Lauf in Stapeln aktualisiert, beim ersten Mal dauert es ein paar Läufe, bis alle da sind)
 - **Regel-Check (Backtest)** im Hintergrund: Jede Woche wird festgehalten, welche Aktien welchen Daten-Score hatten und welche in einer Kaufstufe lagen. Nach 3, 6 und 12 Monaten wird mit dem Index verglichen. Das Ergebnis steht im Wochenbericht, das Protokoll in `state/backtest.json`
 - **Werte selbst hinzufügen/entfernen** über die Webseite (öffnet ein vorausgefülltes GitHub-Issue, das automatisch verarbeitet wird)

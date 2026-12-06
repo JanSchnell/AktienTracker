@@ -231,7 +231,7 @@ function bewertungTabelle(f, cur) {
       <tbody>${zeilen.map(([label, wert, ref, woher, r]) => `<tr><td>${label}</td><td><strong>${wert}</strong></td>
         <td>${ref ? `${fmt(ref, 1)}<div class="sym">${woher}</div>` : "–"}</td><td>${ref ? abweichung(r) : "–"}</td></tr>`).join("")}</tbody>
     </table></div>
-    <p class="muted small bew-fuss">Ein Strich beim KGV heißt: Verlust oder keine Angabe bei Yahoo. Der Branchenmedian stammt nur aus den Aktien deiner Watchlist und aus „Entdecken“.</p>`;
+    <p class="muted small bew-fuss">Ein Strich beim KGV heißt: Verlust oder keine Angabe bei Yahoo. Der Branchenmedian stammt aus Watchlist, Ideen und den rund 690 Aktien aus S&amp;P 500, DAX, Euro Stoxx 50, SMI und FTSE 100.</p>`;
 }
 
 // ------------------------------------------------------------ Menü und Suche

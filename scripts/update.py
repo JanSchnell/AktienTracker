@@ -1655,12 +1655,17 @@ def investor_holdings(inv, state, meldungen):
 
 # ---------------------------------------------------------------- Hauptprogramm
 
-def branchen_kgv(entdecken):
-    """Median des erwarteten KGV je Branche (Industry) und je Sektor über Watchlist und Entdecken (mindestens 4 Werte)."""
+def branchen_kgv(entdecken, breit=None):
+    """Median des erwarteten KGV je Branche (Industry) und je Sektor (mindestens 4 Werte).
+    Grundlage: Watchlist, Ideen und die rund 690 Index-Aktien, damit der Vergleich nicht nur aus wenigen,
+    oft wachstumsstarken Ideen besteht. Jede Aktie zählt einmal."""
     out = {}
+    alle = {}
+    for x in list(breit or []) + list(entdecken):
+        alle[x.get("symbol", "").upper()] = x
     for ebene, feld in (("branche", "branche"), ("sektor", "sektor")):
         gruppen = {}
-        for x in entdecken:
+        for x in alle.values():
             k = (x.get("m") or {}).get("kgv_erwartet")
             if x.get(feld) and k and 0 < k < 200:
                 gruppen.setdefault(x[feld], []).append(k)
@@ -1739,6 +1744,11 @@ def main():
         save_json(OUT / "breit.json", {"aktualisiert": now, "werte": breit})
     except Exception as ex:
         print("FEHLER Filter-Universum", scrub(ex))
+    # Branchenvergleich fürs nächste Mal über alle Index-Aktien (Cache enthält auch Watchlist und Ideen)
+    try:
+        state["branchen_kgv"] = branchen_kgv(entdecken, (load_json(CACHE / "breit.json", {}) or {}).values())
+    except Exception as ex:
+        print("FEHLER Branchen-KGV", scrub(ex))
     # Backtest-Protokoll: wöchentlicher Schnappschuss von Score und Kaufstufen, Auswertung nach 3, 6 und 12 Monaten
     bt = None
     try:

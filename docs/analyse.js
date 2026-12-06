@@ -7,6 +7,9 @@
 const reihenDatum = (s) => new Date(s + "T00:00:00").getTime();
 const jaNein = (ok) => `<span class="jn ${ok ? "ja" : "nein"}" aria-label="${ok ? "erfüllt" : "nicht erfüllt"}">${ok ? "✓" : "✗"}</span>`;
 const pctZelle = (v, d = 1) => `<span class="${cls(v)}">${fmtPct(v, d)}</span>`;
+// Unterschied zweier Prozentwerte in Prozentpunkten
+const fmtPp = (v, d = 0) => (v == null || isNaN(v) ? "–" : (v > 0 ? "+" : v < 0 ? "−" : "") + fmt(Math.abs(v), d) + " Pp.");
+const ppZelle = (v, d = 0) => `<span class="${cls(v)}">${fmtPp(v, d)}</span>`;
 // Die letzten 2 Jahre liegen als Tageskurse vor, davor wöchentlich: alles auf Wochenwerte bringen, damit die Zeitachse gleichmäßig ist
 const wochenwerte = (pts) => {
   const grenze = Date.now() - 735 * 864e5;
@@ -162,7 +165,7 @@ function indexSection(x) {
   const iv = x && x.index;
   if (!iv || !iv.zeitraeume) return "";
   const zeilen = iv.zeitraeume.map((z) => `<tr><td>${z.label}</td><td>${pctZelle(z.aktie, 0)}${z.aktie_pa != null ? `<br><span class="small muted">${fmtPct(z.aktie_pa, 1)} p. a.</span>` : ""}</td>
-    <td>${pctZelle(z.index, 0)}${z.index_pa != null ? `<br><span class="small muted">${fmtPct(z.index_pa, 1)} p. a.</span>` : ""}</td><td>${pctZelle(z.aktie - z.index, 0)} <span class="small muted">Pp.</span></td></tr>`).join("");
+    <td>${pctZelle(z.index, 0)}${z.index_pa != null ? `<br><span class="small muted">${fmtPct(z.index_pa, 1)} p. a.</span>` : ""}</td><td>${ppZelle(z.aktie - z.index, 0)}</td></tr>`).join("");
   return `
     <div class="tbl-wrap"><table class="index-tbl"><thead><tr><th>Zeitraum</th><th>Dieser Wert</th><th>Index</th><th>Unterschied</th></tr></thead><tbody>${zeilen}</tbody></table></div>
     <div class="card" style="margin-top:12px">
@@ -394,8 +397,8 @@ const FILTER = [
   { id: "profil", nurIdeen: true, label: "Prüfprofil erfüllt mind.", einheit: "%", art: "min", get: profilAnteil, zeige: (v) => fmt(v, 0) + " %" },
   { id: "score", label: "Daten-Score mind.", einheit: "", art: "min", get: (x) => x.score, zeige: (v) => fmt(v, 0) },
   { id: "rueck", label: "Rückgang vom 52W-Hoch mind.", einheit: "%", art: "min", get: (x) => x.rueckgang_52w ?? x.rueckgang_ath, zeige: (v) => fmtPct(-v, 0) },
-  { id: "rel1", label: "1 Jahr gegenüber Index mind.", einheit: "Pp.", art: "min", get: (x) => x.rel_1j, zeige: (v) => fmtPct(v, 0) },
-  { id: "rel5", label: "5 Jahre gegenüber Index mind.", einheit: "Pp.", art: "min", get: (x) => x.rel_5j, zeige: (v) => fmtPct(v, 0) },
+  { id: "rel1", label: "1 Jahr gegenüber Index mind.", einheit: "Pp.", art: "min", get: (x) => x.rel_1j, zeige: (v) => fmtPp(v, 0) },
+  { id: "rel5", label: "5 Jahre gegenüber Index mind.", einheit: "Pp.", art: "min", get: (x) => x.rel_5j, zeige: (v) => fmtPp(v, 0) },
   { id: "mk", label: "Börsenwert mind.", einheit: "Mrd. €", art: "min", get: (x) => (x.marktkap && OV.fx && OV.fx[x.waehrung] ? x.marktkap * OV.fx[x.waehrung] / 1e9 : null), zeige: (v) => fmt(v, 0) + " Mrd." },
 ];
 const FILTER_VORLAGEN = [

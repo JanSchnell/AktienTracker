@@ -726,3 +726,7 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 .wissen-chip { padding: 8px 14px; color: var(--text); font-size: .9rem; border-radius: 999px; }
 .wissen-chip:hover { text-decoration: none; border-color: var(--accent); }
 @media (max-width: 900px) { .wissen-seite { grid-template-columns: 1fr; } .wissen-seite-rand { position: static; } }
+
+.blick { margin: 10px 0 12px; padding: 12px 16px; border-left: 3px solid var(--accent); }
+.blick p { margin: 4px 0; font-size: .92rem; }
+.blick-kopf { text-transform: uppercase; letter-spacing: .05em; font-size: .7rem; margin-bottom: 2px; }
