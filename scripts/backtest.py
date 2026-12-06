@@ -104,7 +104,7 @@ def zusammenfassen(protokoll):
     return out
 
 
-def kaufstufen_rueckblick(detail_dateien):
+def kaufstufen_rueckblick(detail_dateien, breit_cache=None):
     """Fasst die 20-Jahres-Rückblicke auf die Kaufstufen aller Werte zusammen (gewichtet nach Signalen)."""
     summe, werte = {}, 0
     for f in detail_dateien:
@@ -135,10 +135,59 @@ def kaufstufen_rueckblick(detail_dateien):
                     "vs_index": round(s["vs_index"] / s["n_idx"], 2) if s["n_idx"] else None,
                     "besser": round(s["besser"] / s["n_idx"], 1) if s["n_idx"] else None,
                     "vs_durchschnitt": round(s["vs_schnitt"] / s["n_schnitt"], 2) if s["n_schnitt"] else None})
-    return {"werte": werte, "zeilen": out}
+    return {"werte": werte, "zeilen": out, "vergleich": ehrlicher_vergleich(detail_dateien, breit_cache)}
 
 
-def lauf(pfad, woche, entdecken, breit, items, stufen, bench_stand, tier_for, detail_dateien, breit_vollstaendig, score_version=1):
+def _gruppe_sammeln(sammlung, gruppe, sym, kompakt):
+    for key, (r, ri) in (kompakt or {}).items():
+        g = sammlung.setdefault((gruppe, key), {"r": [], "ri": [], "aktien": set()})
+        g["r"] += r
+        g["ri"] += ri
+        g["aktien"].add(sym)
+
+
+def ehrlicher_vergleich(detail_dateien, breit_cache):
+    """Kaufstufen-Rückblick über mehrere Gruppen, mit Median statt nur Durchschnitt:
+    Watchlist (selbst ausgewählt, Auswahl-Verzerrung), Watchlist nur ohne rote Ampel (soweit alte Zahlen da sind),
+    Index-Aktien mit festen und mit angepassten Stufen (weniger Auswahl, aber nur heutige Index-Mitglieder).
+    Je Signal zählt die Rendite gegenüber dem Durchschnitt aller Tage derselben Aktie und gegenüber dem Index."""
+    sammlung = {}
+    for f in detail_dateien:
+        d = _laden(f)
+        sig = (d.get("extra") or {}).get("signale") or {}
+        if (d.get("item") or {}).get("typ") == "etf" or not sig:
+            continue
+        sym = (d.get("item") or {}).get("symbol")
+        _gruppe_sammeln(sammlung, "watchlist", sym, sig.get("kompakt"))
+        if sig.get("kompakt_ampel") is not None:
+            _gruppe_sammeln(sammlung, "watchlist_ampel", sym, sig.get("kompakt_ampel"))
+            _gruppe_sammeln(sammlung, "watchlist_ampel_ohne", sym, sig.get("kompakt_ampel_alle"))
+    for sym, x in (breit_cache or {}).items():
+        ks = x.get("ks") or {}
+        _gruppe_sammeln(sammlung, "index_fest", sym, ks.get("f"))
+        _gruppe_sammeln(sammlung, "index_angepasst", sym, ks.get("a"))
+    out = []
+    for (gruppe, key), g in sorted(sammlung.items()):
+        stufe, h = key.split("_")
+        r, ri = g["r"], g["ri"]
+        if len(r) < 5:
+            continue
+        out.append({"gruppe": gruppe, "stufe": int(stufe), "horizont": h, "signale": len(r), "aktien": len(g["aktien"]),
+                    "mittel": round(sum(r) / len(r), 2), "median": round(_median(r), 2),
+                    "besser": round(sum(1 for v in r if v > 0) / len(r) * 100, 1),
+                    "idx_mittel": round(sum(ri) / len(ri), 2) if ri else None,
+                    "idx_median": round(_median(ri), 2) if ri else None,
+                    "idx_besser": round(sum(1 for v in ri if v > 0) / len(ri) * 100, 1) if ri else None})
+    return out
+
+
+def _median(w):
+    w = sorted(w)
+    n = len(w)
+    return (w[n // 2] if n % 2 else (w[n // 2 - 1] + w[n // 2]) / 2) if n else None
+
+
+def lauf(pfad, woche, entdecken, breit, items, stufen, bench_stand, tier_for, detail_dateien, breit_vollstaendig, score_version=1, breit_cache=None):
     """Einmal pro Lauf: neue Woche festhalten, fällige Horizonte auswerten, Zusammenfassung zurückgeben."""
     protokoll = _laden(pfad) or {}
     protokoll.setdefault("schnappschuesse", [])
@@ -167,7 +216,7 @@ def lauf(pfad, woche, entdecken, breit, items, stufen, bench_stand, tier_for, de
         if "12M" in s.get("erg", {}) and s.get("gruppen"):
             s["gruppen"] = {}
     protokoll["auswertung"] = zusammenfassen(protokoll)
-    protokoll["kaufstufen"] = kaufstufen_rueckblick(detail_dateien)
+    protokoll["kaufstufen"] = kaufstufen_rueckblick(detail_dateien, breit_cache)
     protokoll["stand"] = heute.strftime("%Y-%m-%d")
     Path(pfad).write_text(json.dumps(protokoll, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     erster = protokoll["schnappschuesse"][0]["datum"] if protokoll["schnappschuesse"] else None

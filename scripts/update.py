@@ -1069,6 +1069,44 @@ def kaufstufe(typ, p, f, rules):
     return {"stufe": 0 if gesperrt else roh, "stufe_basis": basis, "stufe_rueckgang": rueck, "stufe_gesperrt": gesperrt}
 
 
+def rueckgang_einordnen(typ, st, p, f, rules):
+    """Hilft bei der Frage, ob ein Rückgang mehr ist als ein fallender Kurs:
+    Ist auch der Gewinn gefallen (dann sinkt das KGV kaum)? Fällt der Kurs noch (Trend)?
+    Nur Zahlen mit Vergleichswert, keine Wertung."""
+    erste = rules["stufen"][0]["ab_prozent"]
+    r = st["stufe_rueckgang"] or 0
+    if r < erste * 0.8:
+        return None
+    out = {}
+    a, p1 = p.get("abstand_sma200"), p.get("perf_1m")
+    if a is not None and a < 0 and (p1 or 0) < 0:
+        out["trend_faellt"] = True
+        out["trend_text"] = (f"Kurs {a:+.0f} % unter der 200-Tage-Linie und {p1:+.0f} % im letzten Monat. "
+                             "Abwärtstrends haben sich in Studien im Schnitt eher fortgesetzt als sofort gedreht.")
+    if typ == "etf" or not f:
+        return out or None
+    g = f.get("gewinnwachstum")
+    v = f.get("bewertung_vergleich") or {}
+    teile = []
+    if g is not None:
+        g100 = g * 100
+        if g100 >= -5:
+            out["gewinn"] = "stabil"
+            teile.append(f"Der Kurs liegt {r:.0f} % unter dem {'Allzeithoch' if st['stufe_basis'] == 'ath' else '52-Wochen-Hoch'}, "
+                         f"der Gewinn je Aktie ist nicht gefallen ({g100:+.0f} % zum Vorjahr). Gemessen am Gewinn ist die Aktie damit tatsächlich im Preis gesunken")
+        else:
+            out["gewinn"] = "faellt"
+            teile.append(f"Kurs {r:.0f} % unter dem Hoch, aber auch der Gewinn je Aktie ist gefallen ({g100:+.0f} % zum Vorjahr). "
+                         "Der Rückgang folgt zum Teil dem Gewinn, das KGV ist deshalb weniger gesunken als der Kurs")
+    if v.get("verhaeltnis_hist") and v.get("kgv_jetzt"):
+        teile.append(f"KGV jetzt {v['kgv_jetzt']:.1f}, eigener Median {v['hist_von']}–{v['hist_bis']}: {v['kgv_median_hist']:.1f} "
+                     f"({(v['verhaeltnis_hist'] - 1) * 100:+.0f} %)")
+        out["kgv_vs_median"] = round((v["verhaeltnis_hist"] - 1) * 100)
+    if teile:
+        out["text"] = komma(". ".join(teile) + ".")
+    return out or None
+
+
 def kursrutsch(typ, p, rules):
     """Ungewöhnlich starker Rückgang für genau diesen Wert: über dem üblichen kurzen Rückgang der letzten Jahre
     (Perzentil, siehe rules.json), mindestens aber die feste Untergrenze. Liefert (ja/nein, Grenze)."""
@@ -1093,6 +1131,7 @@ def kern_item(entry, info, p, f, heiss, rules):
         "waehrung": info.get("currency"),
         **p,
         **st,
+        "einordnung": rueckgang_einordnen(typ, st, p, f, rules),
         "kursrutsch": rutsch[0],
         "rutsch_grenze": rutsch[1],
         "zusatzkauf": grund * faktor,
@@ -1209,7 +1248,8 @@ def scan_breit(watch, entdecken, rules, stapel=120, erstbefuellung=300):
             kurz = analyse.kurzwerte({"index": analyse.index_vergleich(tr, BENCH.get(b), b)}) if BENCH.get(b) is not None else {}
             eintrag = entdecken_eintrag({**e, **kurz, "kategorie": SEKTOR_DE.get(info.get("sector"), info.get("sector") or "Sonstige")},
                                         p, sc, info.get("currency"), False, heiss)
-            voll = {**eintrag, "breit": True, "indizes": e.get("index", []), "land": info.get("country"), "stand": heute}
+            voll = {**eintrag, "breit": True, "indizes": e.get("index", []), "land": info.get("country"), "stand": heute,
+                    "ks": kaufstufen_kompakt(hist, tr, BENCH.get(b), rules)}
             cache[sym] = _runden({k: v for k, v in voll.items() if v is not None})
             ok += 1
         except Exception as ex:
@@ -1219,7 +1259,20 @@ def scan_breit(watch, entdecken, rules, stapel=120, erstbefuellung=300):
     save_json(CACHE / "breit.json", cache)
     # Werte aus Watchlist und Ideen haben die ausführlicheren Daten, dort nicht doppelt aufführen
     schon = {w["symbol"].upper() for w in watch} | {x["symbol"].upper() for x in entdecken}
-    return [v for k, v in cache.items() if k.upper() not in schon]
+    return [{a: b for a, b in v.items() if a != "ks"} for k, v in cache.items() if k.upper() not in schon]
+
+
+def kaufstufen_kompakt(hist, tr, bench, rules):
+    """Kaufstufen-Rückblick einer Index-Aktie in Kurzform, feste und angepasste Stufen (für den ehrlichen Vergleich)."""
+    out = {}
+    for modus, kurz in (("fest", "f"), ("angepasst", "a")):
+        try:
+            rb = analyse.signal_rueckblick(hist["Close"], tr, bench, "aktie", rules["stufen"], modus=modus)
+            if rb:
+                out[kurz] = rb["kompakt"]
+        except Exception as ex:
+            print("FEHLER Rückblick kompakt", modus, scrub(ex))
+    return out
 
 
 SEC_TICKER = {}
@@ -1792,7 +1845,8 @@ def main():
         bench_stand = {k: float(v.iloc[-1]) for k, v in BENCH.items() if v is not None and len(v)}
         bt = backtest.lauf(ROOT / "state" / "backtest.json", woche_key(datetime.now(timezone.utc)), entdecken, breit, items,
                            rules["stufen"], bench_stand, tier_for, sorted((OUT / "werte").glob("*.json")),
-                           len(breit) >= 400 and all(x.get("sv") == SCORE_VERSION for x in breit), SCORE_VERSION)
+                           len(breit) >= 400 and all(x.get("sv") == SCORE_VERSION for x in breit), SCORE_VERSION,
+                           load_json(CACHE / "breit.json", {}) or {})
         save_json(OUT / "backtest.json", bt)
     except Exception as ex:
         print("FEHLER Backtest", scrub(ex))

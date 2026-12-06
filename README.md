@@ -31,7 +31,8 @@ Für die Watchlist werden mehrmals täglich automatisch geladen:
 - **Jahreszahlen** (ca. 4 Jahre) und **Management** (live)
 - **Politiker-Trades** (US-Kongress, STOCK Act) über die freie Bargo-API
 - **Überhitzungs-Hinweise** 🔥, wenn ein Wert weit über der 200-Tage-Linie liegt (Anlass zum Prüfen, kein Verkaufssignal)
-- **Rückblick auf die Kaufstufen**: Was hätte Kaufen bei jeder Stufe in den letzten 20 Jahren gebracht, nach 1, 3, 6 und 12 Monaten, verglichen mit dem Index und mit „an irgendeinem Tag gekauft“
+- **Rückblick auf die Kaufstufen**: Was hätte Kaufen bei jeder Stufe in den letzten 20 Jahren gebracht, nach 1, 3, 6 und 12 Monaten, verglichen mit dem Index und mit „an irgendeinem Tag gekauft“. Auf der Seite „Kaufregeln“ ein ehrlicher Gesamt-Rückblick: Median statt nur Durchschnitt, Watchlist (selbst ausgewählt) getrennt von den rund 690 Index-Aktien, dazu die getestete Variante mit Stufen nach der Schwankung jeder Aktie (schnitt schlechter ab, deshalb bleiben feste Stufen)
+- **Rückgang einordnen**: Ist bei einer Kaufstufe auch der Gewinn je Aktie gefallen (dann sinkt das KGV kaum)? Fällt der Kurs noch (unter der 200-Tage-Linie)?
 - **Vergleich mit dem Index** (S&P 500 bzw. MSCI World, inkl. Dividenden): Zeiträume, Kalenderjahre, Rückgänge
 - **Kurs und Gewinn**: Kurs gegen Gewinn je Aktie × eigenes Median-KGV (US-Werte über die SEC mit 15+ Jahren)
 - **Prüfprofil**: sechs Bereiche mit je bis zu sechs Ja/Nein-Prüfungen als Netzdiagramm, dazu der **Piotroski F-Score**

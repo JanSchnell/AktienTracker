@@ -510,13 +510,13 @@ function aufEinenBlick(w, f) {
     if (f.kgv_erwartet > 0 && v.branche_median) b.push(`Erwartetes KGV ${fmt(f.kgv_erwartet, 1)}, ${abweichung(v.verhaeltnis_branche)} gegenüber dem Median der Branche (${fmt(v.branche_median, 1)})`);
     else if (f.kgv_erwartet > 0) b.push(`Erwartetes KGV ${fmt(f.kgv_erwartet, 1)}`);
     if (f.kgv > 0 && v.kgv_median_hist) b.push(`aktuelles KGV ${fmt(f.kgv, 1)}, ${abweichung(v.verhaeltnis_hist)} gegenüber dem eigenen Median seit ${v.hist_von} (${fmt(v.kgv_median_hist, 1)})`);
-    if (w.guenstiger && w.guenstiger.text) b.push(w.guenstiger.text);
     if (b.length) saetze.push(["Bewertung", b.join("; ") + "."]);
     else if (f.kgv == null && f.kgv_erwartet == null) saetze.push(["Bewertung", "Kein KGV, das Unternehmen macht derzeit meist Verlust."]);
   }
   const k = [`${fmt(w.stufe_rueckgang, 0)} % unter dem ${basisName(w)}${w.stufe ? ` (${OV.regeln.stufen[w.stufe - 1].name})` : ""}`];
   if (w.abstand_sma200 != null) k.push(`${w.abstand_sma200 >= 0 ? "über" : "unter"} der 200-Tage-Linie (${fmtPct(w.abstand_sma200, 0)})`);
   if (w.kursrutsch) k.push(`in den letzten ${rutschTage()} Handelstagen ungewöhnlich stark gefallen`);
+  if (w.einordnung && w.einordnung.gewinn) k.push(w.einordnung.gewinn === "stabil" ? "der Gewinn je Aktie ist dabei nicht gefallen" : "auch der Gewinn je Aktie ist gefallen");
   if (w.heiss) k.push("ungewöhnlich weit über dem Durchschnitt gestiegen");
   saetze.push(["Kurs", k.join(", ") + "."]);
   return `<div class="card blick"><div class="blick-kopf small muted">Auf einen Blick</div>${saetze.map(([t, x]) => `<p><strong>${t}:</strong> ${x.charAt(0).toUpperCase() + x.slice(1)}</p>`).join("")}</div>`;
@@ -607,10 +607,21 @@ function priceSection(w, d) {
       ${w.stufe_basis === "ath" ? kv(term("w52", "vom 52-Wochen-Hoch"), fmtPct(-w.rueckgang_52w), w.rueckgang_52w > 0.05 ? "neg" : "") : ""}
       ${kv(term("rutsch", `Rückgang ${rutschTage()} Handelstage`), fmtPct(-w.rueckgang_kurz) + (w.rutsch_grenze ? `<div class="small muted">${w.kursrutsch ? `<strong class="neg">ungewöhnlich stark</strong> für diesen Wert (Grenze −${fmt(w.rutsch_grenze, 0)} %)` : `normal, ungewöhnlich wäre ab −${fmt(w.rutsch_grenze, 0)} %`}</div>` : ""), w.rueckgang_kurz > 0.05 ? "neg" : "")}
       ${kv(term("ath", "vom Allzeithoch"), `<span class="${w.rueckgang_ath > 0.05 ? "neg" : ""}">${fmtPct(-w.rueckgang_ath)}</span> <span class="small muted">Hoch ${fmt(w.ath)} am ${date(w.ath_datum)}</span>`)}
-      ${kv(term("stufe", `Kaufstufe (${basisKurz(w)})`), tierBadge(w) + (w.zusatzkauf ? ` <span class="small">${fmt(w.zusatzkauf, 0)} ${esc(OV.regeln.waehrung_grundbetrag)}</span>` : ""))}
+      ${kv(term("stufe", `Kaufstufe (${basisKurz(w)})`), tierBadge(w) + (w.zusatzkauf ? ` <span class="small">${fmt(w.zusatzkauf, 0)} ${esc(OV.regeln.waehrung_grundbetrag)}</span>` : "") + (w.einordnung && w.einordnung.trend_faellt ? `<div class="small muted">Kurs fällt noch (unter 200-Tage-Linie)</div>` : ""))}
       ${kv(term("stufe", "Nächste Stufe bei"), naechste ? `${fmt(kursNaechste)} <span class="small muted">(−${naechste.ab_prozent} %)</span>` : "höchste erreicht")}
       ${w.stufe_basis === "ath" ? kv("52-Wochen-Spanne", `${fmt(w.tief52)} – ${fmt(w.hoch52)}`) : ""}
-    </div>`;
+    </div>
+    ${einordnungBox(w)}`;
+}
+
+// Ist der Rückgang mehr als ein fallender Kurs? Gewinn, KGV und Trend dazu
+function einordnungBox(w) {
+  const e = w.einordnung;
+  if (!e || (!e.text && !e.trend_text)) return "";
+  return `<div class="card einordnung" style="margin-top:12px"><h3>Kurs gefallen: auch im Verhältnis zum Gewinn?</h3>
+    ${e.text ? `<p class="small">${esc(e.text)}</p>` : ""}
+    ${e.trend_text ? `<p class="small"><strong>Trend:</strong> ${esc(e.trend_text)}</p>` : ""}
+    <p class="muted small">Ein Rückgang allein sagt nicht, ob eine Aktie im Verhältnis zum Gewinn weniger kostet. Fällt der Gewinn mit, bleibt das KGV fast gleich.</p></div>`;
 }
 
 function ampelBox(f) {
@@ -1255,6 +1266,15 @@ function renderRules() {
       <li><strong>Insider-Käufe</strong> (Manager kaufen eigene Aktien mit eigenem Geld) zeigen in Studien eine Überrendite, besonders wenn mehrere gleichzeitig kaufen.
         Verkäufe sagen dagegen wenig aus.</li>
     </ul>
+    <h2>Haben die Kaufstufen in der Vergangenheit etwas gebracht?</h2>
+    <p>Die Regel wird rückwirkend auf bis zu 20 Jahre Kursgeschichte angewendet. Jeder Rückgang zählt je Stufe nur einmal: Dieselbe Stufe meldet sich erst wieder, wenn sich der Kurs bis zur halben Schwelle erholt hat.</p>
+    <div id="rbGesamt"><p class="muted small">Lädt …</p></div>
+    <p class="small"><strong>Getestet: Stufen passend zur Schwankung jeder Aktie.</strong> Statt fester −10/−20/−30 % beginnt eine Stufe dort, wo die Aktie in den 10 Jahren davor nur selten so tief stand (Stufe 1: an 40 % der Tage, Stufe 5: an 2,5 %). Ruhige Aktien erreichen Stufen dann früher, stark schwankende später. In einer Stichprobe von 70 zufälligen Index-Aktien über 20 Jahre schnitt das bei jeder Stufe schlechter ab als die festen Grenzen (12 Monate, Median gegenüber Ø aller Tage, Stufe 4: +7,8 statt +12,5 Pp.). Deshalb bleiben die festen Stufen. Die Spalte oben wird mit jedem Lauf über alle Index-Aktien neu gerechnet.</p>
+    <p class="small"><strong>Was die Zahlen nahelegen:</strong> Stufe 1 (−10 %) war im Rückblick ungefähr so gut wie ein beliebiger Tag. Ein Vorsprung zeigte sich erst bei tiefen Rückgängen, und dort vor allem bei Firmen, die es heute noch gibt.</p>
+    <div class="note small"><strong>Was dieser Rückblick nicht kann:</strong> Alle Gruppen enthalten nur Firmen, die es heute noch gibt. Pleiten und aus dem Index gefallene Firmen fehlen, das Ergebnis ist deshalb eher zu gut.
+      Die Ampel-Sperre lässt sich nur für Zeiträume nachbilden, für die alte Quartalszahlen vorliegen (US-Aktien über die SEC). Steuern und Gebühren fehlen.
+      Forschung zum Vergleich: Werte nahe am 52-Wochen-Hoch entwickelten sich in Studien im Schnitt eher besser als weit darunter (George &amp; Hwang, 2004), und reines Warten auf Rücksetzer lag in Rückrechnungen meist hinter einem festen Sparplan.</div>
+
     <h2>Wann verkaufen? Hinweis „Überkauft“</h2>
     <p>Das Tool markiert Werte als <span class="badge hot">▲ überkauft</span> bzw. <span class="badge hot2">▲ stark überkauft</span>.
       Gemessen wird jeder Wert an seiner eigenen Kursgeschichte, weil eine Konsumaktie und eine Chipaktie sehr unterschiedlich weit von ihrer 200-Tage-Linie abweichen. Die Werte stehen auch im Telegram-Wochenbericht. Aktuelle Regeln:</p>
@@ -1283,6 +1303,7 @@ function renderRules() {
     <div class="note small">Dieses Tool zeigt Daten und wendet deine selbst gewählten Regeln an. Es ist keine Anlageberatung und kauft oder verkauft nichts.
       Die Beträge legst du selbst fest, entscheide, was zu deiner Situation passt.</div>
   </div>`;
+  rueckblickGesamt();
   const summe = () => {
     const betroffen = sichtbar().filter((w) => w.stufe > 0);
     const gesamt = betroffen.reduce((a, w) => a + betragFuer(w), 0), b = budget();

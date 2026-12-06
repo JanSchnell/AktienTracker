@@ -71,6 +71,68 @@ def sec_eps(facts):
     return sorted(beste.values(), key=lambda x: x["ende"])
 
 
+SEC_UMSATZ = ("RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues", "SalesRevenueNet",
+              "RevenueFromContractWithCustomerIncludingAssessedTax", "SalesRevenueGoodsNet")
+
+
+def _sec_reihe(fakten, konzept, einheit):
+    """Quartalswerte eines Konzepts: {ende: (wert, zuerst_gemeldet, start)}. Q4 = Geschäftsjahr minus Q1 bis Q3."""
+    zeilen = (((fakten.get(konzept) or {}).get("units") or {}).get(einheit)) or []
+    quartal, jahr = {}, {}
+    for z in zeilen:
+        if not z.get("start") or not z.get("end") or _zahl(z.get("val")) is None:
+            continue
+        tage = (pd.Timestamp(z["end"]) - pd.Timestamp(z["start"])).days
+        ziel = quartal if 80 <= tage <= 100 else jahr if 340 <= tage <= 380 else None
+        if ziel is None:
+            continue
+        alt = ziel.get(z["end"])
+        gemeldet = z.get("filed", "")
+        if alt is None:
+            ziel[z["end"]] = [float(z["val"]), gemeldet, z["start"], gemeldet]
+        else:
+            # Wert aus dem jüngsten Bericht (Korrekturen, Splits), Datum der ersten Meldung (was damals bekannt war)
+            if gemeldet > alt[3]:
+                alt[0], alt[3] = float(z["val"]), gemeldet
+            alt[1] = min(alt[1], gemeldet)
+    q4 = {}
+    for ende, (wert, gemeldet, start, _) in jahr.items():
+        if ende in quartal:
+            continue
+        drin = [v for e, v in quartal.items() if start <= v[2] and e < ende]
+        if len(drin) == 3:
+            q4[ende] = [wert - sum(v[0] for v in drin), gemeldet, None, gemeldet]
+    return {e: (v[0], v[1]) for e, v in {**quartal, **q4}.items()}
+
+
+def sec_quartale(facts, max_quartale=48):
+    """Quartalszahlen aus SEC companyfacts: Umsatz, Gewinn je Aktie (verwässert), operatives Ergebnis.
+    Liefert [{ende, umsatz, eps, op, gemeldet}] alt -> neu, mit Vorjahresvergleich."""
+    f = ((facts or {}).get("facts") or {}).get("us-gaap") or {}
+    umsatz = {}
+    for k in SEC_UMSATZ:
+        for e, v in _sec_reihe(f, k, "USD").items():
+            umsatz.setdefault(e, v)
+    eps = _sec_reihe(f, "EarningsPerShareDiluted", "USD/shares") or _sec_reihe(f, "EarningsPerShareBasic", "USD/shares")
+    op = _sec_reihe(f, "OperatingIncomeLoss", "USD")
+    out = []
+    for ende in sorted(set(umsatz) | set(eps)):
+        u, e, o = umsatz.get(ende), eps.get(ende), op.get(ende)
+        gem = min(x[1] for x in (u, e) if x)
+        out.append({"ende": ende, "umsatz": u[0] if u else None, "eps": round(e[0], 3) if e else None,
+                    "op": o[0] if o else None, "gemeldet": gem})
+    # Vorjahresquartal: Ende 350-380 Tage früher
+    nach_datum = [(pd.Timestamp(x["ende"]), x) for x in out]
+    for d, x in nach_datum:
+        vj = next((y for dd, y in nach_datum if 350 <= (d - dd).days <= 380), None)
+        if vj:
+            x["umsatz_yoy"] = round((x["umsatz"] / vj["umsatz"] - 1) * 100, 1) if x["umsatz"] and vj["umsatz"] and vj["umsatz"] > 0 else None
+            x["eps_yoy"] = round((x["eps"] / vj["eps"] - 1) * 100, 1) if x["eps"] is not None and vj["eps"] and vj["eps"] > 0 else None
+            if x["op"] is not None and vj["op"] is not None and x["umsatz"] and vj["umsatz"]:
+                x["marge_diff"] = round((x["op"] / x["umsatz"] - vj["op"] / vj["umsatz"]) * 100, 2)
+    return out[-max_quartale:]
+
+
 def _splits(hist):
     if hist is None or "Stock Splits" not in hist:
         return pd.Series(dtype=float)
@@ -297,33 +359,63 @@ def index_vergleich(tr, bench, bench_symbol):
 HORIZONTE = [("1M", 21), ("3M", 63), ("6M", 126), ("12M", 252)]
 
 
-def signal_rueckblick(close, tr, bench, typ, stufen, jahre_max=20):
+# Angepasste Kaufstufen (nur als Vergleich im Rückblick): Stufe k gilt ab einem Rückgang, der bei diesem Wert nur an
+# ANTEIL_TAGE[k] % der Handelstage der letzten 10 Jahre erreicht wurde (mindestens 60 % der festen Schwelle).
+# In einer Stichprobe von 70 Index-Aktien (20 Jahre) schnitt das bei jeder Stufe schlechter ab als feste Stufen,
+# deshalb bleiben die festen Grenzen die Regel.
+ANTEIL_TAGE = (40, 20, 10, 5, 2.5)
+FENSTER_ANGEPASST = 2520
+
+
+def rueckgang_reihe(s, typ):
+    """Rückgang in % vom Allzeithoch (ETFs) bzw. vom 52-Wochen-Hoch (Aktien), täglich."""
+    hoch = s.cummax() if typ == "etf" else s.rolling(252, min_periods=200).max()
+    return (1 - s / hoch) * 100
+
+
+def stufen_schwellen(dd, stufen, modus="fest"):
+    """Schwellen je Tag und Stufe (DataFrame). Angepasst: nur aus der Vergangenheit bis zum Vortag, kein Blick voraus."""
+    fest = [st["ab_prozent"] for st in stufen]
+    df = pd.DataFrame({k: float(sw) for k, sw in enumerate(fest)}, index=dd.index)
+    if modus != "angepasst" or len(fest) > len(ANTEIL_TAGE):
+        return df
+    for k, sw in enumerate(fest):
+        q = dd.rolling(FENSTER_ANGEPASST, min_periods=750).quantile(1 - ANTEIL_TAGE[k] / 100).shift(1)
+        df[k] = q.clip(lower=sw * 0.6).fillna(sw)
+    return df.cummax(axis=1)
+
+
+def signal_rueckblick(close, tr, bench, typ, stufen, jahre_max=20, modus="fest", ampel_rot=None):
     """Wendet die Kaufstufen-Regel rückwirkend auf die Kursgeschichte an und prüft, was danach passiert ist.
 
     Signal = erster Tag, an dem der Rückgang eine Stufe erreicht (Aktien vom 52-Wochen-Hoch, ETFs vom Allzeithoch,
     gerechnet mit Kursen inkl. Dividenden). Dieselbe Stufe meldet sich erst wieder, wenn sich der Kurs bis auf
-    die halbe Schwelle erholt hat. Danach: Rendite nach 1, 3, 6 und 12 Monaten, verglichen mit dem Index im selben
-    Zeitraum und mit dem Durchschnitt aller Tage („an irgendeinem Tag gekauft“).
-    Die Sperre bei roter Ampel lässt sich rückwirkend nicht nachbilden (keine alten Quartalszahlen)."""
+    die halbe Schwelle erholt hat; so zählt jeder Rückgang je Stufe nur einmal. Danach: Rendite nach 1, 3, 6 und
+    12 Monaten, verglichen mit dem Index im selben Zeitraum und mit dem Durchschnitt aller Tage.
+    modus „angepasst“: Schwellen aus der eigenen Schwankung (siehe stufen_schwellen).
+    ampel_rot: optional Funktion datum -> True/False/None (rote Ampel nach damals bekannten Zahlen). Signale an Tagen
+    mit roter Ampel werden markiert und in der Auswertung „mit Ampel“ weggelassen."""
     s = tages_reihe(tr)
     c = tages_reihe(close).reindex(s.index, method="ffill")
     if len(s) < 300:
         return None
-    hoch = s.cummax() if typ == "etf" else s.rolling(252, min_periods=200).max()
-    dd = ((1 - s / hoch) * 100)
+    dd = rueckgang_reihe(s, typ)
+    sw_df = stufen_schwellen(dd, stufen, modus if typ != "etf" else "fest")
     start = s.index[-1] - pd.Timedelta(days=int(jahre_max * 365.25))
     b = tages_reihe(bench).reindex(s.index, method="ffill") if bench is not None and not bench.empty else None
     werte, idx = s.values, s.index
+    ddv, swv = dd.values, sw_df.values
     n = len(s)
-    schwellen = [st["ab_prozent"] for st in stufen]
-    scharf = [True] * len(schwellen)
+    anz = len(stufen)
+    scharf = [True] * anz
     signale = []
     erster = idx.searchsorted(start)
     for i in range(n):
-        x = dd.iloc[i]
+        x = ddv[i]
         if math.isnan(x):
             continue
-        for k, sw in enumerate(schwellen):
+        for k in range(anz):
+            sw = swv[i][k]
             if x < sw / 2:
                 scharf[k] = True
             elif x >= sw and scharf[k]:
@@ -331,6 +423,12 @@ def signal_rueckblick(close, tr, bench, typ, stufen, jahre_max=20):
                 if i < erster:
                     continue
                 e = {"datum": idx[i].strftime("%Y-%m-%d"), "stufe": k + 1, "rueckgang": round(float(x), 1), "kurs": round(float(c.iloc[i]), 4)}
+                if modus == "angepasst":
+                    e["schwelle"] = round(float(sw), 1)
+                if ampel_rot is not None:
+                    rot = ampel_rot(idx[i])
+                    if rot is not None:
+                        e["ampel_rot"] = bool(rot)
                 for name, h in HORIZONTE:
                     if i + h < n:
                         e[name] = round((werte[i + h] / werte[i] - 1) * 100, 2)
@@ -346,10 +444,9 @@ def signal_rueckblick(close, tr, bench, typ, stufen, jahre_max=20):
         fw = (s.shift(-h) / s - 1).iloc[erster:].dropna() * 100
         if len(fw):
             basis[name] = {"mittel": round(float(fw.mean()), 2), "im_plus": round(float((fw > 0).mean() * 100), 1)}
-    auswertung = []
-    for k in range(len(schwellen)):
-        sig = [e for e in signale if e["stufe"] == k + 1]
-        zeile = {"stufe": k + 1, "ab_prozent": schwellen[k], "anzahl": len(sig)}
+
+    def zeile_fuer(sig, k):
+        zeile = {"stufe": k + 1, "ab_prozent": stufen[k]["ab_prozent"], "anzahl": len(sig)}
         for name, _ in HORIZONTE:
             r = [e[name] for e in sig if name in e]
             if r:
@@ -361,9 +458,36 @@ def signal_rueckblick(close, tr, bench, typ, stufen, jahre_max=20):
                     zeile[name]["besser_als_index"] = round(sum(1 for v in ri if v > 0) / len(ri) * 100, 1)
                 if name in basis:
                     zeile[name]["vs_durchschnitt"] = round(zeile[name]["mittel"] - basis[name]["mittel"], 2)
-        auswertung.append(zeile)
-    return {"basis": "Allzeithoch" if typ == "etf" else "52-Wochen-Hoch", "von": idx[erster].strftime("%Y-%m-%d"),
-            "signale": signale[-60:], "anzahl_gesamt": len(signale), "auswertung": auswertung, "durchschnitt": basis}
+                    zeile[name]["besser_als_schnitt"] = round(sum(1 for v in r if v > basis[name]["mittel"]) / len(r) * 100, 1)
+        return zeile
+
+    auswertung = [zeile_fuer([e for e in signale if e["stufe"] == k + 1], k) for k in range(anz)]
+    out = {"basis": "Allzeithoch" if typ == "etf" else "52-Wochen-Hoch", "modus": modus if typ != "etf" else "fest",
+           "von": idx[erster].strftime("%Y-%m-%d"), "signale": signale[-60:], "anzahl_gesamt": len(signale),
+           "auswertung": auswertung, "durchschnitt": basis, "kompakt": kompakt(signale, basis, anz)}
+    if any("ampel_rot" in e for e in signale):
+        ohne_rot = [e for e in signale if not e.get("ampel_rot")]
+        out["auswertung_ampel"] = [zeile_fuer([e for e in ohne_rot if e["stufe"] == k + 1], k) for k in range(anz)]
+        out["ampel_von"] = next((e["datum"] for e in signale if "ampel_rot" in e), None)
+        out["kompakt_ampel"] = kompakt([e for e in signale if "ampel_rot" in e and not e["ampel_rot"]], basis, anz)
+        out["kompakt_ampel_alle"] = kompakt([e for e in signale if "ampel_rot" in e], basis, anz)
+    return out
+
+
+def kompakt(signale, basis, anz):
+    """Je Stufe und Horizont die Einzelergebnisse ggü. Ø aller Tage und ggü. Index (Pp., 1 Nachkommastelle),
+    damit sich Werte über viele Aktien mit Median zusammenfassen lassen."""
+    out = {}
+    for k in range(anz):
+        sig = [e for e in signale if e["stufe"] == k + 1]
+        for name in ("6M", "12M"):
+            if name not in basis:
+                continue
+            r = [round(e[name] - basis[name]["mittel"], 1) for e in sig if name in e]
+            ri = [round(e[name] - e[name + "_idx"], 1) for e in sig if name in e and name + "_idx" in e]
+            if r:
+                out[f"{k + 1}_{name}"] = [r, ri]
+    return out
 
 
 # ---------------------------------------------------------------- Prüfprofil: sechs Bereiche mit je bis zu sechs Ja/Nein-Prüfungen

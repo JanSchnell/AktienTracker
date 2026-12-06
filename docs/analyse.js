@@ -244,6 +244,41 @@ function signaleTabelle(s, h) {
     ${basis ? `<p class="muted small">Zum Vergleich, an irgendeinem Tag gekauft: Ø ${fmtPct(basis.mittel, 1)} nach ${HORIZONT_NAME[h]}, in ${fmt(basis.im_plus, 0)} % der Fälle im Plus. „Gegenüber Index“ und „gegenüber Ø“ sind Prozentpunkte.</p>` : ""}`;
 }
 
+// ------------------------------------------------------------ Ehrlicher Gesamt-Rückblick (Kaufregeln-Seite)
+
+const RB_GRUPPEN = [
+  ["watchlist", "Watchlist", "selbst ausgewählt, heute erfolgreich: fällt zu gut aus"],
+  ["watchlist_ampel_ohne", "Watchlist, Zeitraum mit Ampel", "alle Signale, für die alte Quartalszahlen vorliegen"],
+  ["watchlist_ampel", "… davon ohne rote Ampel", "so, wie die Regel heute arbeitet"],
+  ["index_fest", "Index-Aktien, feste Stufen", "rund 690 Aktien, weniger Auswahl-Verzerrung"],
+  ["index_angepasst", "Index-Aktien, angepasste Stufen", "getestete Variante: Stufen nach der eigenen Schwankung jeder Aktie"],
+];
+let rbHorizont = "12M";
+
+async function rueckblickGesamt() {
+  const box = document.getElementById("rbGesamt");
+  if (!box) return;
+  let bt;
+  try { bt = await getJSON("data/backtest.json"); } catch { bt = null; }
+  const v = bt && bt.kaufstufen && bt.kaufstufen.vergleich;
+  if (!v || !v.length) { box.innerHTML = `<p class="muted small">Der Rückblick wird beim nächsten automatischen Lauf berechnet.</p>`; return; }
+  const zeichne = () => {
+    const gruppen = RB_GRUPPEN.filter(([g]) => v.some((z) => z.gruppe === g && z.horizont === rbHorizont));
+    const stufen = [...new Set(v.map((z) => z.stufe))].sort();
+    const zelle = (g, st) => {
+      const z = v.find((x) => x.gruppe === g && x.stufe === st && x.horizont === rbHorizont);
+      if (!z) return `<td class="muted">–</td>`;
+      return `<td>${ppZelle(z.median, 1)}<div class="small muted">${fmt(z.besser, 0)} % besser · Ø ${fmtPp(z.mittel, 1)}</div><div class="small muted">${z.signale} Signale, ${z.aktien} Aktien</div></td>`;
+    };
+    box.innerHTML = `<div class="ranges">${["6M", "12M"].map((h) => `<button class="chip${h === rbHorizont ? " on" : ""}" data-rbh="${h}">nach ${h.replace("M", " Monaten")}</button>`).join("")}</div>
+      <div class="tbl-wrap"><table class="plain rb-tbl"><thead><tr><th>Stufe</th>${gruppen.map(([, l, info]) => `<th class="wrap-text">${l}<div class="small muted" style="font-weight:400">${info}</div></th>`).join("")}</tr></thead>
+      <tbody>${stufen.map((st) => `<tr><td>${tierLabel(st)}</td>${gruppen.map(([g]) => zelle(g, st)).join("")}</tr>`).join("")}</tbody></table></div>
+      <p class="muted small">Große Zahl: <strong>Median</strong> der Rendite nach ${HORIZONT_NAME[rbHorizont]} gegenüber dem Durchschnitt aller Tage derselben Aktie, in Prozentpunkten. Der Median zeigt den typischen Fall; der Durchschnitt (Ø) wird von wenigen starken Erholungen nach oben gezogen. „besser“ = Anteil der Signale, die besser waren als an einem beliebigen Tag gekauft.</p>`;
+    box.querySelectorAll("[data-rbh]").forEach((b) => b.addEventListener("click", () => { rbHorizont = b.dataset.rbh; zeichne(); }));
+  };
+  zeichne();
+}
+
 const tierLabel = (n) => `<span class="badge tier-${Math.min(n, 5)}"><i class="stufen-punkt" style="background:${STUFEN_FARBEN[Math.min(n, 5) - 1]}"></i>Stufe ${n}</span>`;
 
 function signaleListe(s, h) {
